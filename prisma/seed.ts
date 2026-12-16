@@ -1,0 +1,37 @@
+/**
+ * Seed data: a fictional acquirer organisation and three demo users.
+ * No acquisitions are seeded: creating Project Atlas is part of the milestone 1 walkthrough.
+ * Safe to run repeatedly (it updates rather than duplicates).
+ */
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma/client";
+
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+
+const ORG_ID = "org_northbridge";
+
+async function main() {
+  await db.organisation.upsert({
+    where: { id: ORG_ID },
+    update: {},
+    create: { id: ORG_ID, name: "Northbridge Software Holdings (fictional)" },
+  });
+
+  const users = [
+    { id: "user_im", name: "Alex Morgan", email: "integration.manager@northbridge.example", isOrgAdmin: true },
+    { id: "user_pd", name: "Sam Patel", email: "portfolio.director@northbridge.example", isOrgAdmin: false },
+    { id: "user_outsider", name: "Jordan Lee", email: "outsider@northbridge.example", isOrgAdmin: false },
+  ];
+  for (const u of users) {
+    await db.user.upsert({ where: { id: u.id }, update: { name: u.name }, create: { ...u, organisationId: ORG_ID } });
+  }
+  console.log(`Seeded organisation and ${users.length} demo users.`);
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => db.$disconnect());

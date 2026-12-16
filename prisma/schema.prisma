@@ -1,0 +1,108 @@
+// A2IK database schema, version 1 (milestone 0).
+// Milestone 1 adds documents, chunks, extraction runs, facts, evidence and review decisions.
+// After any change here run: pnpm db:migrate
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// The acquirer organisation using A2IK (for example a software holding company).
+model Organisation {
+  id           String        @id @default(cuid())
+  name         String
+  createdAt    DateTime      @default(now())
+  users        User[]
+  acquisitions Acquisition[]
+}
+
+/// A person who uses A2IK. Milestone 0 uses seeded demo users; real sign-in arrives in milestone 2.
+model User {
+  id             String              @id @default(cuid())
+  organisationId String
+  organisation   Organisation        @relation(fields: [organisationId], references: [id])
+  name           String
+  email          String              @unique
+  isOrgAdmin     Boolean             @default(false)
+  createdAt      DateTime            @default(now())
+  memberships    AcquisitionMember[]
+  auditEvents    AuditEvent[]
+}
+
+/// One acquisition workspace. Every acquisition-specific record links back here.
+model Acquisition {
+  id             String              @id @default(cuid())
+  organisationId String
+  organisation   Organisation        @relation(fields: [organisationId], references: [id])
+  codeName       String // e.g. "Project Atlas"
+  targetName     String? // the company being acquired, if it can be named
+  sector         String
+  country        String // ISO 3166-1 alpha-2, e.g. "GB"
+  currency       String // ISO 4217, e.g. "GBP"
+  stage          DealStage           @default(LOI)
+  isSynthetic    Boolean             @default(true)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  members        AcquisitionMember[]
+  auditEvents    AuditEvent[]
+
+  @@unique([organisationId, codeName])
+}
+
+/// Who may see which acquisition, and in which role. No membership means no access.
+model AcquisitionMember {
+  id            String          @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition     @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User            @relation(fields: [userId], references: [id])
+  role          AcquisitionRole
+  createdAt     DateTime        @default(now())
+
+  @@unique([acquisitionId, userId])
+}
+
+/// Append-only log of significant actions. Rows are never updated or deleted by the app.
+model AuditEvent {
+  id            String       @id @default(cuid())
+  acquisitionId String?
+  acquisition   Acquisition? @relation(fields: [acquisitionId], references: [id], onDelete: SetNull)
+  actorId       String
+  actor         User         @relation(fields: [actorId], references: [id])
+  action        String // e.g. "acquisition.created"
+  entityType    String
+  entityId      String
+  before        Json?
+  after         Json?
+  createdAt     DateTime     @default(now())
+
+  @@index([acquisitionId, createdAt])
+}
+
+/// Deal stages from PRD FR-23. Recording a stage never executes or authorises a transaction.
+enum DealStage {
+  LOI
+  DUE_DILIGENCE
+  INVESTMENT_APPROVAL
+  SPA_SIGNED
+  COMPLETED
+  POST_CLOSE
+  PLAN_APPROVED
+  ON_HOLD
+  ABANDONED
+  ARCHIVED
+}
+
+/// Roles within one acquisition (PRD section 3).
+enum AcquisitionRole {
+  INTEGRATION_MANAGER
+  PORTFOLIO_DIRECTOR
+  MA_TEAM
+  FUNCTIONAL_LEAD
+  ACQUIRED_LEADERSHIP
+  VIEWER
+}

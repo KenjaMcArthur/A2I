@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+ * A2IK design tokens (see docs/ux/design-system.md).
+ * Sampled from the PRD v1.2 mock-ups. Use these names in components, never raw hex values.
+ * Semantic colours (good / warning / critical) are for status only, never decoration.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy-950: #0b1f30;
+  --color-navy-900: #112e49;
+  --color-navy-800: #17395a;
+  --color-navy-700: #235c73;
+
+  --color-surface: #f6f8fb;
+  --color-card: #ffffff;
+  --color-line: #e2e8f0;
+
+  --color-teal-600: #04948f;
+  --color-teal-700: #077b78;
+  --color-teal-800: #0a5159;
+  --color-teal-50: #e6f6f5;
+
+  --color-accent-blue: #2563eb;
+
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #94a3b8;
+
+  --color-good: #169657;
+  --color-warning: #d97706;
+  --color-critical: #dc2626;
+
+  --radius-card: 12px;
+}
+
+html,
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* Figures line up in tables and cards. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
