@@ -1,4 +1,6 @@
 import "dotenv/config";
+import os from "node:os";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -36,6 +38,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     timeout: 240_000,
     reuseExistingServer: false,
-    env: { DATABASE_URL: testDb },
+    // Test database, a temporary upload folder, and recorded AI answers (no API key, no cost).
+    env: { DATABASE_URL: testDb, A2IK_AI_PROVIDER: "fixture", A2IK_STORAGE_DIR: path.join(os.tmpdir(), "a2ik-e2e-storage") },
   },
 });

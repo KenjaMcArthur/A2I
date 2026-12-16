@@ -1,0 +1,117 @@
+import { db } from "@/lib/db";
+import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
+import { looksLikePdf, parsePdfPages } from "./parse";
+import { sha256, storeFile } from "./storage";
+
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB
+
+export class UploadRejectedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UploadRejectedError";
+  }
+}
+
+/**
+ * Upload a PDF to an acquisition: check it, store it, split it into pages, and record it.
+ * Milestone 1 accepts PDF only (DOCX and XLSX arrive in milestone 2).
+ */
+export async function uploadDocument(
+  actorId: string,
+  acquisitionId: string,
+  input: { title: string; fileName: string; data: Uint8Array },
+) {
+  await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
+
+  const title = input.title.trim();
+  if (title.length < 2) throw new UploadRejectedError("Enter a document title.");
+  if (input.data.length === 0) throw new UploadRejectedError("The file is empty.");
+  if (input.data.length > MAX_UPLOAD_BYTES) throw new UploadRejectedError("The file is larger than 20 MB.");
+  if (!looksLikePdf(input.data)) throw new UploadRejectedError("Only PDF files can be uploaded in this milestone.");
+
+  const hash = sha256(input.data);
+  const duplicate = await db.documentVersion.findUnique({
+    where: { acquisitionId_sha256: { acquisitionId, sha256: hash } },
+    include: { document: true },
+  });
+  if (duplicate) {
+    throw new UploadRejectedError(`This file has already been uploaded as "${duplicate.document.title}".`);
+  }
+
+  let pages: string[];
+  try {
+    pages = await parsePdfPages(input.data);
+  } catch {
+    throw new UploadRejectedError("The PDF could not be read. It may be damaged or password-protected.");
+  }
+  if (pages.every((p) => p.trim() === "")) {
+    throw new UploadRejectedError("No text was found in this PDF. Scanned documents need OCR, which is not supported yet.");
+  }
+
+  const stored = await storeFile(input.data, "pdf");
+
+  return db.$transaction(async (tx) => {
+    const document = await tx.document.create({ data: { acquisitionId, title } });
+    const version = await tx.documentVersion.create({
+      data: {
+        documentId: document.id,
+        acquisitionId,
+        versionNumber: 1,
+        fileName: input.fileName.slice(0, 200),
+        mimeType: "application/pdf",
+        sizeBytes: input.data.length,
+        sha256: stored.sha256,
+        storagePath: stored.storagePath,
+        parseStatus: "PARSED",
+        pageCount: pages.length,
+        uploadedById: actorId,
+      },
+    });
+    await tx.documentChunk.createMany({
+      data: pages.map((text, i) => ({ versionId: version.id, index: i + 1, locator: `Page ${i + 1}`, text })),
+    });
+    await tx.auditEvent.create({
+      data: {
+        acquisitionId,
+        actorId,
+        action: "document.uploaded",
+        entityType: "DocumentVersion",
+        entityId: version.id,
+        after: { title, fileName: version.fileName, sha256: version.sha256, pages: pages.length },
+      },
+    });
+    return { document, version };
+  });
+}
+
+/** Documents in an acquisition with their latest version and extraction status. */
+export async function listDocuments(actorId: string, acquisitionId: string) {
+  await requireAcquisitionAccess(actorId, acquisitionId);
+  return db.document.findMany({
+    where: { acquisitionId },
+    orderBy: { createdAt: "desc" },
+    include: {
+      versions: {
+        orderBy: { versionNumber: "desc" },
+        take: 1,
+        include: {
+          runs: { orderBy: { startedAt: "desc" }, take: 1 },
+          _count: { select: { chunks: true } },
+        },
+      },
+    },
+  });
+}
+
+/** One document version with its pages, checked against the acquisition the user is looking at. */
+export async function getVersionForReview(actorId: string, acquisitionId: string, versionId: string) {
+  await requireAcquisitionAccess(actorId, acquisitionId);
+  return db.documentVersion.findFirst({
+    where: { id: versionId, acquisitionId },
+    include: {
+      document: true,
+      chunks: { orderBy: { index: "asc" } },
+      runs: { orderBy: { startedAt: "desc" } },
+    },
+  });
+}

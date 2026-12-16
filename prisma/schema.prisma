@@ -1,5 +1,4 @@
-// A2IK database schema, version 1 (milestone 0).
-// Milestone 1 adds documents, chunks, extraction runs, facts, evidence and review decisions.
+// A2IK database schema, version 2 (milestone 1: documents, extraction, facts, evidence, review).
 // After any change here run: pnpm db:migrate
 
 generator client {
@@ -31,6 +30,9 @@ model User {
   createdAt      DateTime            @default(now())
   memberships    AcquisitionMember[]
   auditEvents    AuditEvent[]
+  documents       DocumentVersion[]
+  extractionRuns  ExtractionRun[]
+  reviewDecisions ReviewDecision[]
 }
 
 /// One acquisition workspace. Every acquisition-specific record links back here.
@@ -49,6 +51,8 @@ model Acquisition {
   updatedAt      DateTime            @updatedAt
   members        AcquisitionMember[]
   auditEvents    AuditEvent[]
+  documents      Document[]
+  facts          Fact[]
 
   @@unique([organisationId, codeName])
 }
@@ -81,6 +85,179 @@ model AuditEvent {
   createdAt     DateTime     @default(now())
 
   @@index([acquisitionId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 1: documents and evidence
+// ---------------------------------------------------------------------------
+
+/// A document in an acquisition's data room, e.g. "Information Memorandum". Has one or more versions.
+model Document {
+  id              String            @id @default(cuid())
+  acquisitionId   String
+  acquisition     Acquisition       @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  title           String
+  confidentiality Confidentiality   @default(CONTROLLED)
+  createdAt       DateTime          @default(now())
+  versions        DocumentVersion[]
+}
+
+/// One uploaded file. The file itself lives in /storage, named by its SHA-256 fingerprint.
+model DocumentVersion {
+  id            String          @id @default(cuid())
+  documentId    String
+  document      Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  acquisitionId String
+  versionNumber Int
+  fileName      String
+  mimeType      String
+  sizeBytes     Int
+  sha256        String
+  storagePath   String
+  parseStatus   ParseStatus     @default(PENDING)
+  parseError    String?
+  pageCount     Int?
+  uploadedById  String
+  uploadedBy    User            @relation(fields: [uploadedById], references: [id])
+  createdAt     DateTime        @default(now())
+  chunks        DocumentChunk[]
+  runs          ExtractionRun[]
+
+  /// The same file can't be uploaded twice to one acquisition (duplicate detection).
+  @@unique([acquisitionId, sha256])
+  @@unique([documentId, versionNumber])
+}
+
+/// A numbered piece of a parsed document: one page of a PDF. Evidence points here.
+model DocumentChunk {
+  id         String          @id @default(cuid())
+  versionId  String
+  version    DocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  index      Int // 1-based; for PDFs this is the page number
+  locator    String // human-readable, e.g. "Page 4"
+  text       String
+  evidence   Evidence[]
+
+  @@unique([versionId, index])
+}
+
+/// One AI processing pass over a document version. Records what was used and what it cost.
+model ExtractionRun {
+  id               String          @id @default(cuid())
+  acquisitionId    String
+  versionId        String
+  version          DocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  provider         String // "anthropic" or "fixture" (recorded response, used in tests)
+  model            String
+  promptVersion    String
+  catalogueVersion String
+  status           RunStatus       @default(RUNNING)
+  error            String?
+  inputTokens      Int?
+  outputTokens     Int?
+  estimatedCostUsd Decimal?        @db.Decimal(10, 4)
+  /// Gaps the AI noticed in the text (suggestions only; the deterministic missing list is computed separately).
+  aiNotedGaps      Json?
+  startedById      String
+  startedBy        User            @relation(fields: [startedById], references: [id])
+  startedAt        DateTime        @default(now())
+  finishedAt       DateTime?
+  facts            Fact[]
+}
+
+/// A value for one profile field. Starts PROPOSED (by AI or a person); only a person can approve it.
+model Fact {
+  id              String           @id @default(cuid())
+  acquisitionId   String
+  acquisition     Acquisition      @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  fieldKey        String // from library/profile-fields/company-profile.v1.json
+  valueText       String // the value as a person would read it, e.g. "GBP 5.2 million"
+  valueNumber     Decimal?         @db.Decimal(20, 4) // in base units: GBP, percent as 18 (not 0.18), counts
+  unit            String? // "GBP", "%", "people", "customers", "year"
+  period          String? // e.g. "FY2025"; empty for facts that aren't tied to a period
+  sourceType      SourceType       @default(MANAGEMENT)
+  confidence      Confidence       @default(MEDIUM)
+  status          FactStatus       @default(PROPOSED)
+  extractionRunId String?
+  extractionRun   ExtractionRun?   @relation(fields: [extractionRunId], references: [id], onDelete: SetNull)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  evidence        Evidence[]
+  reviews         ReviewDecision[]
+
+  @@index([acquisitionId, fieldKey])
+}
+
+/// Where a fact came from: an exact quote on a specific page, checked by code.
+model Evidence {
+  id            String        @id @default(cuid())
+  factId        String
+  fact          Fact          @relation(fields: [factId], references: [id], onDelete: Cascade)
+  chunkId       String
+  chunk         DocumentChunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+  quote         String
+  quoteVerified Boolean // true only if the quote was found in the stored page text
+}
+
+/// A person's decision on a fact. Never edited or deleted.
+model ReviewDecision {
+  id            String         @id @default(cuid())
+  acquisitionId String
+  factId        String
+  fact          Fact           @relation(fields: [factId], references: [id], onDelete: Cascade)
+  reviewerId    String
+  reviewer      User           @relation(fields: [reviewerId], references: [id])
+  decision      ReviewOutcome
+  previousValue Json?
+  newValue      Json?
+  reason        String?
+  createdAt     DateTime       @default(now())
+}
+
+enum Confidentiality {
+  RESTRICTED
+  CONTROLLED
+  SHARED
+}
+
+enum ParseStatus {
+  PENDING
+  PARSED
+  FAILED
+}
+
+enum RunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+/// PRD section 3: separate audited facts, management figures, estimates, assumptions and unknowns.
+enum SourceType {
+  AUDITED
+  MANAGEMENT
+  ESTIMATE
+  ASSUMPTION
+  UNKNOWN
+}
+
+enum Confidence {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum FactStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+  SUPERSEDED
+}
+
+enum ReviewOutcome {
+  APPROVED
+  EDITED_AND_APPROVED
+  REJECTED
 }
 
 /// Deal stages from PRD FR-23. Recording a stage never executes or authorises a transaction.

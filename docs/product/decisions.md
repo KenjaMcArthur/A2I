@@ -15,7 +15,7 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | D-08 | Testing | Vitest and Playwright; AI responses recorded as fixtures; separate accuracy evaluation | Approved | 2026-12-16 |
 | D-09 | Sequence | M2 delivers a three-slide deck; read-only Ask A2IK in M3 | Approved | 2026-12-16 |
 | D-10 | Processing | Synchronous document processing with a status field; no job queue | Approved | 2026-12-16 |
-| D-11 | Claude models for extraction and the advisor | Decide in M1 by testing accuracy and cost on Atlas | Open | |
+| D-11 | AI model for extraction and the advisor | Recorded answers only for now (free; no AI API calls). Claude adapter kept behind the provider interface; a local model or free-tier provider can be added later. Real AI accuracy is unmeasured | Approved | 2026-12-16 |
 | D-12 | Risk thresholds and the 7 approval gates | Define in M3 and M4; defaults labelled illustrative | Open | |
 | D-13 | Demo hosting | Local only for now | Open | |
 | D-14 | Permanent product name | A2IK is the working name | Open | |
@@ -28,3 +28,9 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | 2026-12-16 | Next.js 16 "Cache Components" kept on (framework default): pages show a fast static shell and stream database content inside `Suspense`. |
 | 2026-12-16 | D-07: shadcn/ui not added yet. The few components needed so far are small and written by hand; revisit when complex widgets (dialogs, menus) are needed. |
 | 2026-12-16 | Node 26 no longer ships corepack, so pnpm is installed with npm on Kenja's PC. |
+| 2026-12-16 | M1: the profile field catalogue is a versioned JSON file (`library/profile-fields/company-profile.v1.json`) instead of a database table. It is methodology, not deal data; a file is easier to read, review and version. Each extraction run records the catalogue version. |
+| 2026-12-16 | M1: Claude's server-side refusal fallback (`fallbacks: "default"`) is on. If Claude's safety checks decline a request, the API retries it on Anthropic's recommended fallback model in the same call. Unlikely with synthetic business documents. The run records which model actually answered. |
+| 2026-12-16 | M1: structured outputs: Claude's answer is constrained to a Zod schema, then every fact is checked again by our code (known field, real page, quote found on that page). |
+| 2026-12-16 | M1: a fact whose quote can't be found on its page can only be rejected, not approved or edited-and-approved (product rule 2). |
+| 2026-12-16 | M1: running extraction again on a document marks its earlier *unreviewed* proposals as superseded. Approved and rejected facts are never changed by AI. |
+| 2026-12-16 | M1: PDF only, up to 20 MB, text-based (no OCR). Word and Excel arrive with later documents. Server Actions body limit raised to 21 MB for uploads. |
