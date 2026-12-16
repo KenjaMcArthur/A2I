@@ -5,7 +5,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Milestone | Goal | Status |
 | --- | --- | --- |
 | M0 Foundation | A running, empty, well-structured app | Verified (development container and Kenja's PC) |
-| M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC); live Claude run pending |
+| M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Proposed |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Proposed |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Proposed |
@@ -67,7 +67,7 @@ pipeline, not Claude's accuracy.
 | --- | --- |
 | Create Project Atlas | Verified |
 | Upload a synthetic document | Verified |
-| Process it with the Claude API | Implemented; awaiting first live run with Kenja's key |
+| Process it with the Claude API | Implemented, never run: Kenja chose not to pay for API use. Real AI accuracy is unmeasured |
 | Extract structured information | Verified (recorded answer) |
 | Show source references | Verified |
 | Identify missing information | Verified |
@@ -79,7 +79,7 @@ One version per document (re-upload of a changed file is a new document). Re-ext
 proposals only. No manual fact entry yet. Demo user switcher, not real sign-in. Accuracy on real Claude output
 not yet measured; D-11 (model choice) stays open until it is.
 
-**Next.** Run `pnpm eval:atlas --record` with Kenja's key, verify on Kenja's PC, then milestone 2: the
+**Next.** Kenja chooses a free AI option (D-11) or stays on recorded answers; then milestone 2: the
 deterministic financial engine and the first three slides.
 
 ## Milestone 0 report
