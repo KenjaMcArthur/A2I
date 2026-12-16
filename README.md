@@ -20,14 +20,15 @@ permanent-capital software investors.
 
 ## Try the milestone 1 walkthrough
 
-1. Add your Claude API key to `.env` (`ANTHROPIC_API_KEY=...`). Set a spend limit in the Anthropic console first.
-2. `pnpm dev`, create **Project Atlas**, open **Documents**.
-3. Upload `test-data/project-atlas/synthetic-documents/02-information-memorandum.pdf` and click **Extract facts**
-   (about a minute; roughly US$0.10 with Claude Opus 5.5).
-4. Review the facts, then open **Acquisition Overview** to see the approved profile.
+A2IK currently runs on **recorded AI answers** (decision D-11): free, no API calls. Make sure `.env` has
+`A2IK_AI_PROVIDER=fixture` (see `.env.example`).
 
-Without a key, the Extract button explains what's missing. Tests never call the API: they replay a recorded
-answer from `tests/fixtures/ai`.
+1. `pnpm dev`, create **Project Atlas**, open **Documents**.
+2. Upload `test-data/project-atlas/synthetic-documents/02-information-memorandum.pdf` and click **Extract facts**.
+3. Review the facts, then open **Acquisition Overview** to see the approved profile.
+
+Only the Atlas IM has a recorded answer. The answer was written by hand from the answer key, so it shows the
+workflow, not real AI accuracy. A live provider (Claude, a local model or a free tier) can be switched on later.
 
 ## First-time setup (Windows, macOS or Linux)
 

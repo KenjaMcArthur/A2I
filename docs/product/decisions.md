@@ -15,7 +15,7 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | D-08 | Testing | Vitest and Playwright; AI responses recorded as fixtures; separate accuracy evaluation | Approved | 2026-12-16 |
 | D-09 | Sequence | M2 delivers a three-slide deck; read-only Ask A2IK in M3 | Approved | 2026-12-16 |
 | D-10 | Processing | Synchronous document processing with a status field; no job queue | Approved | 2026-12-16 |
-| D-11 | AI model for extraction and the advisor | Kenja does not want to pay for AI (16 Dec 2026). Until decided, the app runs on recorded answers only; the Claude adapter exists but is not used. Free options under consideration: stay on recorded answers, a local open-weight model, or a free-tier cloud provider, each behind the provider interface | Open | |
+| D-11 | AI model for extraction and the advisor | Recorded answers only for now (free; no AI API calls). Claude adapter kept behind the provider interface; a local model or free-tier provider can be added later. Real AI accuracy is unmeasured | Approved | 2026-12-16 |
 | D-12 | Risk thresholds and the 7 approval gates | Define in M3 and M4; defaults labelled illustrative | Open | |
 | D-13 | Demo hosting | Local only for now | Open | |
 | D-14 | Permanent product name | A2IK is the working name | Open | |

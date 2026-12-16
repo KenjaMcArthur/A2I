@@ -16,7 +16,7 @@ export class FixtureProvider implements LlmProvider {
 
   async generateStructured<S extends z.ZodType>(request: StructuredRequest<S>): Promise<StructuredResult<z.infer<S>>> {
     const file = path.join(this.dir, `${request.fixtureKey}.json`);
-    if (!existsSync(file)) throw new AiOutputError(`No recorded AI response for ${request.fixtureKey}.`);
+    if (!existsSync(file)) throw new AiOutputError("No recorded AI answer exists for this document. In recorded-answers mode only the synthetic Atlas IM can be extracted.");
     const recorded = JSON.parse(readFileSync(file, "utf8")) as { model?: string; output: unknown };
     const parsed = request.schema.safeParse(recorded.output);
     if (!parsed.success) throw new AiOutputError("Recorded AI response does not match the expected structure.");
