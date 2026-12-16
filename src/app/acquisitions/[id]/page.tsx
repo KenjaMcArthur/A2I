@@ -1,0 +1,76 @@
+import { Suspense } from "react";
+import { FileText, ListChecks, ShieldCheck } from "lucide-react";
+import { PageBody, PageHero } from "@/components/ui/page-hero";
+import { Card, SectionTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { StageTimeline } from "@/components/ui/stage-timeline";
+import { DEAL_STAGE_LABELS, ROLE_LABELS } from "@/lib/labels";
+import { loadAcquisitionForPage } from "./data";
+
+export default function AcquisitionOverviewPage({ params }: PageProps<"/acquisitions/[id]">) {
+  return (
+    <Suspense fallback={<PageHero eyebrow="Acquisition" title="Loading…" />}>
+      <Overview params={params} />
+    </Suspense>
+  );
+}
+
+async function Overview({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { acquisition: a, role } = await loadAcquisitionForPage(id);
+
+  return (
+    <>
+      <PageHero
+        eyebrow={a.codeName}
+        title="Acquisition Overview"
+        subtitle={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>{a.sector}</span>
+            <span aria-hidden>|</span>
+            <span>{a.country}</span>
+            <span aria-hidden>|</span>
+            <span>{DEAL_STAGE_LABELS[a.stage]}</span>
+          </span>
+        }
+      />
+      <PageBody>
+        <Card>
+          <div className="flex items-start justify-between gap-4">
+            <SectionTitle title="Executive summary" />
+            <div className="flex gap-2">
+              {a.isSynthetic && <Badge>Synthetic data</Badge>}
+              <Badge tone="teal">Your role: {ROLE_LABELS[role]}</Badge>
+            </div>
+          </div>
+          <p className="text-[15px] text-ink-muted">
+            No approved findings yet. The summary is written only from approved, sourced facts, so it stays empty until
+            documents have been processed and reviewed.
+          </p>
+        </Card>
+
+        <Card>
+          <SectionTitle title="Acquisition to integration timeline" />
+          <StageTimeline stage={a.stage} />
+        </Card>
+
+        <Card>
+          <SectionTitle title="Next steps" description="What needs to happen to build the evidence base." />
+          <ul className="grid gap-3 md:grid-cols-3">
+            {[
+              { icon: FileText, title: "Upload a document", body: "Start with the Information Memorandum (available in milestone 1)." },
+              { icon: ShieldCheck, title: "Review extracted facts", body: "Approve, edit or reject each fact against its source." },
+              { icon: ListChecks, title: "Close information gaps", body: "Missing profile fields are listed automatically." },
+            ].map(({ icon: Icon, title, body }) => (
+              <li key={title} className="rounded-lg border border-line p-4">
+                <Icon className="size-5 text-teal-700" aria-hidden />
+                <div className="mt-2 text-sm font-semibold text-ink">{title}</div>
+                <div className="mt-1 text-sm text-ink-muted">{body}</div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </PageBody>
+    </>
+  );
+}

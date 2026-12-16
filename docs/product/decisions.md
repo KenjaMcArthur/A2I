@@ -1,0 +1,30 @@
+# Decision register
+
+Statuses: **Proposed** (awaiting Kenja), **Approved**, **Rejected**, **Open** (not yet decided), **Superseded**.
+Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifact/Wki5hYTyXwwA3mwAQFpSKE).
+
+| ID | Decision | Choice | Status | Date |
+| --- | --- | --- | --- | --- |
+| D-01 | Application shape | One Next.js TypeScript app with module folders; no separate backend or microservices | Approved | 2026-12-16 |
+| D-02 | Database | PostgreSQL in Docker, accessed through Prisma | Approved | 2026-12-16 |
+| D-03 | AI integration | Own thin provider interface, Anthropic first; no AI framework | Approved | 2026-12-16 |
+| D-04 | Evidence method | Parse locally into numbered chunks; AI returns chunk id and quote; code verifies the quote | Approved | 2026-12-16 |
+| D-05 | Search and retrieval | Postgres full-text search first; pgvector only if needed | Approved | 2026-12-16 |
+| D-06 | Authentication | Seeded demo users with a switcher in M0 and M1; real sign-in in M2 | Approved | 2026-12-16 |
+| D-07 | Components and styling | Tailwind with our own small component set; tokens from the mock-ups; gradient instead of photography | Approved | 2026-12-16 |
+| D-08 | Testing | Vitest and Playwright; AI responses recorded as fixtures; separate accuracy evaluation | Approved | 2026-12-16 |
+| D-09 | Sequence | M2 delivers a three-slide deck; read-only Ask A2IK in M3 | Approved | 2026-12-16 |
+| D-10 | Processing | Synchronous document processing with a status field; no job queue | Approved | 2026-12-16 |
+| D-11 | Claude models for extraction and the advisor | Decide in M1 by testing accuracy and cost on Atlas | Open | |
+| D-12 | Risk thresholds and the 7 approval gates | Define in M3 and M4; defaults labelled illustrative | Open | |
+| D-13 | Demo hosting | Local only for now | Open | |
+| D-14 | Permanent product name | A2IK is the working name | Open | |
+
+## Implementation notes (made within approved decisions)
+
+| Date | Note |
+| --- | --- |
+| 2026-12-16 | Versions at M0: Next.js 16.5, React 19.3, Tailwind 4.3, Prisma 7.10 (stable; 8 is still a release candidate), PostgreSQL 18, Zod 4, Vitest 5, Playwright 1.66. |
+| 2026-12-16 | Next.js 16 "Cache Components" kept on (framework default): pages show a fast static shell and stream database content inside `Suspense`. |
+| 2026-12-16 | D-07: shadcn/ui not added yet. The few components needed so far are small and written by hand; revisit when complex widgets (dialogs, menus) are needed. |
+| 2026-12-16 | Node 26 no longer ships corepack, so pnpm is installed with npm on Kenja's PC. |
