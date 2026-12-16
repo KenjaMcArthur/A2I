@@ -1,4 +1,5 @@
 import path from "node:path";
+import { signIn } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 const IM = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents/02-information-memorandum.pdf");
@@ -9,6 +10,7 @@ const fact = (page: Page, fieldKey: string, text: string) => page.getByTestId(`f
 test("upload the Atlas IM, extract facts, review them, and see the approved profile", async ({ page }) => {
   test.setTimeout(120_000);
 
+  await signIn(page);
   // 1. Create the acquisition (its own code name, so it doesn't clash with the milestone 0 test).
   await page.goto("/acquisitions/new");
   await page.getByLabel("Code name").fill("Project Atlas Walkthrough");

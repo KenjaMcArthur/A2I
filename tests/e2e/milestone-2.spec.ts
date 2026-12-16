@@ -1,10 +1,12 @@
 import path from "node:path";
+import { signIn } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 const PACK = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents/03-financial-pack.xlsx");
 
 test("the Excel financial pack is read by code, approved by a person, and appears in the deck", async ({ page }) => {
   test.setTimeout(120_000);
+  await signIn(page);
   await page.goto("/acquisitions/new");
   await page.getByLabel("Code name").fill("Project Atlas Finance");
   await page.getByLabel("Sector").fill("HR & Payroll Software");

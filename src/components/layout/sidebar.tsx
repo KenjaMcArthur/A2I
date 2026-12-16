@@ -38,6 +38,7 @@ const shell = "sticky top-0 flex h-screen w-62 shrink-0 flex-col bg-navy-950";
 /** Global navigation. Acquisition sections appear once you open an acquisition. */
 export function Sidebar() {
   const pathname = usePathname();
+  if (pathname === "/sign-in") return null; // the sign-in page has its own full-screen layout
   const match = pathname.match(/^\/acquisitions\/([^/]+)(?:\/([^/]+))?/);
   const acquisitionId = match && match[1] !== "new" ? match[1] : null;
   const currentSection = match?.[2] ?? "";
