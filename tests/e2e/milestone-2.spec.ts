@@ -1,0 +1,41 @@
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+const PACK = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents/03-financial-pack.xlsx");
+
+test("the Excel financial pack is read by code, with calculations shown and approved by a person", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/acquisitions/new");
+  await page.getByLabel("Code name").fill("Project Atlas Finance");
+  await page.getByLabel("Sector").fill("HR & Payroll Software");
+  await page.getByRole("button", { name: "Create acquisition" }).click();
+  await expect(page.getByRole("heading", { name: "Acquisition Overview" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Go to documents" }).click();
+  await page.getByLabel("Document title").fill("Financial pack");
+  await page.getByLabel(/PDF or Excel file/).setInputFiles(PACK);
+  await page.getByRole("button", { name: "Upload" }).click();
+  await expect(page.getByText("03-financial-pack.xlsx · 523 rows")).toBeVisible();
+
+  // Spreadsheets are read by code: the button says so, and no AI is used.
+  await page.getByRole("button", { name: "Read figures" }).click();
+  await expect(page.getByText(/No AI was used/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Checks by code" })).toBeVisible();
+  await expect(page.getByText(/Revenue lines = total revenue: adds up/).first()).toBeVisible();
+
+  const grr = page.getByTestId("fact-grr_pct");
+  await expect(grr).toContainText("92%");
+  await expect(grr.getByTestId("calculation")).toContainText("sum(min(start ARR, end ARR))");
+  await expect(grr).toContainText("Calculated by the financial engine");
+  await grr.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(grr).toContainText("Approved by");
+
+  const gp = page.getByTestId("fact-gross_profit").filter({ hasText: "FY2025" });
+  await gp.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(gp).toContainText("Approved by");
+
+  await page.getByRole("link", { name: "Acquisition Overview" }).click();
+  await expect(page.getByTestId("profile-grr_pct")).toContainText("92%");
+  await expect(page.getByTestId("profile-gross_profit")).toContainText("£3,796,000");
+  await expect(page.getByTestId("profile-gross_profit").getByRole("link", { name: "P&L!A12:D12" })).toBeVisible();
+});

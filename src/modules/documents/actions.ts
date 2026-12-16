@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/security/session";
 import { AccessDeniedError } from "@/security/access";
 import { AiNotConfiguredError, AiOutputError } from "@/ai";
 import { runExtraction } from "@/modules/knowledge-base/extraction";
+import { TemplateNotRecognisedError } from "@/modules/knowledge-base/financial-template";
 import { uploadDocument, UploadRejectedError } from "./service";
 
 export type FormState = { error?: string; message?: string };
@@ -14,8 +15,8 @@ export type FormState = { error?: string; message?: string };
 export async function uploadDocumentAction(acquisitionId: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const user = await getCurrentUser();
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose a PDF file to upload." };
-  const title = String(formData.get("title") ?? "").trim() || file.name.replace(/\.pdf$/i, "");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a PDF or Excel file to upload." };
+  const title = String(formData.get("title") ?? "").trim() || file.name.replace(/\.(pdf|xlsx)$/i, "");
 
   try {
     await uploadDocument(user.id, acquisitionId, {
@@ -39,6 +40,7 @@ export async function extractFactsAction(acquisitionId: string, versionId: strin
     await runExtraction(user.id, acquisitionId, versionId);
   } catch (e) {
     if (e instanceof AiNotConfiguredError) return { error: e.message };
+    if (e instanceof TemplateNotRecognisedError) return { error: e.message };
     if (e instanceof AiOutputError) return { error: `The AI response was not usable: ${e.message}` };
     if (e instanceof AccessDeniedError) return { error: "Only Integration Managers and Portfolio Directors can run extraction." };
     // Network or API errors: recorded on the run as FAILED; show a plain message without internals.

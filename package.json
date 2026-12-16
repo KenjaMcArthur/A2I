@@ -21,13 +21,14 @@
     "setup": "pnpm db:up && prisma migrate deploy && pnpm db:seed",
     "postinstall": "prisma generate",
     "eval:atlas": "tsx scripts/eval-atlas.ts",
-    "atlas:generate": "tsx scripts/generate-atlas-im.ts"
+    "atlas:generate": "tsx scripts/generate-atlas-im.ts && tsx scripts/generate-atlas-financials.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "clsx": "^2.1.1",
+    "exceljs": "4.4.0",
     "lucide-react": "^1.92.0",
     "next": "16.5.1",
     "pg": "^8.23.1",

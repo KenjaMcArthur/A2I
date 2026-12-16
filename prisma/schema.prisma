@@ -128,13 +128,13 @@ model DocumentVersion {
   @@unique([documentId, versionNumber])
 }
 
-/// A numbered piece of a parsed document: one page of a PDF. Evidence points here.
+/// A numbered piece of a parsed document: one page of a PDF, or one row of a spreadsheet. Evidence points here.
 model DocumentChunk {
   id         String          @id @default(cuid())
   versionId  String
   version    DocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  index      Int // 1-based; for PDFs this is the page number
-  locator    String // human-readable, e.g. "Page 4"
+  index      Int // 1-based; for PDFs this is the page number, for spreadsheets the row order
+  locator    String // human-readable, e.g. "Page 4" or "P&L!A10:D10"
   text       String
   evidence   Evidence[]
 
@@ -147,7 +147,7 @@ model ExtractionRun {
   acquisitionId    String
   versionId        String
   version          DocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  provider         String // "anthropic" or "fixture" (recorded response, used in tests)
+  provider         String // "anthropic", "fixture" (recorded answer) or "spreadsheet-template" (read by code, no AI)
   model            String
   promptVersion    String
   catalogueVersion String
@@ -180,6 +180,8 @@ model Fact {
   status          FactStatus       @default(PROPOSED)
   extractionRunId String?
   extractionRun   ExtractionRun?   @relation(fields: [extractionRunId], references: [id], onDelete: SetNull)
+  /// For CALCULATED facts: the formula, inputs and engine version that produced the value.
+  calculation     Json?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   evidence        Evidence[]
@@ -239,6 +241,8 @@ enum SourceType {
   ESTIMATE
   ASSUMPTION
   UNKNOWN
+  /// Worked out by the financial engine (src/modules/finance) from other evidence; formula kept in Fact.calculation.
+  CALCULATED
 }
 
 enum Confidence {

@@ -20,7 +20,7 @@ test("upload the Atlas IM, extract facts, review them, and see the approved prof
   // 2. Upload the synthetic Information Memorandum.
   await page.getByRole("link", { name: "Go to documents" }).click();
   await page.getByLabel("Document title").fill("Information Memorandum");
-  await page.getByLabel(/PDF file/).setInputFiles(IM);
+  await page.getByLabel(/PDF or Excel file/).setInputFiles(IM);
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.getByText('Uploaded "Information Memorandum".')).toBeVisible();
   await expect(page.getByText("02-information-memorandum.pdf · 8 pages")).toBeVisible();
@@ -30,7 +30,7 @@ test("upload the Atlas IM, extract facts, review them, and see the approved prof
   await expect(page.getByRole("heading", { name: "Information Memorandum" })).toBeVisible();
   const awaiting = page.getByText("Awaiting review", { exact: true }).first();
   await expect(awaiting).toBeVisible();
-  await expect(page.getByText("Quote found on page").first()).toBeVisible();
+  await expect(page.getByText("Quote found in source").first()).toBeVisible();
   await expect(page.getByText("Approved", { exact: true }).locator("..")).toContainText("0");
 
   // 4. Conflicts and missing information are shown.

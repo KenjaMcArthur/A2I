@@ -1,0 +1,31 @@
+{
+  "document": "synthetic-documents/03-financial-pack.xlsx",
+  "template": "fin-template.v1",
+  "note": "Ground truth for the synthetic Atlas financial pack. Stated facts come from cells; calculated facts from the financial engine. Values in base units (GBP; percent as a number).",
+  "stated": [
+    { "field": "revenue", "period": "FY2024", "value": 4680000, "row": "P&L!A10:D10" },
+    { "field": "revenue", "period": "FY2025", "value": 5200000, "row": "P&L!A10:D10" },
+    { "field": "gross_profit", "period": "FY2024", "value": 3369600, "row": "P&L!A12:D12" },
+    { "field": "gross_profit", "period": "FY2025", "value": 3796000, "row": "P&L!A12:D12" },
+    { "field": "ebitda", "period": "FY2024", "value": 748800, "row": "P&L!A14:D14" },
+    { "field": "ebitda", "period": "FY2025", "value": 936000, "row": "P&L!A14:D14" },
+    { "field": "arr", "period": "31 March 2025", "value": 4100000, "row": "Customers!A509:D509" }
+  ],
+  "calculated": [
+    { "field": "revenue_growth_pct", "period": "FY2025", "value": 11.1, "workings": "(5,200,000 - 4,680,000) / 4,680,000" },
+    { "field": "ebitda_margin_pct", "period": "FY2024", "value": 16, "workings": "748,800 / 4,680,000" },
+    { "field": "ebitda_margin_pct", "period": "FY2025", "value": 18, "workings": "936,000 / 5,200,000" },
+    { "field": "recurring_revenue_pct", "period": "FY2024", "value": 75, "workings": "3,510,000 / 4,680,000" },
+    { "field": "recurring_revenue_pct", "period": "FY2025", "value": 76, "workings": "3,952,000 / 5,200,000" },
+    { "field": "grr_pct", "period": "FY2025", "value": 92, "workings": "3,496,000 / 3,800,000" },
+    { "field": "nrr_pct", "period": "FY2025", "value": 103, "workings": "3,914,000 / 3,800,000" },
+    { "field": "logo_churn_pct", "period": "FY2025", "value": 4.7, "workings": "22 / 470" },
+    { "field": "top5_customer_concentration_pct", "period": "31 March 2025", "value": 14.7, "workings": "601,000 / 4,100,000" },
+    { "field": "customer_count", "period": null, "value": 480, "workings": "customers with ARR at 31 March 2025" }
+  ],
+  "afterImAndPackMissingRequiredFields": ["security_certification"],
+  "afterImAndPackConflicts": [
+    { "field": "employee_count", "why": "IM page 2 says 62, page 6 says 58" },
+    { "field": "revenue_growth_pct", "why": "IM states 11% (rounded); the engine calculates 11.1% from the P&L" }
+  ]
+}
