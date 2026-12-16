@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { looksLikePdf, parsePdfPages } from "./parse";
 import { looksLikeXlsx, parseSpreadsheetRows, XLSX_MIME } from "./spreadsheet";
+import { DOCX_MIME, looksLikeDocx, parseWordSections } from "./word";
 import { sha256, storeFile } from "./storage";
 
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB
@@ -28,8 +29,14 @@ export async function uploadDocument(
   if (title.length < 2) throw new UploadRejectedError("Enter a document title.");
   if (input.data.length === 0) throw new UploadRejectedError("The file is empty.");
   if (input.data.length > MAX_UPLOAD_BYTES) throw new UploadRejectedError("The file is larger than 20 MB.");
-  const kind = looksLikePdf(input.data) ? "pdf" : looksLikeXlsx(input.data, input.fileName) ? "xlsx" : null;
-  if (!kind) throw new UploadRejectedError("Only PDF and Excel (.xlsx) files can be uploaded.");
+  const kind = looksLikePdf(input.data)
+    ? "pdf"
+    : looksLikeXlsx(input.data, input.fileName)
+      ? "xlsx"
+      : looksLikeDocx(input.data, input.fileName)
+        ? "docx"
+        : null;
+  if (!kind) throw new UploadRejectedError("Only PDF, Word (.docx) and Excel (.xlsx) files can be uploaded.");
 
   const hash = sha256(input.data);
   const duplicate = await db.documentVersion.findUnique({
@@ -40,7 +47,7 @@ export async function uploadDocument(
     throw new UploadRejectedError(`This file has already been uploaded as "${duplicate.document.title}".`);
   }
 
-  const chunks = kind === "pdf" ? await readPdf(input.data) : await readWorkbook(input.data);
+  const chunks = kind === "pdf" ? await readPdf(input.data) : kind === "xlsx" ? await readWorkbook(input.data) : await readWord(input.data);
 
   const stored = await storeFile(input.data, kind);
 
@@ -52,7 +59,7 @@ export async function uploadDocument(
         acquisitionId,
         versionNumber: 1,
         fileName: input.fileName.slice(0, 200),
-        mimeType: kind === "pdf" ? "application/pdf" : XLSX_MIME,
+        mimeType: { pdf: "application/pdf", xlsx: XLSX_MIME, docx: DOCX_MIME }[kind],
         sizeBytes: input.data.length,
         sha256: stored.sha256,
         storagePath: stored.storagePath,
@@ -100,6 +107,22 @@ async function readWorkbook(data: Uint8Array) {
   }
   if (rows.length === 0) throw new UploadRejectedError("The workbook is empty.");
   return rows.map((r) => ({ locator: r.locator, text: r.text }));
+}
+
+async function readWord(data: Uint8Array) {
+  let sections: Awaited<ReturnType<typeof parseWordSections>>;
+  try {
+    sections = await parseWordSections(data);
+  } catch {
+    throw new UploadRejectedError("The Word file could not be read. It may be damaged or password-protected.");
+  }
+  if (sections.length === 0) throw new UploadRejectedError("No text was found in this Word document.");
+  return sections;
+}
+
+/** What one chunk of this document is called on screen: a page, a row or a section. */
+export function chunkNoun(version: { mimeType: string }) {
+  return version.mimeType === XLSX_MIME ? "rows" : version.mimeType === DOCX_MIME ? "sections" : "pages";
 }
 
 export function isSpreadsheet(version: { mimeType: string }) {

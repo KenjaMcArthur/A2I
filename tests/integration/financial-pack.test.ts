@@ -109,6 +109,31 @@ describe("Excel financial pack (read by code, no AI)", () => {
   it("rejects a renamed non-Excel file", async () => {
     await expect(
       uploadDocument(users.im.id, acquisitionId, { title: "Fake", fileName: "fake.xlsx", data: new TextEncoder().encode("not a workbook") }),
-    ).rejects.toThrow("Only PDF and Excel");
+    ).rejects.toThrow("Only PDF, Word");
+  });
+});
+
+describe("Word document (management Q&A, recorded AI answer)", () => {
+  it("is split into sections and, with the IM and financial pack, leaves no required field missing", async () => {
+    const qa = await uploadDocument(users.im.id, acquisitionId, {
+      title: "Management Q&A",
+      fileName: "04-management-qa.docx",
+      data: new Uint8Array(readFileSync(path.join(dir, "synthetic-documents/04-management-qa.docx"))),
+    });
+    const sections = await db.documentChunk.findMany({ where: { versionId: qa.version.id }, orderBy: { index: "asc" } });
+    expect(sections.map((s) => s.locator)).toEqual([
+      "Section 1: Opening text",
+      "Section 2: 1. Headcount",
+      "Section 3: 2. Information security",
+      "Section 4: 3. Customer concentration",
+    ]);
+    const result = await runExtraction(users.im.id, acquisitionId, qa.version.id);
+    expect(result).toMatchObject({ created: 2, unverified: 0, dropped: 0 });
+
+    const { version: imVersion } = await uploadDocument(users.im.id, acquisitionId, { title: "IM", fileName: "im.pdf", data: im() });
+    await runExtraction(users.im.id, acquisitionId, imVersion.id);
+    await importPack();
+    const profile = await getProfile(users.im.id, acquisitionId);
+    expect(profile.missing).toEqual([]);
   });
 });

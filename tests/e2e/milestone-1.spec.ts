@@ -22,7 +22,7 @@ test("upload the Atlas IM, extract facts, review them, and see the approved prof
   // 2. Upload the synthetic Information Memorandum.
   await page.getByRole("link", { name: "Go to documents" }).click();
   await page.getByLabel("Document title").fill("Information Memorandum");
-  await page.getByLabel(/PDF or Excel file/).setInputFiles(IM);
+  await page.getByLabel(/PDF, Word or Excel file/).setInputFiles(IM);
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.getByText('Uploaded "Information Memorandum".')).toBeVisible();
   await expect(page.getByText("02-information-memorandum.pdf · 8 pages")).toBeVisible();

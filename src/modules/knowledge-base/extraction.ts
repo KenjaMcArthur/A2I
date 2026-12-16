@@ -11,6 +11,7 @@ import {
 } from "@/ai/prompts/extract-company-profile.v1";
 import { CATALOGUE_VERSION, getField } from "@/modules/profile-fields/catalogue";
 import { isSpreadsheet } from "@/modules/documents/service";
+import { textFingerprint } from "@/modules/documents/storage";
 import { quoteAppearsIn } from "./quote";
 import { readFinancialTemplate, TEMPLATE_VERSION, type ProposedFact } from "./financial-template";
 
@@ -66,7 +67,7 @@ export async function runExtraction(actorId: string, acquisitionId: string, vers
         system: SYSTEM_PROMPT,
         user: buildUserPrompt(version.chunks.map((c) => ({ page: c.index, text: c.text }))),
         schema: extractionOutputSchema,
-        fixtureKey: `extraction/${version.sha256}`,
+        fixtureKey: `extraction/${textFingerprint(version.chunks.map((c) => c.text))}`,
       });
       const chunksByPage = new Map(version.chunks.map((c) => [c.index, c]));
       let dropped = 0;

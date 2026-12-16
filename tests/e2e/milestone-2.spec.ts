@@ -15,7 +15,7 @@ test("the Excel financial pack is read by code, approved by a person, and appear
 
   await page.getByRole("link", { name: "Go to documents" }).click();
   await page.getByLabel("Document title").fill("Financial pack");
-  await page.getByLabel(/PDF or Excel file/).setInputFiles(PACK);
+  await page.getByLabel(/PDF, Word or Excel file/).setInputFiles(PACK);
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.getByText("03-financial-pack.xlsx · 523 rows")).toBeVisible();
 

@@ -15,8 +15,8 @@ export type FormState = { error?: string; message?: string };
 export async function uploadDocumentAction(acquisitionId: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const user = await getCurrentUser();
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose a PDF or Excel file to upload." };
-  const title = String(formData.get("title") ?? "").trim() || file.name.replace(/\.(pdf|xlsx)$/i, "");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a PDF, Word or Excel file to upload." };
+  const title = String(formData.get("title") ?? "").trim() || file.name.replace(/\.(pdf|docx|xlsx)$/i, "");
 
   try {
     await uploadDocument(user.id, acquisitionId, {

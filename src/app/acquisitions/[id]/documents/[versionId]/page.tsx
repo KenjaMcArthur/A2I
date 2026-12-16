@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { CONFIDENCE_LABELS, FACT_STATUS_LABELS, SOURCE_TYPE_LABELS } from "@/lib/labels";
 import { EDITOR_ROLES } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
-import { getVersionForReview, isSpreadsheet } from "@/modules/documents/service";
+import { chunkNoun, getVersionForReview } from "@/modules/documents/service";
 import { listFactsForVersion, type VersionFact } from "@/modules/knowledge-base/queries";
 import { getProfile } from "@/modules/knowledge-base/profile";
 import { highlightSegments } from "@/modules/knowledge-base/quote";
@@ -58,7 +58,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
       <PageHero
         eyebrow={`${acquisition.codeName} · Documents`}
         title={version.document.title}
-        subtitle={`${version.fileName} · ${version.pageCount} ${isSpreadsheet(version) ? "rows" : "pages"}`}
+        subtitle={`${version.fileName} · ${version.pageCount} ${chunkNoun(version)}`}
       />
       <PageBody>
         <div className="flex flex-wrap items-center gap-3 text-sm">

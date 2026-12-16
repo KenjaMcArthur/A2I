@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { comparableValue, formatNumber, parseNumberInput, slotKey } from "@/modules/knowledge-base/values";
 import { extractionOutputSchema } from "@/ai/prompts/extract-company-profile.v1";
 import { FIELD_KEYS, PROFILE_FIELDS } from "@/modules/profile-fields/catalogue";
-import fixture from "../fixtures/ai/extraction/f97ea5c1ec22bf17d249cbd43bc9e9c6134aa819f4fa08061502ea64a13631d9.json";
+import fixture from "../fixtures/ai/extraction/efeca94cf599ae1c4491ed086fbef791602cb049039feb3c6f883a0f86e17373.json";
 
 describe("fact values", () => {
   it("treats the same field and period as one slot", () => {

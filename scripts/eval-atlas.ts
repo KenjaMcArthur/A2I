@@ -14,7 +14,7 @@ import { getProvider } from "@/ai";
 import { estimateCostUsd } from "@/ai/pricing";
 import { SYSTEM_PROMPT, buildUserPrompt, extractionOutputSchema, PROMPT_VERSION } from "@/ai/prompts/extract-company-profile.v1";
 import { parsePdfPages } from "@/modules/documents/parse";
-import { sha256 } from "@/modules/documents/storage";
+import { textFingerprint } from "@/modules/documents/storage";
 import { evaluateExtraction } from "@/modules/knowledge-base/evaluate";
 
 const root = process.cwd();
@@ -25,7 +25,7 @@ async function main() {
   if (process.env.A2IK_AI_PROVIDER === "fixture") throw new Error("A2IK_AI_PROVIDER=fixture is set; the evaluation needs the live API.");
   const provider = getProvider(); // throws a clear message if no API key is set
   const pages = await parsePdfPages(pdf);
-  const hash = sha256(pdf);
+  const hash = textFingerprint(pages);
 
   console.log(`Extracting with ${provider.model}, prompt ${PROMPT_VERSION}...`);
   const started = Date.now();

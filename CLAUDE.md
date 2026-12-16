@@ -69,4 +69,4 @@ and the next milestone.
 - `pnpm check` lint, type check, unit and integration tests (uses the separate `a2ik_test` database)
 - `pnpm test:e2e` browser tests against a production build and the test database
 - `pnpm eval:atlas` extraction accuracy against Project Atlas (uses the live API; costs money; ask Kenja first). `--record` refreshes the test fixture
-- `pnpm atlas:generate` rebuild the synthetic Atlas IM (byte-identical; the fixture is keyed by its SHA-256)
+- `pnpm atlas:generate` rebuild the synthetic Atlas documents (recorded AI answers are matched by a fingerprint of the document text)
