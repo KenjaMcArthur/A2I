@@ -1,4 +1,4 @@
-import type { AcquisitionRole, DealStage } from "@/generated/prisma/enums";
+import type { AcquisitionRole, Confidence, DealStage, FactStatus, RunStatus, SourceType } from "@/generated/prisma/enums";
 
 /** Plain-English labels for deal stages (PRD FR-23), in lifecycle order. */
 export const DEAL_STAGE_LABELS: Record<DealStage, string> = {
@@ -32,4 +32,32 @@ export const ROLE_LABELS: Record<AcquisitionRole, string> = {
   FUNCTIONAL_LEAD: "Functional lead",
   ACQUIRED_LEADERSHIP: "Acquired leadership",
   VIEWER: "Viewer",
+};
+
+/** PRD section 3: audited facts, management figures, estimates, assumptions and unknowns are kept apart. */
+export const SOURCE_TYPE_LABELS: Record<SourceType, string> = {
+  AUDITED: "Audited",
+  MANAGEMENT: "Management figure",
+  ESTIMATE: "Estimate",
+  ASSUMPTION: "Assumption",
+  UNKNOWN: "Source type unclear",
+};
+
+export const CONFIDENCE_LABELS: Record<Confidence, string> = {
+  HIGH: "High confidence",
+  MEDIUM: "Medium confidence",
+  LOW: "Low confidence",
+};
+
+export const FACT_STATUS_LABELS: Record<FactStatus, string> = {
+  PROPOSED: "Awaiting review",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  SUPERSEDED: "Superseded",
+};
+
+export const RUN_STATUS_LABELS: Record<RunStatus, string> = {
+  RUNNING: "Running",
+  SUCCEEDED: "Completed",
+  FAILED: "Failed",
 };
