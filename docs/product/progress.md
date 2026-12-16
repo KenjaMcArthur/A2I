@@ -5,7 +5,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Milestone | Goal | Status |
 | --- | --- | --- |
 | M0 Foundation | A running, empty, well-structured app | Verified (development container and Kenja's PC) |
-| M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (development container); live Claude run and Kenja's PC pending |
+| M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC); live Claude run pending |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Proposed |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Proposed |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Proposed |
@@ -56,6 +56,8 @@ build), `pdf-lib` (dev only, generates the synthetic PDF).
 
 **Tests performed** (16 Dec 2026, development container, Node 22, PostgreSQL 16): lint and type check clean;
 39 unit and integration tests passed; 2 end-to-end browser tests passed; production build succeeded with no warnings.
+Also verified 16 Dec 2026 on Kenja's PC (Windows 11, Node 26.15, PostgreSQL 18): migration applied,
+`pnpm check` 39/39, `pnpm test:e2e` 2/2.
 The AI answer in tests is a hand-written stand-in for a recording, built from the answer key. It proves the
 pipeline, not Claude's accuracy.
 
