@@ -50,3 +50,18 @@ conflicts = same field and period with different values. All computed by code, n
 | `src/modules/knowledge-base` | Extraction, quote verification, review rules, profile, accuracy scoring |
 | `src/ai` | `LlmProvider` interface; `AnthropicProvider`; `FixtureProvider` for tests; prices; prompts |
 
+
+## Milestone 2 additions
+
+| Module | Responsibility |
+| --- | --- |
+| `src/modules/finance` | The financial engine: every calculated figure, with formula and inputs (product rule 3) |
+| `src/modules/knowledge-base/financial-template.ts` | Reads Excel files in the A2IK financial template with code; proposes stated and calculated facts |
+| `src/modules/documents/{spreadsheet,word}.ts` | Excel rows and Word sections as chunks |
+| `src/modules/presentation` | Slide content from approved facts; PowerPoint writer; export with audit |
+| `src/security/{auth,password,session}.ts` | Sign-in, sessions and the `getCurrentUser` check used everywhere |
+
+```
+PDF / Word ──> AI provider (recorded answers for now) ──┐
+Excel (template) ──> code reads cells ──> finance engine ┴─> PROPOSED facts ──> person approves ──> profile ──> deck (.pptx)
+```
