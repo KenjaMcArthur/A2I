@@ -10,7 +10,6 @@ const DESCRIPTIONS: Record<string, string> = {
   analysis: "Due diligence, financial performance, risks and operational maturity, each linked to its evidence.",
   integration: "Integration mandate, target operating model, Day 1 readiness and the 100-day plan.",
   "value-creation": "Six-month growth initiatives, business cases, scenarios and integration economics.",
-  presentation: "Build the executive PowerPoint from approved data, review slides and export an editable file.",
 };
 
 export default function SectionPage({ params }: PageProps<"/acquisitions/[id]/[section]">) {

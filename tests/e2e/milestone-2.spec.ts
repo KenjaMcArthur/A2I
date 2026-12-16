@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const PACK = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents/03-financial-pack.xlsx");
 
-test("the Excel financial pack is read by code, with calculations shown and approved by a person", async ({ page }) => {
+test("the Excel financial pack is read by code, approved by a person, and appears in the deck", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/acquisitions/new");
   await page.getByLabel("Code name").fill("Project Atlas Finance");
@@ -38,4 +38,12 @@ test("the Excel financial pack is read by code, with calculations shown and appr
   await expect(page.getByTestId("profile-grr_pct")).toContainText("92%");
   await expect(page.getByTestId("profile-gross_profit")).toContainText("£3,796,000");
   await expect(page.getByTestId("profile-gross_profit").getByRole("link", { name: "P&L!A12:D12" })).toBeVisible();
+
+  // Presentation Studio: approved values appear, everything else is marked draft; the deck downloads.
+  await page.getByRole("link", { name: "Presentation Studio" }).click();
+  await expect(page.getByTestId("slide-5")).toContainText("92%");
+  await expect(page.getByTestId("slide-5")).toContainText("Draft: data pending");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download PowerPoint" }).click();
+  expect((await download).suggestedFilename()).toBe("Project-Atlas-Finance-executive-deck.pptx");
 });
