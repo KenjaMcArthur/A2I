@@ -1,0 +1,10 @@
+{
+  "version": "suggested-questions.v1",
+  "note": "Suggested questions shown in Ask A2IK. In recorded-answers mode (decision D-15) each has a recorded answer in tests/fixtures/ai/advisor/<key>.json; code uses it only if every record it cites is approved and visible to the person asking. Any other question gets evidence search.",
+  "questions": [
+    { "key": "biggest-risks", "text": "What are the biggest risks?" },
+    { "key": "customer-retention", "text": "How strong is customer retention?" },
+    { "key": "founder-dependency", "text": "How dependent is the business on its founders?" },
+    { "key": "thesis-assumptions", "text": "Does the evidence support the thesis assumptions?" }
+  ]
+}
