@@ -6,7 +6,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | --- | --- | --- |
 | M0 Foundation | A running, empty, well-structured app | Verified (development container and Kenja's PC) |
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
-| M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container; Kenja's PC pending |
+| M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Proposed |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Proposed |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
@@ -57,6 +57,10 @@ then `pnpm dev` and sign in as `integration.manager@northbridge.example` with `A
 
 **Tests performed** (16 Dec 2026, development container): lint and type check clean; 74 unit and integration
 tests passed; 3 end-to-end browser tests passed; the exported deck was converted to images and checked by eye.
+18 Dec 2026, Kenja's PC (Windows 11, Docker Desktop): `pnpm check` 74 of 74 passed, `pnpm test:e2e` 3 of 3 passed.
+That run's server log showed "unstable value `new Date()` while prerendering" errors that the tests didn't catch: the
+sign-in expiry check read the clock during prerendering. Fixed with `await io()` in `src/security/session.ts`; after the fix
+the container run shows 74 of 74 and 3 of 3 with no such errors.
 
 **Acceptance criteria (from the plan)**
 

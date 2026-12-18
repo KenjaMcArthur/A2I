@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { io } from "next/cache";
 import { userForToken } from "./auth";
 
 /**
@@ -15,6 +16,9 @@ export const SESSION_COOKIE = "a2ik-session";
 
 export const getCurrentUserOrNull = cache(async () => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  // The expiry check reads the clock. io() tells Next.js this is per-request work, so the
+  // time is never baked into a prerendered page.
+  await io();
   return userForToken(token);
 });
 
