@@ -4,10 +4,10 @@ An independent proof of concept showing how AI can turn fragmented acquisition i
 evidence-based integration and growth plans, ending in an editable executive PowerPoint for
 permanent-capital software investors.
 
-**Status:** milestone 2 (finance and first slides). See [`docs/product/progress.md`](docs/product/progress.md).
+**Status:** milestone 3 (assessment and advisor). See [`docs/product/progress.md`](docs/product/progress.md).
 **Data:** synthetic and authorised public information only. Nothing here is real deal data.
 
-## What works today (milestone 2)
+## What works today (milestone 3)
 
 - The A2IK interface: navy navigation, portfolio page, acquisition workspace with its sections.
 - Creating an acquisition workspace (for example Project Atlas) at the letter-of-intent stage.
@@ -20,7 +20,8 @@ permanent-capital software investors.
 - **Word documents** are split into sections for review.
 - **Presentation Studio:** slides 2, 4 and 5 as an editable PowerPoint, from approved data only.
 - **Sign-in** with email and password.
-- A collapsible Ask A2IK panel (the assistant itself arrives in milestone 3).
+- Business Analysis (milestone 3): investment thesis, due diligence questionnaires, findings, a scored risk register and maturity, all proposed with checked quotes and approved by people.
+- Ask A2IK (milestone 3, read-only): evidence search over approved records, plus recorded answers for suggested questions.
 - Automated tests: unit, integration (against a real test database) and end-to-end browser tests.
 
 ## Try the milestone 1 walkthrough

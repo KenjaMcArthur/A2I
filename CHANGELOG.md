@@ -1,5 +1,17 @@
 # Changelog
 
+## Milestone 3: assessment and advisor (18 Dec 2026)
+
+- Assessment library: 16 workstreams, 35 original DD questions for finance, leadership, cybersecurity and customer retention, risk scoring rules, maturity scale.
+- Synthetic Atlas investment thesis and DD notes (Word), with answer keys and recorded AI answers.
+- Proposals from documents: thesis items, findings, risks and maturity ratings, each with code-checked quotes; people approve.
+- Risk register scored by code (likelihood x highest impact; illustrative bands); maturity targets set by people.
+- Due diligence questionnaires with owners, due dates, answers citing approved facts, acceptance and completeness.
+- Business Analysis page with thesis, due diligence, findings and risks, and maturity tabs.
+- Slides 3, 8, 9 and 10 added to the deck.
+- Ask A2IK, read-only: evidence search plus recorded answers for suggested questions, filtered by role and confidentiality.
+- Tests: 118 unit and integration, 4 end-to-end.
+
 ## Milestone 2: finance and first slides (16 Dec 2026)
 
 - Financial engine with tests: growth, margins, shares, GRR, NRR, logo churn, concentration, each with formula and inputs.

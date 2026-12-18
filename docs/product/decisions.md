@@ -16,9 +16,10 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | D-09 | Sequence | M2 delivers a three-slide deck; read-only Ask A2IK in M3 | Approved | 2026-12-16 |
 | D-10 | Processing | Synchronous document processing with a status field; no job queue | Approved | 2026-12-16 |
 | D-11 | AI model for extraction and the advisor | Recorded answers only for now (free; no AI API calls). Claude adapter kept behind the provider interface; a local model or free-tier provider can be added later. Real AI accuracy is unmeasured | Approved | 2026-12-16 |
-| D-12 | Risk thresholds and the 7 approval gates | Define in M3 and M4; defaults labelled illustrative | Open | |
+| D-12 | Risk thresholds and the 7 approval gates | Risk bands applied in M3 as illustrative defaults (1-6 Low, 7-14 Medium, 15-25 High; escalate if High or urgency 5), shown as unvalidated everywhere they appear. Approval gates: M4 | Open | |
 | D-13 | Demo hosting | Local only for now | Open | |
 | D-14 | Permanent product name | A2IK is the working name | Open | |
+| D-15 | How Ask A2IK answers without paid AI | Evidence search over approved records, plus recorded answers for suggested questions that are shown only if every cited record is approved and visible to the asker. No local model | Approved | 2026-12-18 |
 
 ## Implementation notes (made within approved decisions)
 
@@ -41,3 +42,12 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | 2026-12-16 | M2: Word documents are split at headings; each section is a chunk ("Section 3: 2. Information security"). |
 | 2026-12-16 | M2: recorded AI answers are matched by a fingerprint of the document's text, not of the file bytes, so a re-saved file with the same words still matches. |
 | 2026-12-16 | M2: slide specifications are data (`library/slides/executive-deck.v1.json`). A conclusion title is used only when every figure in it is approved; otherwise a neutral title and a draft marker. |
+| 2026-12-18 | M3: assessment methodology is versioned data in `/library`: 16 workstreams, 35 original due diligence questions for WS02, WS05, WS07 and WS11, risk scoring rules and the maturity scale. |
+| 2026-12-18 | M3: risk score = likelihood x highest impact (PRD section 4), calculated by `src/modules/assessment/scoring.ts` and never stored, so it can't drift from the formula. The scoring function takes no confidence input, so low confidence can't lower a score. |
+| 2026-12-18 | M3: approving a risk confirms it is real and correctly described. It does not accept the risk; risk acceptance needs the Portfolio Director and arrives with the approval gates (M4). |
+| 2026-12-18 | M3: maturity targets are always set by a person, with a reason, because the PRD makes them depend on size, operating model and strategy. The AI proposes only the current level. |
+| 2026-12-18 | M3: thesis items, findings, risks and maturity ratings are proposed by one prompt (`propose-assessment.v1`) per document and recorded as an ExtractionRun. Citations (exact quotes) are checked by code; unverified ones block approval. |
+| 2026-12-18 | M3: DD completeness counts only accepted or not-applicable questions, rounded down. Functional leads, M&A team and acquired leadership may draft answers; only Integration Managers and Portfolio Directors accept them. Answers cite approved facts. |
+| 2026-12-18 | M3: confidentiality by role for Ask A2IK retrieval (PRD section 9): Integration Manager, Portfolio Director and M&A team see restricted, controlled and shared; functional leads controlled and shared; acquired leadership and viewers shared only. Risks, findings and DD answers count as controlled. A record citing a document the asker can't see is left out. |
+| 2026-12-18 | M3: Ask A2IK keeps question history in the browser tab only and writes nothing to the database. |
+| 2026-12-18 | M3: assessment slides (3, 8, 9, 10) show a conclusion title only when nothing they depend on awaits review, so a count in a title can't change under the reader. Deck specification is now `executive-deck.v2`. |
