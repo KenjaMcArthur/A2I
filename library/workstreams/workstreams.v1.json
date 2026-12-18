@@ -1,0 +1,23 @@
+{
+  "version": "workstreams.v1",
+  "note": "The 16 A2IK workstreams from PRD v1.2 section 3. Original A2IK methodology.",
+  "workstreams": [
+    { "key": "WS01", "name": "Corporate structure and legal" },
+    { "key": "WS02", "name": "Finance and accounting" },
+    { "key": "WS03", "name": "Tax and regulatory" },
+    { "key": "WS04", "name": "HR and employment" },
+    { "key": "WS05", "name": "Leadership and succession" },
+    { "key": "WS06", "name": "IT and business systems" },
+    { "key": "WS07", "name": "Cybersecurity and data protection" },
+    { "key": "WS08", "name": "Product and engineering" },
+    { "key": "WS09", "name": "IP and licensing" },
+    { "key": "WS10", "name": "Commercial and sales" },
+    { "key": "WS11", "name": "Customer success and retention" },
+    { "key": "WS12", "name": "Marketing and brand" },
+    { "key": "WS13", "name": "Operations" },
+    { "key": "WS14", "name": "Suppliers and third parties" },
+    { "key": "WS15", "name": "Insurance and business continuity" },
+    { "key": "WS16", "name": "Strategic growth and value creation" }
+  ],
+  "milestone3Priority": ["WS02", "WS05", "WS07", "WS11"]
+}

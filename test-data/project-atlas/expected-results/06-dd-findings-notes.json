@@ -1,0 +1,17 @@
+{
+  "document": "06-dd-findings-notes.docx",
+  "note": "Answer key for the synthetic DD notes (milestone 3). Scores are worked by hand: likelihood x highest impact. Bands are the illustrative defaults (D-12). Listed in register order: score, then urgency, then title.",
+  "findings": 12,
+  "risksLinkedToFindings": 7,
+  "maturity": { "WS02": 2, "WS05": 1, "WS07": 3, "WS11": 2 },
+  "risks": [
+    { "title": "Loss of key customer relationships if the CEO steps back", "score": 20, "band": "HIGH", "escalate": true },
+    { "title": "Founder transition shorter than the thesis assumes", "score": 16, "band": "HIGH", "escalate": true },
+    { "title": "Large customers may terminate on change of control", "score": 12, "band": "MEDIUM", "escalate": true },
+    { "title": "Unremediated vulnerabilities in the legacy product", "score": 12, "band": "MEDIUM", "escalate": false },
+    { "title": "Slow, manual reporting delays group visibility", "score": 12, "band": "MEDIUM", "escalate": false },
+    { "title": "Churn among small legacy customers during migration", "score": 9, "band": "MEDIUM", "escalate": false },
+    { "title": "Repeat of a payroll data disclosure", "score": 8, "band": "MEDIUM", "escalate": false },
+    { "title": "Revenue recognition on multi-year contracts may need restating", "score": 6, "band": "LOW", "escalate": false }
+  ]
+}

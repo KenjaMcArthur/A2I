@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 /** Empty the test database and create a fictional organisation with three users. */
 export async function resetDatabase() {
   await db.$executeRawUnsafe(
-    'TRUNCATE "Session", "ReviewDecision", "Evidence", "Fact", "ExtractionRun", "DocumentChunk", "DocumentVersion", "Document", "AuditEvent", "AcquisitionMember", "Acquisition", "User", "Organisation" RESTART IDENTITY CASCADE',
+    'TRUNCATE "Session", "Citation", "_DdQuestionToFact", "DdQuestion", "ThesisItem", "Risk", "Finding", "MaturityAssessment", "ReviewDecision", "Evidence", "Fact", "ExtractionRun", "DocumentChunk", "DocumentVersion", "Document", "AuditEvent", "AcquisitionMember", "Acquisition", "User", "Organisation" RESTART IDENTITY CASCADE',
   );
 
   const org = await db.organisation.create({ data: { name: "Test Holdings (fictional)" } });
