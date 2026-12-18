@@ -69,3 +69,13 @@ export async function getAssessment(actorId: string, acquisitionId: string, toda
 }
 
 export type Assessment = Awaited<ReturnType<typeof getAssessment>>;
+
+/** Approved facts (to cite in DD answers) and acquisition members (to own DD questions). */
+export async function getDdOptions(actorId: string, acquisitionId: string) {
+  await requireAcquisitionAccess(actorId, acquisitionId);
+  const [facts, members] = await Promise.all([
+    db.fact.findMany({ where: { acquisitionId, status: "APPROVED" }, orderBy: [{ fieldKey: "asc" }, { period: "asc" }] }),
+    db.acquisitionMember.findMany({ where: { acquisitionId }, include: { user: { select: { id: true, name: true } } }, orderBy: { createdAt: "asc" } }),
+  ]);
+  return { facts, members: members.map((m) => m.user) };
+}

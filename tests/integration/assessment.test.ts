@@ -196,3 +196,44 @@ describe("due diligence questionnaires", () => {
     await expect(getAssessment(users.outsider.id, acquisitionId)).rejects.toBeInstanceOf(AccessDeniedError);
   });
 });
+
+describe("assessment slides 3, 8, 9 and 10", () => {
+  it("use approved records only, stay draft while proposals await review, and title with the conclusion", async () => {
+    const { getDeckPreview, exportDeck } = await import("@/modules/presentation/service");
+    await proposeAssessment(users.im.id, acquisitionId, (await upload("Investment thesis", "05-investment-thesis.docx")).id, ai);
+    await proposeAssessment(users.im.id, acquisitionId, (await upload("DD notes", "06-dd-findings-notes.docx")).id, ai);
+    const slide = async (n: number) => (await getDeckPreview(users.im.id, acquisitionId)).find((s) => s.number === n)!;
+
+    expect((await slide(9)).isDraft).toBe(true);
+    expect((await slide(9)).title).toBe("Risk assessment"); // nothing approved yet
+
+    // Approve every risk and thesis item; the slides then carry conclusions.
+    for (const r of await db.risk.findMany({ where: { acquisitionId } })) await approveRisk(users.im.id, acquisitionId, r.id);
+    for (const t of await db.thesisItem.findMany({ where: { acquisitionId } })) await approveThesisItem(users.im.id, acquisitionId, t.id);
+    const risks = await slide(9);
+    expect(risks.isDraft).toBe(false);
+    expect(risks.title).toBe("2 high risks; the largest is loss of key customer relationships if the CEO steps back");
+    expect(risks.table!.rows[0].cells[0]).toBe("High 20 ▲");
+    const thesis = await slide(3);
+    expect(thesis.title).toBe("5 measurable objectives rest on 4 assumptions that diligence must test");
+    expect(thesis.isDraft).toBe(false);
+
+    // Maturity: draft until all four priority functions are approved with targets.
+    const ws05 = await db.maturityAssessment.findFirstOrThrow({ where: { acquisitionId, workstream: "WS05" } });
+    await approveMaturity(users.im.id, acquisitionId, ws05.id, { currentLevel: 1, targetLevel: 3, targetReason: "Second-line team before the founders leave" });
+    const maturity = await slide(8);
+    expect(maturity.isDraft).toBe(true);
+    expect(maturity.title).toBe("Largest maturity gap is Leadership and succession: from Informal to Established");
+
+    await startDueDiligence(users.im.id, acquisitionId);
+    const dd = await slide(10);
+    expect(dd.title).toBe("Due diligence is 0% complete, with 9 critical questions outstanding");
+
+    const { file } = await exportDeck(users.im.id, acquisitionId);
+    const JSZip = (await import("jszip")).default;
+    const zip = await JSZip.loadAsync(file);
+    const s9 = await zip.files["ppt/slides/slide6.xml"].async("string");
+    expect(s9).toContain("Loss of key customer relationships");
+    expect(s9).toContain("illustrative");
+  });
+});
