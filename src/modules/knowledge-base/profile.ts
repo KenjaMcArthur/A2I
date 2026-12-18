@@ -15,7 +15,11 @@ export async function getProfile(actorId: string, acquisitionId: string) {
   const facts = await db.fact.findMany({
     where: { acquisitionId, status: { in: ["PROPOSED", "APPROVED"] } },
     orderBy: [{ fieldKey: "asc" }, { period: "desc" }, { createdAt: "asc" }],
-    include: { evidence: { include: { chunk: { select: { index: true, locator: true, versionId: true } } } } },
+    include: {
+      evidence: {
+        include: { chunk: { select: { index: true, locator: true, versionId: true, version: { select: { document: { select: { title: true } } } } } } },
+      },
+    },
   });
 
   type FactRow = (typeof facts)[number];

@@ -1,0 +1,20 @@
+{
+  "document": "synthetic-documents/04-management-qa.docx",
+  "note": "Ground truth for the synthetic Atlas management Q&A. Sections are numbered as the app splits them (section 1 is the opening text).",
+  "facts": [
+    {
+      "field": "employee_count",
+      "value": 62,
+      "page": 2
+    },
+    {
+      "field": "security_certification",
+      "value": "ISO/IEC 27001",
+      "page": 3
+    }
+  ],
+  "afterAllThreeDocuments": {
+    "missingRequiredFields": [],
+    "note": "With the IM, financial pack and Q&A, every required field has a proposed fact."
+  }
+}

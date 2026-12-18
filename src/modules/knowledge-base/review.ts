@@ -29,9 +29,9 @@ async function loadProposedFact(actorId: string, acquisitionId: string, factId: 
  * If the AI's quote isn't there, a human can't approve it (even with edits); they reject it instead.
  */
 function requireVerifiedEvidence(fact: { evidence: { quoteVerified: boolean }[] }) {
-  if (!fact.evidence.some((e) => e.quoteVerified)) {
+  if (fact.evidence.length === 0 || !fact.evidence.every((e) => e.quoteVerified)) {
     throw new ReviewRejectedError(
-      "The quote for this fact could not be found on the cited page, so it can't be approved. Reject it and check the source document.",
+      "A quote for this fact could not be found in its source, so it can't be approved. Reject it and check the source document.",
     );
   }
 }

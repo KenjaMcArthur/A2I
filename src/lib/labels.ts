@@ -41,6 +41,7 @@ export const SOURCE_TYPE_LABELS: Record<SourceType, string> = {
   ESTIMATE: "Estimate",
   ASSUMPTION: "Assumption",
   UNKNOWN: "Source type unclear",
+  CALCULATED: "Calculated by the financial engine",
 };
 
 export const CONFIDENCE_LABELS: Record<Confidence, string> = {

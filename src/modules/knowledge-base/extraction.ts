@@ -10,19 +10,32 @@ import {
   extractionOutputSchema,
 } from "@/ai/prompts/extract-company-profile.v1";
 import { CATALOGUE_VERSION, getField } from "@/modules/profile-fields/catalogue";
+import { isSpreadsheet } from "@/modules/documents/service";
+import { textFingerprint } from "@/modules/documents/storage";
 import { quoteAppearsIn } from "./quote";
+import { readFinancialTemplate, TEMPLATE_VERSION, type ProposedFact } from "./financial-template";
 
 export class ExtractionNotFoundError extends Error {}
 
+type Outcome = {
+  facts: ProposedFact[];
+  notes: { topic: string; note: string; page: number | null }[];
+  model: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  dropped: number;
+};
+
 /**
- * Run AI extraction on one document version.
+ * Turn one document version into PROPOSED facts. Nothing is approved here, ever.
  *
- * 1. Send the page texts and the field catalogue to the AI provider.
- * 2. Check every proposed fact with ordinary code: known field? real page? quote really on that page?
- * 3. Save survivors as PROPOSED facts with their evidence. Nothing is approved here, ever.
+ * - PDFs: the AI provider reads the pages and proposes facts with a page and an exact quote.
+ * - Excel workbooks in the A2IK financial template: ordinary code reads the cells (no AI), and the
+ *   financial engine calculates ratios.
  *
+ * Either way, every fact is then checked by code: known field? quote really in the cited chunk?
  * Facts with an unknown field or page are dropped (and counted). Facts whose quote can't be found are
- * kept but flagged, and the review screen won't let them be approved without a human edit.
+ * kept but flagged, and the review screen won't let them be approved.
  * Running it again on the same document replaces the earlier unreviewed proposals (marked SUPERSEDED).
  */
 export async function runExtraction(actorId: string, acquisitionId: string, versionId: string, provider?: LlmProvider) {
@@ -33,29 +46,55 @@ export async function runExtraction(actorId: string, acquisitionId: string, vers
   });
   if (!version) throw new ExtractionNotFoundError("Document not found.");
 
-  const ai = provider ?? getProvider();
+  const spreadsheet = isSpreadsheet(version);
+  const ai = spreadsheet ? null : (provider ?? getProvider());
   const run = await db.extractionRun.create({
     data: {
       acquisitionId,
       versionId,
-      provider: ai.name,
-      model: ai.model,
-      promptVersion: PROMPT_VERSION,
+      provider: ai ? ai.name : "spreadsheet-template",
+      model: ai ? ai.model : "none (read by code)",
+      promptVersion: ai ? PROMPT_VERSION : TEMPLATE_VERSION,
       catalogueVersion: CATALOGUE_VERSION,
       startedById: actorId,
     },
   });
 
   try {
-    const result = await ai.generateStructured({
-      system: SYSTEM_PROMPT,
-      user: buildUserPrompt(version.chunks.map((c) => ({ page: c.index, text: c.text }))),
-      schema: extractionOutputSchema,
-      fixtureKey: `extraction/${version.sha256}`,
-    });
+    let outcome: Outcome;
+    if (ai) {
+      const result = await ai.generateStructured({
+        system: SYSTEM_PROMPT,
+        user: buildUserPrompt(version.chunks.map((c) => ({ page: c.index, text: c.text }))),
+        schema: extractionOutputSchema,
+        fixtureKey: `extraction/${textFingerprint(version.chunks.map((c) => c.text))}`,
+      });
+      const chunksByPage = new Map(version.chunks.map((c) => [c.index, c]));
+      let dropped = 0;
+      const facts: ProposedFact[] = [];
+      for (const f of result.data.facts) {
+        const chunk = chunksByPage.get(f.page);
+        if (!chunk || f.quote.trim() === "") {
+          dropped++;
+          continue;
+        }
+        facts.push({ ...f, evidence: [{ chunkId: chunk.id, quote: f.quote }] });
+      }
+      outcome = {
+        facts,
+        notes: result.data.gapsNoticed,
+        model: result.model,
+        inputTokens: result.inputTokens,
+        outputTokens: result.outputTokens,
+        dropped,
+      };
+    } else {
+      const result = readFinancialTemplate(version.chunks);
+      outcome = { facts: result.facts, notes: result.checks, model: "none (read by code)", inputTokens: null, outputTokens: null, dropped: 0 };
+    }
 
-    const chunksByPage = new Map(version.chunks.map((c) => [c.index, c]));
-    let dropped = 0;
+    const chunkText = new Map(version.chunks.map((c) => [c.id, c.text]));
+    let dropped = outcome.dropped;
     let created = 0;
     let unverified = 0;
     let replacedProposals = 0;
@@ -69,15 +108,18 @@ export async function runExtraction(actorId: string, acquisitionId: string, vers
       });
       replacedProposals = replaced.count;
 
-      for (const f of result.data.facts) {
+      for (const f of outcome.facts) {
         const field = getField(f.fieldKey);
-        const chunk = chunksByPage.get(f.page);
-        if (!field || !chunk || f.quote.trim() === "") {
+        if (!field || f.evidence.length === 0) {
           dropped++;
           continue;
         }
-        const verified = quoteAppearsIn(f.quote, chunk.text);
-        if (!verified) unverified++;
+        const evidence = f.evidence.map((e) => ({
+          chunkId: e.chunkId,
+          quote: e.quote.slice(0, 1000),
+          quoteVerified: quoteAppearsIn(e.quote, chunkText.get(e.chunkId) ?? ""),
+        }));
+        if (!evidence.every((e) => e.quoteVerified)) unverified++;
         const numeric = field.type === "text" ? null : f.valueNumber;
         await tx.fact.create({
           data: {
@@ -86,27 +128,28 @@ export async function runExtraction(actorId: string, acquisitionId: string, vers
             valueText: f.valueText.slice(0, 500),
             valueNumber: numeric === null || numeric === undefined ? null : new Prisma.Decimal(numeric),
             unit: f.unit,
-            period: field.periodic ? f.period : f.period || null,
+            period: f.period || null,
             sourceType: f.sourceType,
             confidence: f.confidence,
             status: "PROPOSED",
             extractionRunId: run.id,
-            evidence: { create: { chunkId: chunk.id, quote: f.quote.slice(0, 1000), quoteVerified: verified } },
+            calculation: f.calculation ?? Prisma.JsonNull,
+            evidence: { create: evidence },
           },
         });
         created++;
       }
 
-      const cost = estimateCostUsd(result.model, result.inputTokens, result.outputTokens);
+      const cost = outcome.inputTokens === null ? null : estimateCostUsd(outcome.model, outcome.inputTokens, outcome.outputTokens ?? 0);
       await tx.extractionRun.update({
         where: { id: run.id },
         data: {
           status: "SUCCEEDED",
-          model: result.model,
-          inputTokens: result.inputTokens,
-          outputTokens: result.outputTokens,
+          model: outcome.model,
+          inputTokens: outcome.inputTokens,
+          outputTokens: outcome.outputTokens,
           estimatedCostUsd: cost === null ? null : new Prisma.Decimal(cost.toFixed(4)),
-          aiNotedGaps: result.data.gapsNoticed,
+          aiNotedGaps: outcome.notes,
           finishedAt: new Date(),
         },
       });
@@ -117,7 +160,7 @@ export async function runExtraction(actorId: string, acquisitionId: string, vers
           action: "extraction.completed",
           entityType: "ExtractionRun",
           entityId: run.id,
-          after: { created, unverified, dropped, replacedProposals, model: result.model, promptVersion: PROMPT_VERSION },
+          after: { created, unverified, dropped, replacedProposals, model: outcome.model, method: run.promptVersion },
         },
       });
     });

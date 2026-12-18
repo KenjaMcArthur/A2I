@@ -6,13 +6,77 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | --- | --- | --- |
 | M0 Foundation | A running, empty, well-structured app | Verified (development container and Kenja's PC) |
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
-| M2 Finance and first slides | Deterministic numbers and a three-slide deck | Proposed |
+| M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container; Kenja's PC pending |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Proposed |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Proposed |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 2 report
+
+**Objective.** Deterministic financial figures, the Atlas financial documents, a real sign-in, Word documents,
+and slides 2, 4 and 5 exported to an editable PowerPoint built only from approved data.
+
+**Implementation plan followed.** Five slices, each committed and tested on its own: financial engine →
+Excel financial pack read by code → executive deck → sign-in → Word documents.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Financial engine (`src/modules/finance`): growth, margins, shares, totals, GRR, NRR, logo churn, top-N concentration; each result keeps its formula and inputs; impossible cases return no value with a reason | Verified | 16 unit tests with hand-worked examples |
+| Synthetic Atlas financial pack (Excel): P&L FY2024-25 and a 502-row customer ARR schedule that reproduces the IM's figures | Verified | the generator checks its own output with the engine; answer key in `expected-results/03-financial-pack.json` |
+| Excel upload; one chunk per row with its cell range (e.g. `P&L!A10:D10`) | Verified | integration tests |
+| A2IK financial template read by code (no AI): stated figures cite their row; ratios proposed as CALCULATED facts; arithmetic checks reported | Verified | integration tests (answer key matched exactly; a broken P&L is flagged; other layouts refused) |
+| IM + financial pack together: IM gaps closed (gross profit, churn, concentration); 11% vs 11.1% growth flagged as a conflict for a person | Verified | integration test |
+| Slides 2, 4, 5 as editable PowerPoint (native table and chart), approved data only, "Draft: data pending" otherwise, sources in speaker notes, export audited | Verified | integration tests read the .pptx; e2e download; checked visually |
+| Presentation Studio page with slide preview and download | Verified | e2e |
+| Sign-in: email and password, scrypt hashes, hashed session tokens, 8-hour sessions, lockout after 5 failures, sign-out; demo switcher removed | Verified | 7 integration tests, e2e |
+| Word documents (.docx) split into heading sections | Verified | integration test |
+| Synthetic management Q&A (Word) with a hand-written recorded answer: with the IM and pack, no required field is missing | Verified with a recorded answer | integration test |
+
+**Files.** `src/modules/finance/*`; `src/modules/documents/{spreadsheet,word}.ts`;
+`src/modules/knowledge-base/financial-template.ts`; `src/modules/presentation/*`; `library/slides/executive-deck.v1.json`;
+`src/security/{auth,password,auth-actions,session}.ts`; `src/app/sign-in/*`; `src/app/acquisitions/[id]/presentation/*`;
+migrations `*_spreadsheets_and_calculations`, `*_sign_in`; generators `scripts/generate-atlas-{financials,qa}.ts`;
+test data `03-financial-pack.xlsx`, `04-management-qa.docx` and their answer keys; tests in `tests/unit/finance.test.ts`,
+`tests/integration/{financial-pack,executive-deck,sign-in}.test.ts`, `tests/e2e/milestone-2.spec.ts`.
+
+**Technical explanation.** A spreadsheet in a known layout needs no AI: code reads the labelled cells, and every
+figure cites its row. Ratios are worked out by the financial engine and stored as CALCULATED facts with their formula,
+so a reader can check them by hand. People approve both kinds. The deck builder turns approved facts into slides;
+a slide title that states a conclusion is filled in only when every figure it names is approved.
+
+**Dependencies added.** `exceljs` (read and write Excel, MIT), `pptxgenjs` (write PowerPoint, MIT), `mammoth` (read
+Word, BSD-2); dev only: `docx` (write the synthetic Word file, MIT), `jszip` (tests open the .pptx, MIT).
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, `pnpm db:seed` (sets the demo password),
+then `pnpm dev` and sign in as `integration.manager@northbridge.example` with `A2IK_DEMO_PASSWORD` from `.env`.
+
+**Tests performed** (16 Dec 2026, development container): lint and type check clean; 74 unit and integration
+tests passed; 3 end-to-end browser tests passed; the exported deck was converted to images and checked by eye.
+
+**Acceptance criteria (from the plan)**
+
+| Criterion | Status |
+| --- | --- |
+| Financial engine with tests | Verified |
+| Atlas financial documents (P&L, customer schedule) in Excel | Verified |
+| Word document reading | Verified (parsing); extraction uses recorded answers only (D-11) |
+| Sign-in | Verified |
+| Slides 2, 4 and 5 exported to PowerPoint | Verified |
+
+**Known limitations.** Excel files must follow the A2IK financial template; other layouts need AI, which is off.
+Word and PDF extraction work only for documents with a recorded answer (the three Atlas documents). Sign-in has no
+password reset or user management screen yet (users come from the seed). The AI prompt still calls every chunk a
+"page" (sections and rows work, the wording is cosmetic). Cash conversion (planned for slide 4) needs a cash-flow
+statement that the synthetic pack doesn't have yet. `pnpm audit` reports issues in ExcelJS dependencies that A2IK's
+in-memory reading doesn't use (see decisions). Not hosted; not security tested.
+
+**Next.** Milestone 3: due diligence findings, risk register and maturity assessment, plus a read-only Ask A2IK
+(which will need a decision on AI, since D-11 is recorded answers only).
 
 ## Milestone 1 report
 

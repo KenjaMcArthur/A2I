@@ -1,0 +1,42 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of 04-management-qa.docx.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "employee_count",
+        "valueText": "62 employees",
+        "valueNumber": 62,
+        "unit": "people",
+        "period": null,
+        "page": 2,
+        "quote": "Atlas employed 62 people at 31 March 2025.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "security_certification",
+        "valueText": "ISO/IEC 27001, held since 2021, last renewed November 2024",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 3,
+        "quote": "Atlas has held ISO/IEC 27001 certification since 2021. The certificate was last renewed in November 2024",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "Headcount",
+        "note": "Management says the figure of 58 in the IM is an out-of-date count from September 2024.",
+        "page": 2
+      },
+      {
+        "topic": "Customer concentration",
+        "note": "No figure given; management refers to the customer schedule in the financial pack.",
+        "page": 4
+      }
+    ]
+  }
+}

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { CONFIDENCE_LABELS, FACT_STATUS_LABELS, SOURCE_TYPE_LABELS } from "@/lib/labels";
 import { EDITOR_ROLES } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
-import { getVersionForReview } from "@/modules/documents/service";
+import { chunkNoun, getVersionForReview } from "@/modules/documents/service";
 import { listFactsForVersion, type VersionFact } from "@/modules/knowledge-base/queries";
 import { getProfile } from "@/modules/knowledge-base/profile";
 import { highlightSegments } from "@/modules/knowledge-base/quote";
@@ -58,17 +58,20 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
       <PageHero
         eyebrow={`${acquisition.codeName} · Documents`}
         title={version.document.title}
-        subtitle={`${version.fileName} · ${version.pageCount} pages`}
+        subtitle={`${version.fileName} · ${version.pageCount} ${chunkNoun(version)}`}
       />
       <PageBody>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Link href={`/acquisitions/${id}/documents`} className="text-teal-700 underline">
             ← All documents
           </Link>
-          {run && (
+          {run && run.provider === "spreadsheet-template" && (
+            <span className="text-ink-muted">Read by code from the A2IK financial template ({run.promptVersion}). No AI was used.</span>
+          )}
+          {run && run.provider !== "spreadsheet-template" && (
             <span className="text-ink-muted">
-              Extracted by {run.provider} / {run.model} · prompt {run.promptVersion} · {run.inputTokens ?? "?"} in /{" "}
-              {run.outputTokens ?? "?"} out tokens
+              Extracted by {run.provider} / {run.model} · prompt {run.promptVersion}
+              {run.inputTokens !== null && ` · ${run.inputTokens} in / ${run.outputTokens} out tokens`}
               {run.estimatedCostUsd !== null && ` · about $${Number(run.estimatedCostUsd).toFixed(2)}`}
             </span>
           )}
@@ -90,7 +93,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
 
         {!run && (
           <Card>
-            <p className="text-[15px] text-ink-muted">This document hasn&apos;t been through extraction yet. Its pages are shown below.</p>
+            <p className="text-[15px] text-ink-muted">This document hasn&apos;t been through extraction yet. Its contents are shown below.</p>
           </Card>
         )}
 
@@ -135,7 +138,9 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
               )}
               {gaps.length > 0 && (
                 <div className="mt-5">
-                  <h3 className="text-sm font-semibold text-ink">Gaps the AI noticed (not verified)</h3>
+                  <h3 className="text-sm font-semibold text-ink">
+                    {run?.provider === "spreadsheet-template" ? "Checks by code" : "Gaps the AI noticed (not verified)"}
+                  </h3>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-muted">
                     {gaps.map((g, i) => (
                       <li key={i}>
@@ -152,7 +157,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
           <div>
             <div className="lg:sticky lg:top-6">
               <Card className="p-0">
-                <div className="border-b border-line px-5 py-3 text-sm font-semibold text-ink">Source pages</div>
+                <div className="border-b border-line px-5 py-3 text-sm font-semibold text-ink">Source document</div>
                 <div className="max-h-[75vh] overflow-y-auto px-5 py-3">
                   {version.chunks.map((chunk) => (
                     <section key={chunk.id} id={`page-${chunk.index}`} className="scroll-mt-4 border-b border-line py-4 last:border-0">
@@ -182,10 +187,10 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
 
 function FactRow({ fact, acquisitionId, canEdit, inConflict }: { fact: VersionFact; acquisitionId: string; canEdit: boolean; inConflict: boolean }) {
   const field = getField(fact.fieldKey);
-  const evidence = fact.evidence[0];
-  const verified = fact.evidence.some((e) => e.quoteVerified);
+  const verified = fact.evidence.length > 0 && fact.evidence.every((e) => e.quoteVerified);
   const display = formatNumber(fact.valueNumber, fact.unit) ?? fact.valueText;
   const review = fact.reviews[0];
+  const calc = fact.calculation as { formula: string; inputs: Record<string, number>; note?: string } | null;
 
   return (
     <li className="py-4" data-testid={`fact-${fact.fieldKey}`}>
@@ -211,24 +216,39 @@ function FactRow({ fact, acquisitionId, canEdit, inConflict }: { fact: VersionFa
         </div>
       </div>
 
-      {evidence && (
-        <blockquote className="mt-2 border-l-2 border-line pl-3 text-sm text-ink-muted">
-          &ldquo;{evidence.quote}&rdquo;
+      {fact.evidence.map((ev) => (
+        <blockquote key={ev.id} className="mt-2 border-l-2 border-line pl-3 text-sm text-ink-muted">
+          &ldquo;{ev.quote}&rdquo;
           <div className="mt-1 flex items-center gap-2 text-xs">
-            <a href={`#page-${evidence.chunk.index}`} className="text-teal-700 underline">
-              {evidence.chunk.locator}
+            <a href={`#page-${ev.chunk.index}`} className="text-teal-700 underline">
+              {ev.chunk.locator}
             </a>
-            {verified ? (
+            {ev.quoteVerified ? (
               <span className="inline-flex items-center gap-1 text-good">
-                <CheckCircle2 className="size-3.5" aria-hidden /> Quote found on page
+                <CheckCircle2 className="size-3.5" aria-hidden /> Quote found in source
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-critical">
-                <XCircle className="size-3.5" aria-hidden /> Quote not found on page: cannot be approved
+                <XCircle className="size-3.5" aria-hidden /> Quote not found in source: cannot be approved
               </span>
             )}
           </div>
         </blockquote>
+      ))}
+
+      {calc && (
+        <div className="mt-2 rounded-lg bg-surface px-3 py-2 text-xs text-ink-muted" data-testid="calculation">
+          <div>
+            <span className="font-semibold text-ink">Calculation:</span> {calc.formula}
+          </div>
+          <div className="mt-0.5">
+            Inputs:{" "}
+            {Object.entries(calc.inputs)
+              .map(([k, v]) => `${k} ${v.toLocaleString("en-GB")}`)
+              .join(", ")}
+          </div>
+          {calc.note && <div className="mt-0.5">{calc.note}</div>}
+        </div>
       )}
 
       {review && fact.status !== "PROPOSED" && (

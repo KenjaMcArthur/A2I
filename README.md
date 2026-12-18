@@ -4,10 +4,10 @@ An independent proof of concept showing how AI can turn fragmented acquisition i
 evidence-based integration and growth plans, ending in an editable executive PowerPoint for
 permanent-capital software investors.
 
-**Status:** milestone 1 (document to approved profile). See [`docs/product/progress.md`](docs/product/progress.md).
+**Status:** milestone 2 (finance and first slides). See [`docs/product/progress.md`](docs/product/progress.md).
 **Data:** synthetic and authorised public information only. Nothing here is real deal data.
 
-## What works today (milestone 1)
+## What works today (milestone 2)
 
 - The A2IK interface: navy navigation, portfolio page, acquisition workspace with its sections.
 - Creating an acquisition workspace (for example Project Atlas) at the letter-of-intent stage.
@@ -15,6 +15,11 @@ permanent-capital software investors.
 - **Documents:** upload a PDF, extract facts with Claude, and review each fact against the exact quote on its page.
   Approve, edit (with a reason) or reject. Conflicts and missing information are flagged by code.
 - **Company profile** on the Acquisition Overview, built only from approved facts, each linked to its source page.
+- **Financial figures** from tested code only: an Excel financial pack in the A2IK template is read by code, and
+  growth, margins, retention, churn and concentration are calculated with their formulas shown.
+- **Word documents** are split into sections for review.
+- **Presentation Studio:** slides 2, 4 and 5 as an editable PowerPoint, from approved data only.
+- **Sign-in** with email and password.
 - A collapsible Ask A2IK panel (the assistant itself arrives in milestone 3).
 - Automated tests: unit, integration (against a real test database) and end-to-end browser tests.
 
@@ -23,11 +28,13 @@ permanent-capital software investors.
 A2IK currently runs on **recorded AI answers** (decision D-11): free, no API calls. Make sure `.env` has
 `A2IK_AI_PROVIDER=fixture` (see `.env.example`).
 
-1. `pnpm dev`, create **Project Atlas**, open **Documents**.
-2. Upload `test-data/project-atlas/synthetic-documents/02-information-memorandum.pdf` and click **Extract facts**.
-3. Review the facts, then open **Acquisition Overview** to see the approved profile.
+1. `pnpm dev`, sign in as `integration.manager@northbridge.example` with the `A2IK_DEMO_PASSWORD` from `.env`.
+2. Create **Project Atlas**, open **Documents**, and upload from `test-data/project-atlas/synthetic-documents/`:
+   the IM (PDF, **Extract facts**), the financial pack (Excel, **Read figures**) and the management Q&A (Word).
+3. Review the facts, then open **Acquisition Overview** for the approved profile and **Presentation Studio** to
+   download the deck.
 
-Only the Atlas IM has a recorded answer. The answer was written by hand from the answer key, so it shows the
+Only the Atlas IM and management Q&A have recorded answers; the Excel pack needs no AI. The answer was written by hand from the answer key, so it shows the
 workflow, not real AI accuracy. A live provider (Claude, a local model or a free tier) can be switched on later.
 
 ## First-time setup (Windows, macOS or Linux)
@@ -59,9 +66,10 @@ Tests use a separate database (`a2ik_test`) so they never touch your working dat
 
 ## Demo users
 
-There is no sign-in yet (decision D-06). Under **Settings** you can act as one of three fictional users:
-Alex Morgan (Integration Manager, default), Sam Patel (Portfolio Director) and Jordan Lee (no access to
-anything, useful for checking isolation). Real sign-in replaces this in milestone 2.
+Three fictional users, all with the password in `A2IK_DEMO_PASSWORD` (set in `.env`, applied by `pnpm db:seed`):
+`integration.manager@northbridge.example` (Alex Morgan), `portfolio.director@northbridge.example` (Sam Patel) and
+`outsider@northbridge.example` (Jordan Lee, no access to anything, useful for checking isolation).
+Sign out under **Settings**.
 
 ## Where things live
 

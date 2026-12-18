@@ -19,7 +19,7 @@ export const ACQUISITION_SECTIONS: NavItem[] = [
   { label: "Business Analysis", segment: "analysis", icon: BarChart3, milestone: 3 },
   { label: "Integration", segment: "integration", icon: Network, milestone: 4 },
   { label: "Value Creation", segment: "value-creation", icon: TrendingUp, milestone: 5 },
-  { label: "Presentation Studio", segment: "presentation", icon: Presentation, milestone: 2 },
+  { label: "Presentation Studio", segment: "presentation", icon: Presentation },
 ];
 
 export const PORTFOLIO_ITEM: NavItem = { label: "Portfolio Overview", segment: "/", icon: Home };

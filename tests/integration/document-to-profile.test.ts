@@ -65,7 +65,7 @@ describe("uploading documents", () => {
     const notPdf = new TextEncoder().encode("hello, this is not a PDF");
     await expect(
       uploadDocument(users.im.id, acquisitionId, { title: "Notes", fileName: "notes.pdf", data: notPdf }),
-    ).rejects.toThrow("Only PDF files");
+    ).rejects.toThrow("Only PDF, Word");
 
     const blank = await PDFDocument.create();
     blank.addPage();
