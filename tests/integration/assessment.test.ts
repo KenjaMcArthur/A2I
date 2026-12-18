@@ -212,7 +212,7 @@ describe("assessment slides 3, 8, 9 and 10", () => {
     for (const t of await db.thesisItem.findMany({ where: { acquisitionId } })) await approveThesisItem(users.im.id, acquisitionId, t.id);
     const risks = await slide(9);
     expect(risks.isDraft).toBe(false);
-    expect(risks.title).toBe("2 high risks; the largest is loss of key customer relationships if the CEO steps back");
+    expect(risks.title).toBe("2 high risks, led by: Loss of key customer relationships if the CEO steps back");
     expect(risks.table!.rows[0].cells[0]).toBe("High 20 ▲");
     const thesis = await slide(3);
     expect(thesis.title).toBe("5 measurable objectives rest on 4 assumptions that diligence must test");
@@ -223,7 +223,12 @@ describe("assessment slides 3, 8, 9 and 10", () => {
     await approveMaturity(users.im.id, acquisitionId, ws05.id, { currentLevel: 1, targetLevel: 3, targetReason: "Second-line team before the founders leave" });
     const maturity = await slide(8);
     expect(maturity.isDraft).toBe(true);
-    expect(maturity.title).toBe("Largest maturity gap is Leadership and succession: from Informal to Established");
+    expect(maturity.title).toBe("Operational maturity"); // three priority functions still await review
+    for (const m of await db.maturityAssessment.findMany({ where: { acquisitionId, status: "PROPOSED" } })) {
+      await approveMaturity(users.im.id, acquisitionId, m.id, { currentLevel: m.currentLevel, targetLevel: 3, targetReason: "Group standard" });
+    }
+    const full = await slide(8);
+    expect([full.isDraft, full.title]).toEqual([false, "Largest maturity gap is Leadership and succession: from Informal to Established"]);
 
     await startDueDiligence(users.im.id, acquisitionId);
     const dd = await slide(10);

@@ -190,16 +190,16 @@ function DdTab({ a, id, canEdit, canAnswer, options }: { a: Assessment; id: stri
         <SectionTitle title="Completeness by workstream" description="A question is complete when its answer is accepted, or it is marked not applicable. Worked out by code." />
         <table className="w-full text-sm">
           <thead className="text-left text-ink-subtle">
-            <tr><th className="py-2">Workstream</th><th>Complete</th><th>Awaiting acceptance</th><th>Critical outstanding</th><th>Overdue</th></tr>
+            <tr><th className="py-2 pr-3">Workstream</th><th className="px-3">Complete</th><th className="px-3">Awaiting acceptance</th><th className="px-3">Critical outstanding</th><th className="px-3">Overdue</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {a.ddByWorkstream.map((w) => (
               <tr key={w.workstream} data-testid={`dd-${w.workstream}`}>
                 <td className="py-2 font-medium text-ink">{w.name}</td>
-                <td>{w.percent}% ({w.complete} of {w.total})</td>
-                <td>{w.answered}</td>
-                <td>{w.criticalOutstanding}</td>
-                <td>{w.overdue}</td>
+                <td className="px-3">{w.percent}% ({w.complete} of {w.total})</td>
+                <td className="px-3">{w.answered}</td>
+                <td className="px-3">{w.criticalOutstanding}</td>
+                <td className="px-3">{w.overdue}</td>
               </tr>
             ))}
           </tbody>

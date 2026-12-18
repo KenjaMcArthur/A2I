@@ -100,7 +100,7 @@ export async function buildCorpus(actorId: string, acquisitionId: string): Promi
       key: `risk:${r.title}`,
       kind: "risk",
       title: `Risk, ${s.bandLabel.toLowerCase()} ${s.score}: ${r.title}`,
-      text: `risk ${r.title} ${r.description} ${r.consequence} ${r.mitigation}`,
+      text: `${r.description} ${r.consequence} Mitigation: ${r.mitigation}`,
       source: src(r.citations),
       href: analysis("risks"),
     });
@@ -111,7 +111,7 @@ export async function buildCorpus(actorId: string, acquisitionId: string): Promi
       key: `maturity:${m.workstream}`,
       kind: "maturity",
       title: `Maturity, ${workstreamName(m.workstream)}: ${maturityLabel(m.currentLevel)} now, target ${maturityLabel(m.targetLevel)}`,
-      text: `maturity ${workstreamName(m.workstream)} ${m.rationale} ${m.targetReason ?? ""}`,
+      text: `${m.rationale} ${m.targetReason ?? ""}`,
       source: src(m.citations),
       href: analysis("maturity"),
     });

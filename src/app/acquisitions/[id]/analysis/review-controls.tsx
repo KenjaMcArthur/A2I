@@ -223,10 +223,18 @@ export function DdQuestionControls({
   initial: { answer: string; factIds: string[]; ownerId: string; dueDate: string };
 }) {
   const [mode, setMode] = useState<"idle" | "answer" | "na" | "assign">("idle");
-  const [answerState, answer, answering] = useActionState<ActionState, FormData>(answerQuestionAction.bind(null, acquisitionId, id), {});
+  // After a successful save, close the form so the updated question shows.
+  const closeOnSuccess =
+    (action: (prev: ActionState, form: FormData) => Promise<ActionState>) =>
+    async (prev: ActionState, form: FormData): Promise<ActionState> => {
+      const result = await action(prev, form);
+      if (!result.error) setMode("idle");
+      return result;
+    };
+  const [answerState, answer, answering] = useActionState<ActionState, FormData>(closeOnSuccess(answerQuestionAction.bind(null, acquisitionId, id)), {});
   const [acceptState, accept, accepting] = useActionState<ActionState>(acceptAnswerAction.bind(null, acquisitionId, id), {});
-  const [naState, na, marking] = useActionState<ActionState, FormData>(notApplicableAction.bind(null, acquisitionId, id), {});
-  const [assignState, assign, assigning] = useActionState<ActionState, FormData>(assignQuestionAction.bind(null, acquisitionId, id), {});
+  const [naState, na, marking] = useActionState<ActionState, FormData>(closeOnSuccess(notApplicableAction.bind(null, acquisitionId, id)), {});
+  const [assignState, assign, assigning] = useActionState<ActionState, FormData>(closeOnSuccess(assignQuestionAction.bind(null, acquisitionId, id)), {});
   const done = status === "ACCEPTED" || status === "NOT_APPLICABLE";
   if (done) return null;
 

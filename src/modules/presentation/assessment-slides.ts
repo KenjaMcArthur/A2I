@@ -14,6 +14,7 @@ const SPECS = new Map((specsJson.assessmentSlides as Spec[]).map((s) => [s.numbe
 const spec = (n: number) => SPECS.get(n)!;
 
 const KIND_LABEL = { RATIONALE: "Rationale", OBJECTIVE: "Objective", ASSUMPTION: "Assumption" } as const;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const source = (c: { documentTitle: string; locator: string }[]) => c.map((x) => `${x.documentTitle}, ${x.locator}`).join("; ");
 
 function thesisSlide(a: Assessment): SlideContent {
@@ -27,7 +28,8 @@ function thesisSlide(a: Assessment): SlideContent {
     number: s.number,
     key: s.key,
     layout: "table",
-    title: objectives > 0 ? `${objectives} measurable objectives rest on ${count("ASSUMPTION")} assumptions that diligence must test` : s.fallbackTitle,
+    // Conclusion titles appear only once nothing awaits review, so a count can't change under the reader.
+    title: objectives > 0 && !pending ? `${plural(objectives, "measurable objective")} ${objectives === 1 ? "rests" : "rest"} on ${plural(count("ASSUMPTION"), "assumption")} that diligence must test` : s.fallbackTitle,
     isDraft: approved.length === 0 || pending,
     values: [],
     periods: [],
@@ -64,7 +66,7 @@ function maturitySlide(a: Assessment): SlideContent {
     number: s.number,
     key: s.key,
     layout: "table",
-    title: top && top.gap > 0 ? `Largest maturity gap is ${top.name}: from ${maturityLabel(top.cur)} to ${maturityLabel(top.target)}` : s.fallbackTitle,
+    title: top && top.gap > 0 && table.every((r) => r.approved) ? `Largest maturity gap is ${top.name}: from ${maturityLabel(top.cur)} to ${maturityLabel(top.target)}` : s.fallbackTitle,
     isDraft: table.some((r) => !r.approved),
     values: [],
     periods: [],
@@ -81,8 +83,8 @@ function riskSlide(a: Assessment): SlideContent {
   const shown = approved.slice(0, 8);
   const tone = { HIGH: "critical", MEDIUM: "warning", LOW: "good" } as const;
   let title = s.fallbackTitle;
-  if (high.length > 0) title = `${high.length} high ${high.length === 1 ? "risk" : "risks"}; the largest is ${high[0].title.charAt(0).toLowerCase()}${high[0].title.slice(1)}`;
-  else if (approved.length > 0) title = `${approved.length} approved risks, none rated high`;
+  if (!pending && high.length > 0) title = `${plural(high.length, "high risk")}, led by: ${high[0].title}`;
+  else if (!pending && approved.length > 0) title = `${plural(approved.length, "approved risk")}, none rated high`;
   return {
     number: s.number,
     key: s.key,
