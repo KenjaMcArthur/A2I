@@ -7,7 +7,7 @@ Browser ──> Next.js app (src/app pages, server actions)
                │
                ├── src/security    who may see what (every acquisition read goes through here)
                ├── src/modules     product logic, one folder per module
-               ├── src/ai          (M1) provider interface + Anthropic adapter; output validated with Zod
+               ├── src/ai          provider interface; Anthropic + recorded-fixture providers; versioned prompts
                └── src/lib/db.ts   one shared Prisma client ──> PostgreSQL (Docker)
 ```
 
@@ -22,5 +22,31 @@ Browser ──> Next.js app (src/app pages, server actions)
 ## Data model (schema v1, milestone 0)
 
 Organisation → User; Acquisition (stage, currency, synthetic flag) → AcquisitionMember (role) and
-AuditEvent (append-only). Milestone 1 adds Document, DocumentVersion, DocumentChunk, ProfileField,
-ExtractionRun, Fact, Evidence and ReviewDecision. See `prisma/schema.prisma`.
+AuditEvent (append-only). See `prisma/schema.prisma`.
+
+## Milestone 1: document to approved profile (schema v2)
+
+```
+Upload PDF ─> DocumentVersion (sha256, file in ./storage) ─> DocumentChunk per page (text)
+                │
+"Extract facts" ─> ExtractionRun (model, prompt version, catalogue version, tokens, cost)
+                │     src/ai: Claude returns facts {field, value, page, exact quote, source type}
+                │     src/modules/knowledge-base/extraction.ts checks each one:
+                │       unknown field or page ─> dropped; quote not on page ─> kept, flagged, can't be approved
+                ▼
+              Fact (PROPOSED) + Evidence (chunk, quote, quoteVerified)
+                │
+Human review ─> APPROVED / edited and APPROVED (reason) / REJECTED (reason)
+                │     ReviewDecision + AuditEvent for each; a newer approval SUPERSEDES the old one
+                ▼
+Company profile (overview page) = approved facts only; missing = required catalogue fields with no fact;
+conflicts = same field and period with different values. All computed by code, not AI.
+```
+
+| Module | Responsibility |
+| --- | --- |
+| `src/modules/documents` | Upload checks, storage, PDF page text (unpdf), document queries |
+| `src/modules/profile-fields` | Loads the field catalogue from `library/profile-fields` |
+| `src/modules/knowledge-base` | Extraction, quote verification, review rules, profile, accuracy scoring |
+| `src/ai` | `LlmProvider` interface; `AnthropicProvider`; `FixtureProvider` for tests; prices; prompts |
+

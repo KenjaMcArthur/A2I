@@ -7,7 +7,6 @@ import { ACQUISITION_SECTIONS } from "@/components/layout/nav-items";
 import { loadAcquisitionForPage } from "../data";
 
 const DESCRIPTIONS: Record<string, string> = {
-  documents: "Upload acquisition documents, see how each was parsed, and review the facts extracted from them.",
   analysis: "Due diligence, financial performance, risks and operational maturity, each linked to its evidence.",
   integration: "Integration mandate, target operating model, Day 1 readiness and the 100-day plan.",
   "value-creation": "Six-month growth initiatives, business cases, scenarios and integration economics.",
@@ -24,7 +23,8 @@ export default function SectionPage({ params }: PageProps<"/acquisitions/[id]/[s
 
 async function Section({ params }: { params: Promise<{ id: string; section: string }> }) {
   const { id, section } = await params;
-  const item = ACQUISITION_SECTIONS.find((s) => s.segment === section && s.segment !== "");
+  // Built sections have their own pages; this placeholder only serves sections still planned.
+  const item = ACQUISITION_SECTIONS.find((s) => s.segment === section && s.milestone !== undefined);
   if (!item) notFound();
   const { acquisition } = await loadAcquisitionForPage(id);
 

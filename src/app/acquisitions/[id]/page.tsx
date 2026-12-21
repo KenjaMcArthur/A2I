@@ -5,7 +5,10 @@ import { Card, SectionTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StageTimeline } from "@/components/ui/stage-timeline";
 import { DEAL_STAGE_LABELS, ROLE_LABELS } from "@/lib/labels";
+import { getCurrentUser } from "@/security/session";
+import { getProfile } from "@/modules/knowledge-base/profile";
 import { loadAcquisitionForPage } from "./data";
+import { CompanyProfileCard } from "./company-profile-card";
 
 export default function AcquisitionOverviewPage({ params }: PageProps<"/acquisitions/[id]">) {
   return (
@@ -18,6 +21,8 @@ export default function AcquisitionOverviewPage({ params }: PageProps<"/acquisit
 async function Overview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { acquisition: a, role } = await loadAcquisitionForPage(id);
+  const user = await getCurrentUser();
+  const profile = await getProfile(user.id, id);
 
   return (
     <>
@@ -44,10 +49,12 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </div>
           <p className="text-[15px] text-ink-muted">
-            No approved findings yet. The summary is written only from approved, sourced facts, so it stays empty until
-            documents have been processed and reviewed.
+            The written summary arrives with the executive deck (milestone 2). It will be drafted only from approved,
+            sourced facts, like the company profile below.
           </p>
         </Card>
+
+        <CompanyProfileCard acquisitionId={a.id} profile={profile} />
 
         <Card>
           <SectionTitle title="Acquisition to integration timeline" />
@@ -58,7 +65,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
           <SectionTitle title="Next steps" description="What needs to happen to build the evidence base." />
           <ul className="grid gap-3 md:grid-cols-3">
             {[
-              { icon: FileText, title: "Upload a document", body: "Start with the Information Memorandum (available in milestone 1)." },
+              { icon: FileText, title: "Upload a document", body: "Start with the Information Memorandum (PDF)." },
               { icon: ShieldCheck, title: "Review extracted facts", body: "Approve, edit or reject each fact against its source." },
               { icon: ListChecks, title: "Close information gaps", body: "Missing profile fields are listed automatically." },
             ].map(({ icon: Icon, title, body }) => (
