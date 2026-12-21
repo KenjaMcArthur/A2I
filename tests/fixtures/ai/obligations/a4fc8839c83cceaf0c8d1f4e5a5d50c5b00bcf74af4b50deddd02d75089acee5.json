@@ -1,0 +1,168 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of 07-draft-spa-extract.docx. Prompt propose-obligations.v1. Proposals for people to validate; not legal advice.",
+  "model": "recorded-fixture",
+  "output": {
+    "obligations": [
+      {
+        "kind": "CONDITION_PRECEDENT",
+        "title": "Calder Logistics consent to change of control",
+        "detail": "The Company must obtain Calder Logistics Ltd's written consent to the change of control under its master services agreement before completion.",
+        "workstream": "WS10",
+        "discretionary": false,
+        "deadlineText": "Before Completion",
+        "dueDay": -1,
+        "ownerRole": "Commercial lead",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Completion is conditional on the Company obtaining the written consent of Calder Logistics Ltd to the change of control under its master services agreement."
+          }
+        ]
+      },
+      {
+        "kind": "CONDITION_PRECEDENT",
+        "title": "No material adverse change before completion",
+        "detail": "Completion depends on no material adverse change between signing and completion.",
+        "workstream": "WS01",
+        "discretionary": false,
+        "deadlineText": "Before Completion",
+        "dueDay": -1,
+        "ownerRole": "M&A team",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Completion is conditional on no Material Adverse Change having occurred between signing and Completion."
+          }
+        ]
+      },
+      {
+        "kind": "PRE_CLOSE",
+        "title": "Buyer consent for senior hires and dismissals",
+        "detail": "Before completion the Company may not hire or dismiss anyone earning over £60,000 without the Buyer's written consent.",
+        "workstream": "WS04",
+        "discretionary": false,
+        "deadlineText": "Between signing and Completion",
+        "dueDay": null,
+        "ownerRole": "Integration Manager",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Between signing and Completion the Sellers shall procure that the Company does not hire or dismiss any employee earning more than £60,000 a year without the Buyer's prior written consent."
+          }
+        ]
+      },
+      {
+        "kind": "PRE_CLOSE",
+        "title": "Finance and payroll system access before completion",
+        "detail": "The Sellers must give the Buyer access to finance and payroll systems at least 10 business days before completion to prepare Day 1 reporting.",
+        "workstream": "WS02",
+        "discretionary": false,
+        "deadlineText": "At least 10 Business Days before Completion",
+        "dueDay": -14,
+        "ownerRole": "Finance lead",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "The Sellers shall give the Buyer access to the Company's finance and payroll systems at least 10 Business Days before Completion"
+          }
+        ]
+      },
+      {
+        "kind": "POST_CLOSE",
+        "title": "Replace founder's personal lease guarantee",
+        "detail": "Replace Daniel Price's personal guarantee on the Leeds office lease.",
+        "workstream": "WS01",
+        "discretionary": false,
+        "deadlineText": "Within 30 days after Completion",
+        "dueDay": 30,
+        "ownerRole": "Finance lead",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Within 30 days after Completion the Buyer shall procure that the Company replaces the personal guarantee given by Daniel Price for the Company's office lease in Leeds."
+          }
+        ]
+      },
+      {
+        "kind": "POST_CLOSE",
+        "title": "Offer group pension scheme to all employees",
+        "detail": "Offer every employee the group pension scheme on terms no less favourable than the current scheme.",
+        "workstream": "WS04",
+        "discretionary": false,
+        "deadlineText": "Within 60 days after Completion",
+        "dueDay": 60,
+        "ownerRole": "HR lead",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Within 60 days after Completion the Buyer shall procure that the Company offers every employee the opportunity to join the Buyer's group pension scheme on terms no less favourable than those of the current scheme."
+          }
+        ]
+      },
+      {
+        "kind": "POST_CLOSE",
+        "title": "Agree completion accounts",
+        "detail": "Agree the completion accounts and any consideration adjustment.",
+        "workstream": "WS02",
+        "discretionary": false,
+        "deadlineText": "Within 90 days after Completion",
+        "dueDay": 90,
+        "ownerRole": "Finance lead",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Within 90 days after Completion the parties shall agree the Completion Accounts and any adjustment to the consideration."
+          }
+        ]
+      },
+      {
+        "kind": "COMMITMENT",
+        "title": "Retain the Atlas brand and Leeds office for 24 months",
+        "detail": "The Buyer intends to keep the Atlas brand and the Leeds office for at least 24 months.",
+        "workstream": "WS12",
+        "discretionary": true,
+        "deadlineText": "At least 24 months after Completion",
+        "dueDay": null,
+        "ownerRole": "Portfolio Director",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "The Buyer intends to retain the Atlas brand and the Leeds office for at least 24 months after Completion."
+          }
+        ]
+      },
+      {
+        "kind": "COMMITMENT",
+        "title": "Optional management incentive plan",
+        "detail": "The Buyer may introduce a management incentive plan for the senior team within 12 months.",
+        "workstream": "WS05",
+        "discretionary": true,
+        "deadlineText": "Within 12 months after Completion",
+        "dueDay": 360,
+        "ownerRole": "Portfolio Director",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "The Buyer may, at its discretion, introduce a management incentive plan for the senior team within 12 months after Completion."
+          }
+        ]
+      },
+      {
+        "kind": "COMMITMENT",
+        "title": "No redundancies for six months",
+        "detail": "No employee may be made redundant in the first six months, other than for gross misconduct.",
+        "workstream": "WS04",
+        "discretionary": false,
+        "deadlineText": "First 6 months after Completion",
+        "dueDay": 180,
+        "ownerRole": "HR lead",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "The Buyer shall ensure that no employee of the Company is made redundant in the first 6 months after Completion, other than for gross misconduct."
+          }
+        ]
+      }
+    ]
+  }
+}

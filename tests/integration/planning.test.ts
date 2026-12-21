@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { createAcquisition } from "@/modules/acquisitions/service";
 import { PlanningError } from "@/modules/planning/errors";
 import { addMandateFromLibrary, addMandateItem, decideMandateItem, decideTomDecision, editMandateItem, proposeTomDecision } from "@/modules/planning/mandate";
-import { addActivity, addDependency, editActivity, generateActivities, removeActivity, removeDependency, setExpectedCompletion } from "@/modules/planning/plan";
+import { addActivity, addDependency, editActivity, generateActivities, removeActivity, removeDependency } from "@/modules/planning/plan";
+import { changeCompletionDate } from "@/modules/planning/stages";
 import { getIntegration } from "@/modules/planning/queries";
 import { AccessDeniedError } from "@/security/access";
 import { resetDatabase } from "../support/fixtures";
@@ -149,7 +150,7 @@ describe("100-day plan (FR-10)", () => {
     expect(a.phase).toBe("DAYS_1_30");
 
     expect((await getIntegration(users.im.id, acquisitionId)).plan[0].startDate).toBeNull();
-    await setExpectedCompletion(users.im.id, acquisitionId, new Date("2027-03-31"));
+    await changeCompletionDate(users.im.id, acquisitionId, new Date("2027-03-31"), "Expected completion");
     const row = (await getIntegration(users.im.id, acquisitionId)).plan[0];
     expect(row.startDate!.toISOString().slice(0, 10)).toBe("2027-04-10");
     expect(row.endDate!.toISOString().slice(0, 10)).toBe("2027-04-29");

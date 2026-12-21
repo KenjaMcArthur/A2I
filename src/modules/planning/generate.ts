@@ -1,6 +1,6 @@
 import { workstreamName } from "@/modules/assessment/library";
 import { impactsOf, scoreRisk } from "@/modules/assessment/scoring";
-import { PHASES, RULES, type Phase, type Priority, type Rule } from "./library";
+import { PHASES, RULES, phaseForDay, type Phase, type Priority, type Rule } from "./library";
 
 /**
  * The planning engine (PRD section 5, FR-10). A pure function: approved records in, draft activities out.
@@ -30,6 +30,17 @@ export type ApprovedMaturity = { id: string; workstream: string; currentLevel: n
 export type ApprovedObjective = { id: string; title: string; detail: string; successMeasure: string | null };
 export type ApprovedMandate = { id: string; kind: "MANDATORY" | "EXPECTATION"; workstream: string; text: string };
 export type ApprovedTom = { id: string; workstream: string; approach: "RETAIN" | "ASSESS" | "ALIGN" | "DEVELOP"; decisionRights: string; rationale: string };
+export type ApprovedObligation = {
+  id: string;
+  kind: "CONDITION_PRECEDENT" | "PRE_CLOSE" | "POST_CLOSE" | "COMMITMENT";
+  title: string;
+  detail: string;
+  workstream: string;
+  discretionary: boolean;
+  deadlineText: string;
+  dueDay: number | null;
+  ownerRole: string | null;
+};
 
 export type PlanInputs = {
   risks: ApprovedRisk[];
@@ -37,9 +48,11 @@ export type PlanInputs = {
   objectives: ApprovedObjective[];
   mandate: ApprovedMandate[];
   tom: ApprovedTom[];
+  /** Validated obligations (milestone 4 part 2). Optional so older callers and tests still work. */
+  obligations?: ApprovedObligation[];
 };
 
-export type SourceType = "ALWAYS" | "RISK" | "MATURITY" | "THESIS_OBJECTIVE" | "MANDATE" | "TOM";
+export type SourceType = "ALWAYS" | "RISK" | "MATURITY" | "THESIS_OBJECTIVE" | "MANDATE" | "TOM" | "OBLIGATION";
 
 export type DraftActivity = {
   ruleKey: string;
@@ -116,6 +129,15 @@ export function maturityGap(m: ApprovedMaturity): string | null {
   return String(Math.min(gap, 3));
 }
 
+const PLAN_FIRST_DAY = PHASES[0].from;
+const PLAN_LAST_DAY = PHASES[PHASES.length - 1].to;
+
+/** The day an obligation's activity must end: its deadline, or the rule's default for its kind, kept within the plan. */
+export function obligationEndDay(o: Pick<ApprovedObligation, "kind" | "dueDay">, r: Rule = rule("OBLIGATION-MEET")): number {
+  const wanted = o.dueDay ?? r.defaultEndDayByKind![o.kind];
+  return Math.min(PLAN_LAST_DAY, Math.max(PLAN_FIRST_DAY, wanted));
+}
+
 const PRIORITY_ORDER: Record<Priority, number> = { CRITICAL: 0, HIGH: 1, NORMAL: 2 };
 
 /** Plan order: earliest start first, then most important, then a stable tie-break so the order never changes. */
@@ -185,6 +207,24 @@ export function generatePlan(inputs: PlanInputs): DraftActivity[] {
     const r = tomRules[t.approach];
     if (!r) continue; // RETAIN: the function stays as it is, so nothing to do
     out.push(draft(r, "TOM", t.id, t.workstream, r.phase!, { name: workstreamName(t.workstream), rationale: t.rationale, decisionRights: t.decisionRights }));
+  }
+
+  // Obligations: each mandatory (not discretionary) one becomes an activity that ends on its deadline, kept inside
+  // the plan window (day -30 to day 100). Without a stated deadline, the rule's default for its kind is used.
+  const obligationRule = rule("OBLIGATION-MEET");
+  for (const o of (inputs.obligations ?? []).filter((x) => !x.discretionary)) {
+    const end = obligationEndDay(o, obligationRule);
+    const start = Math.max(PLAN_FIRST_DAY, end - obligationRule.durationDays + 1);
+    out.push({
+      ...draft(obligationRule, "OBLIGATION", o.id, o.workstream, phaseForDay(start), {
+        title: noFullStop(o.title),
+        detail: noFullStop(o.detail),
+        deadlineText: o.deadlineText,
+        ownerRole: o.ownerRole ?? "Integration Manager",
+      }),
+      startDay: start,
+      durationDays: end - start + 1,
+    });
   }
 
   return out.sort(compareDrafts);

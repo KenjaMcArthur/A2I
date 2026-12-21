@@ -6,8 +6,9 @@ import { AccessDeniedError } from "@/security/access";
 import type { ActionState } from "@/modules/assessment/actions";
 import { PlanningError } from "./errors";
 import { addMandateFromLibrary, addMandateItem, decideMandateItem, decideTomDecision, editMandateItem, proposeTomDecision, type TomInput } from "./mandate";
-import { addActivity, addDependency, editActivity, generateActivities, removeActivity, removeDependency, setExpectedCompletion, type ActivityInput } from "./plan";
+import { addActivity, addDependency, editActivity, generateActivities, removeActivity, removeDependency, type ActivityInput } from "./plan";
 import type { Conflict } from "./dependencies";
+import { changeCompletionDate } from "./stages";
 
 /**
  * Server actions for the Integration pages. Every action re-checks the signed-in user, and the service it
@@ -147,5 +148,8 @@ export async function removeDependencyAction(acquisitionId: string, dependencyId
 export async function setCompletionAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
   const user = await getCurrentUser();
   const raw = text(form, "completion");
-  return handle(() => setExpectedCompletion(user.id, acquisitionId, raw ? new Date(`${raw}T00:00:00Z`) : null));
+  return handle(async () => {
+    const r = await changeCompletionDate(user.id, acquisitionId, raw ? new Date(`${raw}T00:00:00Z`) : null, text(form, "reason") || "Expected completion date changed");
+    if (!r.applied) return "The plan already has dates, so the new completion date is proposed. Review the date changes below, then accept or reject them.";
+  });
 }

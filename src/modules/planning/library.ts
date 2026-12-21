@@ -5,7 +5,7 @@ import tomJson from "../../../library/integration/operating-model.v1.json";
 /** The planning methodology, read from /library: phases, activity rules, starter mandate, operating model choices. */
 export type Phase = "PRE_CLOSE" | "DAY_1" | "DAYS_1_30" | "DAYS_31_60" | "DAYS_61_100";
 export type Priority = "CRITICAL" | "HIGH" | "NORMAL";
-export type TriggerType = "ALWAYS" | "RISK" | "MATURITY" | "THESIS_OBJECTIVE" | "MANDATE" | "TOM";
+export type TriggerType = "ALWAYS" | "RISK" | "MATURITY" | "THESIS_OBJECTIVE" | "MANDATE" | "TOM" | "OBLIGATION";
 
 export type Rule = {
   key: string;
@@ -23,6 +23,7 @@ export type Rule = {
   successCriteria: string;
   phaseByUrgency?: Record<string, Phase>;
   phaseByGap?: Record<string, Phase>;
+  defaultEndDayByKind?: Record<string, number>;
 };
 
 export const RULES_VERSION: string = rulesJson.version;

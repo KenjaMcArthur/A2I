@@ -1,6 +1,6 @@
 {
   "version": "activity-rules.v1",
-  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion.",
+  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine; obligations added for FR-20). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion.",
   "phases": [
     {
       "key": "PRE_CLOSE",
@@ -191,6 +191,24 @@
       "title": "Develop {name} capability locally",
       "description": "{rationale}",
       "successCriteria": "Capability plan agreed and first improvements delivered."
+    },
+    {
+      "key": "OBLIGATION-MEET",
+      "trigger": "OBLIGATION",
+      "when": "validated obligation that is not discretionary",
+      "durationDays": 14,
+      "priority": "CRITICAL",
+      "mandatory": true,
+      "ownerRole": "{ownerRole}",
+      "title": "Meet obligation: {title}",
+      "description": "{detail} Deadline: {deadlineText}.",
+      "successCriteria": "Met by the deadline ({deadlineText}) and evidenced.",
+      "defaultEndDayByKind": {
+        "CONDITION_PRECEDENT": -1,
+        "PRE_CLOSE": -1,
+        "POST_CLOSE": 30,
+        "COMMITMENT": 100
+      }
     }
   ]
 }

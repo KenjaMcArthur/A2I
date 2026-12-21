@@ -85,6 +85,12 @@ model Acquisition {
   mandateItems   MandateItem[]
   tomDecisions   TomDecision[]
   activities     Activity[]
+  obligations    Obligation[]
+  readinessItems ReadinessItem[]
+  stageEvents    StageEvent[]
+  dateChanges    PlanDateChange[]
+  handoverAcks   HandoverAcknowledgement[]
+  planApprovals  PlanApproval[]
 
   @@unique([organisationId, codeName])
 }
@@ -200,6 +206,7 @@ model ExtractionRun {
   findings         Finding[]
   risks            Risk[]
   maturity         MaturityAssessment[]
+  obligations      Obligation[]
 }
 
 /// A value for one profile field. Starts PROPOSED (by AI or a person); only a person can approve it.
@@ -354,6 +361,10 @@ model Risk {
   ownerRole         String?
   findingId         String?
   finding           Finding?       @relation(fields: [findingId], references: [id], onDelete: SetNull)
+  /// Set only by a Portfolio Director (milestone 4 approval gates): the risk is knowingly accepted, with a reason.
+  acceptedById      String?
+  acceptedAt        DateTime?
+  acceptanceReason  String?
   status            FactStatus     @default(PROPOSED)
   runId             String?
   run               ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
@@ -403,6 +414,8 @@ model Citation {
   risk          Risk?               @relation(fields: [riskId], references: [id], onDelete: Cascade)
   maturityId    String?
   maturity      MaturityAssessment? @relation(fields: [maturityId], references: [id], onDelete: Cascade)
+  obligationId  String?
+  obligation    Obligation?         @relation(fields: [obligationId], references: [id], onDelete: Cascade)
 }
 
 // ---------------------------------------------------------------------------
@@ -495,6 +508,133 @@ model ActivityDependency {
   prerequisite   Activity @relation("Prerequisite", fields: [prerequisiteId], references: [id], onDelete: Cascade)
 
   @@unique([dependentId, prerequisiteId])
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 4 part 2: obligations, Day 1 readiness, deal stages, handover, plan approval
+// ---------------------------------------------------------------------------
+
+/// A contractual obligation or commitment proposed from a transaction document (FR-20). A person validates it;
+/// validation is a business check, not legal advice. Deadlines are days from completion when the document states one.
+model Obligation {
+  id             String         @id @default(cuid())
+  acquisitionId  String
+  acquisition    Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  kind           ObligationKind
+  title          String
+  detail         String
+  workstream     String
+  /// True when the acquirer may choose (a discretionary requirement) rather than must.
+  discretionary  Boolean        @default(false)
+  /// The deadline as the document states it, e.g. "within 30 days after Completion".
+  deadlineText   String
+  /// The deadline as days from completion (negative = before), or null if none can be worked out.
+  dueDay         Int?
+  ownerRole      String?
+  status         FactStatus     @default(PROPOSED)
+  validationNote String?
+  runId          String?
+  run            ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  citations      Citation[]
+
+  @@index([acquisitionId])
+}
+
+/// One Day 1 readiness item (FR-22). Internal readiness is not legal authorisation to close.
+model ReadinessItem {
+  id            String          @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition     @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  libraryKey    String?
+  category      String
+  title         String
+  critical      Boolean         @default(false)
+  ownerRole     String?
+  /// Deadline as days from completion (usually before Day 1, so negative or 0).
+  dueDay        Int
+  status        ReadinessStatus @default(UNKNOWN)
+  evidence      String?
+  contingency   String?
+  escalation    String?
+  statusReason  String?
+  updatedById   String?
+  updatedAt     DateTime        @updatedAt
+  createdAt     DateTime        @default(now())
+
+  @@unique([acquisitionId, libraryKey])
+}
+
+/// A recorded transaction milestone or lifecycle change (FR-23). A2IK records milestones; it never executes them.
+model StageEvent {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  stage         DealStage
+  occurredOn    DateTime
+  note          String?
+  recordedById  String
+  createdAt     DateTime    @default(now())
+
+  @@index([acquisitionId, occurredOn])
+}
+
+/// A proposed move of the completion date. The plan keeps its current dates until a person accepts it.
+model PlanDateChange {
+  id            String       @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition  @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  fromDate      DateTime?
+  toDate        DateTime
+  reason        String
+  status        FactStatus   @default(PROPOSED)
+  proposedById  String
+  decidedById   String?
+  decidedAt     DateTime?
+  createdAt     DateTime     @default(now())
+}
+
+/// The Integration Manager's acknowledgement of the M&A handover (FR-21), with what it contained at the time.
+model HandoverAcknowledgement {
+  id               String      @id @default(cuid())
+  acquisitionId    String
+  acquisition      Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  acknowledgedById String
+  note             String?
+  contentHash      String
+  snapshot         Json
+  createdAt        DateTime    @default(now())
+}
+
+/// The Portfolio Director's approval of the 100-day plan, once every approval gate passes.
+/// contentHash lets the app tell when the plan has changed since it was approved.
+model PlanApproval {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  approvedById  String
+  note          String?
+  contentHash   String
+  snapshot      Json
+  createdAt     DateTime    @default(now())
+}
+
+enum ObligationKind {
+  CONDITION_PRECEDENT
+  PRE_CLOSE
+  POST_CLOSE
+  COMMITMENT
+}
+
+enum ReadinessStatus {
+  UNKNOWN
+  NOT_STARTED
+  IN_PROGRESS
+  READY
+  BLOCKED
+  NOT_APPLICABLE
 }
 
 enum MandateKind {

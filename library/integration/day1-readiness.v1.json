@@ -1,0 +1,20 @@
+{
+  "version": "day1-readiness.v1",
+  "note": "Original A2IK starter Day 1 readiness checklist (PRD FR-22): governance, banking and access, payroll, communication, customer systems, insurance, cyber and IT, consents, suppliers, continuity. Deadlines are days from completion (0 = Day 1). Critical items need an owner, deadline, evidence and escalation route. Internal readiness is not legal authorisation to close.",
+  "items": [
+    { "key": "D1-GOV-01", "category": "Governance", "critical": true, "dueDay": -5, "ownerRole": "M&A team", "title": "Board changes and signing authorities ready to take effect on completion" },
+    { "key": "D1-GOV-02", "category": "Governance", "critical": false, "dueDay": 0, "ownerRole": "Integration Manager", "title": "Integration steering group and meeting cadence confirmed" },
+    { "key": "D1-BNK-01", "category": "Banking and access", "critical": true, "dueDay": -5, "ownerRole": "Finance lead", "title": "Bank mandates updated so payments can be made from Day 1" },
+    { "key": "D1-BNK-02", "category": "Banking and access", "critical": false, "dueDay": -3, "ownerRole": "Finance lead", "title": "Group finance has read access to the accounting system" },
+    { "key": "D1-PAY-01", "category": "Payroll", "critical": true, "dueDay": -10, "ownerRole": "HR lead", "title": "First post-completion payroll run confirmed with no changes to pay dates" },
+    { "key": "D1-COM-01", "category": "Communication", "critical": true, "dueDay": -2, "ownerRole": "Integration Manager", "title": "Day 1 messages to employees, customers and suppliers approved" },
+    { "key": "D1-CUS-01", "category": "Customer systems", "critical": false, "dueDay": -5, "ownerRole": "Customer success lead", "title": "Customer support and billing systems unchanged and monitored on Day 1" },
+    { "key": "D1-INS-01", "category": "Insurance", "critical": true, "dueDay": -5, "ownerRole": "Finance lead", "title": "Insurance cover continues from completion (existing or group policies)" },
+    { "key": "D1-CYB-01", "category": "Cyber and IT", "critical": true, "dueDay": -5, "ownerRole": "Head of IT", "title": "Administrator access reviewed and leavers' accounts removed" },
+    { "key": "D1-CYB-02", "category": "Cyber and IT", "critical": false, "dueDay": 0, "ownerRole": "Head of IT", "title": "Security incident contacts updated to include the group" },
+    { "key": "D1-CON-01", "category": "Consents", "critical": true, "dueDay": -1, "ownerRole": "M&A team", "title": "Required third-party consents received (see conditions precedent)" },
+    { "key": "D1-SUP-01", "category": "Suppliers", "critical": false, "dueDay": -5, "ownerRole": "Operations lead", "title": "Key suppliers told of the change of ownership; no service interruption expected" },
+    { "key": "D1-BCP-01", "category": "Continuity", "critical": false, "dueDay": -5, "ownerRole": "Operations lead", "title": "Business continuity contacts and plan confirmed for the first week" },
+    { "key": "D1-BCP-02", "category": "Continuity", "critical": true, "dueDay": -2, "ownerRole": "Integration Manager", "title": "Contingency agreed if completion moves at short notice" }
+  ]
+}

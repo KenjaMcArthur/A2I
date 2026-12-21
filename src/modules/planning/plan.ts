@@ -35,14 +35,15 @@ async function nextRefNumber(acquisitionId: string): Promise<number> {
 /** Approved records only: the plan never builds on anything a person hasn't approved. */
 export async function approvedPlanInputs(acquisitionId: string): Promise<PlanInputs> {
   const approved = { acquisitionId, status: "APPROVED" as const };
-  const [risks, maturity, objectives, mandate, tom] = await Promise.all([
+  const [risks, maturity, objectives, mandate, tom, obligations] = await Promise.all([
     db.risk.findMany({ where: approved }),
     db.maturityAssessment.findMany({ where: approved }),
     db.thesisItem.findMany({ where: { ...approved, kind: "OBJECTIVE" } }),
     db.mandateItem.findMany({ where: approved }),
     db.tomDecision.findMany({ where: approved }),
+    db.obligation.findMany({ where: approved }),
   ]);
-  return { risks, maturity, objectives, mandate, tom };
+  return { risks, maturity, objectives, mandate, tom, obligations };
 }
 
 export type GenerateResult = { added: number; updated: number; keptEdits: number; flagged: number; rulesVersion: string };
@@ -215,12 +216,4 @@ export async function removeDependency(actorId: string, acquisitionId: string, d
   if (!dep) throw new PlanningError("Dependency not found.");
   await db.activityDependency.delete({ where: { id: dependencyId } });
   await audit(acquisitionId, actorId, "dependency.removed", "ActivityDependency", dependencyId, { dependentId: dep.dependentId, prerequisiteId: dep.prerequisiteId });
-}
-
-/** Set the expected completion date. Activities are stored as days from completion, so the whole plan moves with it. */
-export async function setExpectedCompletion(actorId: string, acquisitionId: string, date: Date | null) {
-  const membership = await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
-  if (date && Number.isNaN(date.getTime())) throw new PlanningError("Enter a valid date.");
-  await db.acquisition.update({ where: { id: acquisitionId }, data: { expectedCompletion: date } });
-  await audit(acquisitionId, actorId, "acquisition.completion_date_set", "Acquisition", acquisitionId, { expectedCompletion: membership.acquisition.expectedCompletion }, { expectedCompletion: date });
 }
