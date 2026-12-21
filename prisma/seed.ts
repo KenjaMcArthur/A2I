@@ -1,11 +1,12 @@
 /**
- * Seed data: a fictional acquirer organisation and three demo users.
+ * Seed data: a fictional acquirer organisation and three demo users who sign in with A2IK_DEMO_PASSWORD.
  * No acquisitions are seeded: creating Project Atlas is part of the milestone 1 walkthrough.
  * Safe to run repeatedly (it updates rather than duplicates).
  */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { hashPassword } from "../src/security/password";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
@@ -23,8 +24,15 @@ async function main() {
     { id: "user_pd", name: "Sam Patel", email: "portfolio.director@northbridge.example", isOrgAdmin: false },
     { id: "user_outsider", name: "Jordan Lee", email: "outsider@northbridge.example", isOrgAdmin: false },
   ];
+  // One shared password for the fictional demo users, from .env (local use only; never a real password).
+  const password = process.env.A2IK_DEMO_PASSWORD || "atlas-demo-2026";
+  const passwordHash = await hashPassword(password);
   for (const u of users) {
-    await db.user.upsert({ where: { id: u.id }, update: { name: u.name }, create: { ...u, organisationId: ORG_ID } });
+    await db.user.upsert({
+      where: { id: u.id },
+      update: { name: u.name, passwordHash },
+      create: { ...u, organisationId: ORG_ID, passwordHash },
+    });
   }
   console.log(`Seeded organisation and ${users.length} demo users.`);
 }

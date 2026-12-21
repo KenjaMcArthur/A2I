@@ -19,7 +19,7 @@ model Organisation {
   acquisitions Acquisition[]
 }
 
-/// A person who uses A2IK. Milestone 0 uses seeded demo users; real sign-in arrives in milestone 2.
+/// A person who uses A2IK. Signs in with email and password (milestone 2).
 model User {
   id             String              @id @default(cuid())
   organisationId String
@@ -27,12 +27,31 @@ model User {
   name           String
   email          String              @unique
   isOrgAdmin     Boolean             @default(false)
+  /// scrypt hash of the password (never the password itself). Null means the user can't sign in.
+  passwordHash   String?
+  /// Failed sign-ins in a row; after 5 the account is locked for 15 minutes.
+  failedSignIns  Int                 @default(0)
+  lockedUntil    DateTime?
   createdAt      DateTime            @default(now())
+  sessions       Session[]
   memberships    AcquisitionMember[]
   auditEvents    AuditEvent[]
   documents       DocumentVersion[]
   extractionRuns  ExtractionRun[]
   reviewDecisions ReviewDecision[]
+}
+
+/// A signed-in browser. The cookie holds a random token; only its SHA-256 hash is stored here,
+/// so a copy of the database can't be used to sign in. Deleting the row signs the browser out.
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
 }
 
 /// One acquisition workspace. Every acquisition-specific record links back here.
@@ -128,13 +147,13 @@ model DocumentVersion {
   @@unique([documentId, versionNumber])
 }
 
-/// A numbered piece of a parsed document: one page of a PDF. Evidence points here.
+/// A numbered piece of a parsed document: one page of a PDF, or one row of a spreadsheet. Evidence points here.
 model DocumentChunk {
   id         String          @id @default(cuid())
   versionId  String
   version    DocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  index      Int // 1-based; for PDFs this is the page number
-  locator    String // human-readable, e.g. "Page 4"
+  index      Int // 1-based; for PDFs this is the page number, for spreadsheets the row order
+  locator    String // human-readable, e.g. "Page 4" or "P&L!A10:D10"
   text       String
   evidence   Evidence[]
 
@@ -147,7 +166,7 @@ model ExtractionRun {
   acquisitionId    String
   versionId        String
   version          DocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  provider         String // "anthropic" or "fixture" (recorded response, used in tests)
+  provider         String // "anthropic", "fixture" (recorded answer) or "spreadsheet-template" (read by code, no AI)
   model            String
   promptVersion    String
   catalogueVersion String
@@ -180,6 +199,8 @@ model Fact {
   status          FactStatus       @default(PROPOSED)
   extractionRunId String?
   extractionRun   ExtractionRun?   @relation(fields: [extractionRunId], references: [id], onDelete: SetNull)
+  /// For CALCULATED facts: the formula, inputs and engine version that produced the value.
+  calculation     Json?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   evidence        Evidence[]
@@ -239,6 +260,8 @@ enum SourceType {
   ESTIMATE
   ASSUMPTION
   UNKNOWN
+  /// Worked out by the financial engine (src/modules/finance) from other evidence; formula kept in Fact.calculation.
+  CALCULATED
 }
 
 enum Confidence {

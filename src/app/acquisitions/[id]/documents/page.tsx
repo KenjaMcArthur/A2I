@@ -8,7 +8,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { RUN_STATUS_LABELS } from "@/lib/labels";
 import { EDITOR_ROLES } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
-import { listDocuments } from "@/modules/documents/service";
+import { chunkNoun, isSpreadsheet, listDocuments } from "@/modules/documents/service";
 import { loadAcquisitionForPage } from "../data";
 import { UploadForm } from "./upload-form";
 import { ExtractButton } from "./extract-button";
@@ -42,7 +42,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
           <Card>
             <SectionTitle
               title="Upload a document"
-              description="PDF only in this milestone. Use synthetic or authorised public documents only, never real deal material."
+              description="PDF and Word documents, or Excel in the A2IK financial data template. Use synthetic or authorised public documents only, never real deal material."
             />
             <UploadForm acquisitionId={id} />
           </Card>
@@ -64,7 +64,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                       <div className="min-w-0">
                         <div className="font-semibold text-ink">{doc.title}</div>
                         <div className="mt-0.5 text-sm text-ink-muted">
-                          {version.fileName} · {version.pageCount} pages · uploaded {dateFormat.format(version.createdAt)}
+                          {version.fileName} · {version.pageCount} {chunkNoun(version)} · uploaded {dateFormat.format(version.createdAt)}
                         </div>
                         <div className="mt-2 flex flex-wrap gap-2">
                           <Badge tone="good">Parsed</Badge>
@@ -85,10 +85,12 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                       {run?.status === "SUCCEEDED" && (
                         <ButtonLink href={`/acquisitions/${id}/documents/${version.id}`}>Review facts</ButtonLink>
                       )}
-                      {canEdit && <ExtractButton acquisitionId={id} versionId={version.id} again={run?.status === "SUCCEEDED"} />}
+                      {canEdit && (
+                        <ExtractButton acquisitionId={id} versionId={version.id} again={run?.status === "SUCCEEDED"} spreadsheet={isSpreadsheet(version)} />
+                      )}
                       {!run && !canEdit && (
                         <Link className="text-sm text-teal-700 underline" href={`/acquisitions/${id}/documents/${version.id}`}>
-                          View pages
+                          View document
                         </Link>
                       )}
                     </div>

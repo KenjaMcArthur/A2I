@@ -4,3 +4,5 @@ allowBuilds:
   prisma: true
   "@prisma/engines": true
   esbuild: true
+minimumReleaseAgeExclude:
+  - docx@9.17.0

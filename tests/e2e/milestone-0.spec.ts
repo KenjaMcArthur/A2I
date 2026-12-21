@@ -1,8 +1,18 @@
 import { expect, test } from "@playwright/test";
+import { DEMO_PASSWORD, signIn } from "./helpers";
 
-test("an Integration Manager creates Project Atlas, and an outsider cannot see it", async ({ page }) => {
-  // 1. The A2IK interface opens on the portfolio, empty at first.
+test("sign in, create Project Atlas, and an outsider cannot see it", async ({ page }) => {
+  // 1. Signed-out visitors are sent to sign in; a wrong password is refused with a neutral message.
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.getByLabel("Email").fill("integration.manager@northbridge.example");
+  await page.getByLabel("Password").fill("not the password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Email or password is incorrect.")).toBeVisible();
+  await page.getByLabel("Password").fill(DEMO_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  // The A2IK interface opens on the portfolio, empty at first.
   await expect(page.getByRole("navigation", { name: "Main" })).toContainText("A2IK");
   await expect(page.getByRole("heading", { name: "Portfolio Overview" })).toBeVisible();
   await expect(page.getByText("No acquisitions yet")).toBeVisible();
@@ -37,8 +47,11 @@ test("an Integration Manager creates Project Atlas, and an outsider cannot see i
 
   // 6. A user who is not a member sees neither the deal in the list nor the page itself.
   await page.goto("/settings");
-  await page.getByLabel("Act as").selectOption({ label: "Jordan Lee (outsider@northbridge.example)" });
-  await page.getByRole("button", { name: "Switch user" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.goto(atlasUrl); // signed out: back to sign-in
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await signIn(page, "outsider@northbridge.example");
   await expect(page.getByText("No acquisitions yet")).toBeVisible();
   await page.goto(atlasUrl);
   await expect(page.getByText("This page doesn't exist, or you don't have access to it.")).toBeVisible();

@@ -23,9 +23,9 @@ export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
       </div>
       <div>
         <label htmlFor="file" className="block text-sm font-medium text-ink">
-          PDF file (up to 20 MB)
+          PDF, Word or Excel file (up to 20 MB)
         </label>
-        <input id="file" name="file" type="file" accept="application/pdf,.pdf" required className={inputClass} />
+        <input id="file" name="file" type="file" accept="application/pdf,.pdf,.docx,.xlsx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required className={inputClass} />
       </div>
       <Button type="submit" disabled={pending}>
         <Upload className="size-4" aria-hidden />

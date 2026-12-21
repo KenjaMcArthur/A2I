@@ -1,0 +1,31 @@
+{
+  "version": "executive-deck.v1",
+  "description": "Slide specifications for the executive PowerPoint. Each slide reads approved facts only. A title template is filled only when every field it names is approved; otherwise the fallback title is used and the slide is marked as draft.",
+  "slides": [
+    {
+      "number": 2,
+      "key": "company-overview",
+      "layout": "facts",
+      "fallbackTitle": "Company overview",
+      "titleTemplate": "{company_name}: founded {founded_year}, {employee_count} employees and {customer_count} customers",
+      "fields": ["company_name", "headquarters", "founded_year", "ownership", "ceo_name", "founders", "employee_count", "customer_count", "products", "target_customers"]
+    },
+    {
+      "number": 4,
+      "key": "financial-performance",
+      "layout": "periods",
+      "fallbackTitle": "Financial performance",
+      "titleTemplate": "Revenue grew {revenue_growth_pct} to {revenue}, with an EBITDA margin of {ebitda_margin_pct}",
+      "fields": ["revenue", "revenue_growth_pct", "gross_profit", "ebitda", "ebitda_margin_pct"],
+      "chart": { "type": "bar", "fields": ["revenue", "ebitda"] }
+    },
+    {
+      "number": 5,
+      "key": "commercial-performance",
+      "layout": "tiles",
+      "fallbackTitle": "Commercial performance",
+      "titleTemplate": "{recurring_revenue_pct} recurring revenue, with gross retention of {grr_pct} and net retention of {nrr_pct}",
+      "fields": ["recurring_revenue_pct", "arr", "grr_pct", "nrr_pct", "logo_churn_pct", "top5_customer_concentration_pct"]
+    }
+  ]
+}

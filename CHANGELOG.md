@@ -1,5 +1,15 @@
 # Changelog
 
+## Milestone 2: finance and first slides (16 Dec 2026)
+
+- Financial engine with tests: growth, margins, shares, GRR, NRR, logo churn, concentration, each with formula and inputs.
+- Synthetic Atlas financial pack (Excel) and management Q&A (Word), with answer keys.
+- Excel files in the A2IK financial template read by code (no AI); calculated facts approved by people.
+- Word documents split into sections.
+- Presentation Studio: slides 2, 4 and 5 as editable PowerPoint from approved data only; exports audited.
+- Real sign-in (email and password) replaces the demo user switcher.
+- Tests: 74 unit and integration, 3 end-to-end.
+
 ## Milestone 1: document to approved profile (16 Dec 2026)
 
 - Synthetic Project Atlas Information Memorandum (8-page PDF, with a planted instruction and a headcount conflict) and its expected results.

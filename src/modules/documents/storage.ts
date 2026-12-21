@@ -14,6 +14,14 @@ export function sha256(data: Uint8Array): string {
   return createHash("sha256").update(data).digest("hex");
 }
 
+/**
+ * A fingerprint of a document's text (not its file bytes). Recorded AI answers are matched with it,
+ * so re-saving a file with a new timestamp doesn't break the match, but changing any word does.
+ */
+export function textFingerprint(chunkTexts: string[]): string {
+  return createHash("sha256").update(chunkTexts.join("\n\f\n")).digest("hex");
+}
+
 export async function storeFile(data: Uint8Array, extension: string) {
   const hash = sha256(data);
   await mkdir(STORAGE_DIR, { recursive: true });

@@ -1,6 +1,6 @@
 # Security baseline
 
-Scope: a local proof of concept holding synthetic data only. Status per rule as of milestone 1.
+Scope: a local proof of concept holding synthetic data only. Status per rule as of milestone 2.
 
 | # | Rule | Status |
 | --- | --- | --- |
@@ -15,7 +15,11 @@ Scope: a local proof of concept holding synthetic data only. Status per rule as 
 | 9 | Database port bound to 127.0.0.1 only (not reachable from the network) | Implemented |
 | 10 | Uploads: PDF signature checked, 20 MB limit, stored outside the web folder under a hash name; duplicate files refused | Verified (tests) |
 
-**Known gap (accepted until M2):** the demo user switcher lets anyone using the local app act as any
-demo user. It exists to demonstrate access control, not to provide it.
+| 11 | Sign-in: scrypt password hashes; session tokens random (256-bit) and stored only as SHA-256 hashes; httpOnly, SameSite=Lax cookie (Secure in production); 8-hour sessions; lockout after 5 failures; one message for unknown email and wrong password; sign-in events audited | Verified (tests) |
+| 12 | Every page, server action and download checks the session close to the data (`getCurrentUser`) | Implemented; covered by e2e for pages and the deck download |
+| 13 | Deck export reads approved facts only and is audited | Verified (tests) |
+
+**Known gaps:** no password reset, no user management screen, no multi-factor sign-in; demo users share one
+local password from `.env`. ExcelJS dependency advisories are accepted for local use (see decisions).
 
 Not claimed: encryption at rest, penetration testing, production readiness.
