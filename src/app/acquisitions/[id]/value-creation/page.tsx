@@ -335,7 +335,7 @@ function PrioritisationTab({ g, id, canEdit }: { g: GrowthView; id: string; canE
                     </li>
                   ))}
                 </ul>
-                {canEdit && grp.items.map((i) => <OverlapDecision key={i.id} acquisitionId={id} id={i.id} refLabel={i.ref} />)}
+                {canEdit && grp.items.map((i) => <OverlapDecision key={i.id} acquisitionId={id} id={i.id} refLabel={i.ref} counted={i.countBenefit} note={i.overlapNote} />)}
               </li>
             ))}
           </ul>

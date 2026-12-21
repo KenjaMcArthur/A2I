@@ -62,6 +62,7 @@ conflicts = same field and period with different values. All computed by code, n
 | `src/modules/assessment` | Milestone 3: library loader, risk scoring and DD completeness (tested, deterministic), proposals from documents, review rules, DD questionnaires, assessment queries |
 | `src/modules/advisor` | Milestone 3: Ask A2IK. Corpus filtered by acquisition, role and confidentiality; keyword evidence search; recorded answers checked against the corpus. Read-only |
 | `src/modules/planning` | Milestone 4: planning library loader, plan engine (pure, deterministic rules from approved records), dependency loop and conflict checks, mandate and operating model (Portfolio Director approves), plan service with regeneration that keeps people's edits; part 2: obligations, Day 1 readiness, deal stages and date change proposals, approval gates (pure) and plan approval, M&A handover |
+| `src/modules/growth` | Milestone 5: opportunity types library, opportunities and three-scenario business cases (Portfolio Director approves), priority scoring and overlap checks (pure), investment envelope with fingerprinted approval; all figures from `src/modules/finance` |
 | `src/security/{auth,password,session}.ts` | Sign-in, sessions and the `getCurrentUser` check used everywhere |
 
 ```

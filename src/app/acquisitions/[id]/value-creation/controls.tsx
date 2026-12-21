@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import type { ActionState } from "@/modules/assessment/actions";
 import {
   approveEnvelopeAction,
@@ -27,6 +27,18 @@ function Feedback({ state }: { state: ActionState }) {
   if (state.error) return <p role="alert" className="mt-2 text-sm text-critical">{state.error}</p>;
   if (state.message) return <p role="status" className="mt-2 text-sm text-good">{state.message}</p>;
   return null;
+}
+
+/**
+ * Submit without React's automatic form reset, so a long form keeps what the person typed when the server
+ * refuses it (for example, a quote that isn't in the document). Forms that succeed close anyway.
+ */
+function keepValues(dispatch: (form: FormData) => void) {
+  return (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    startTransition(() => dispatch(form));
+  };
 }
 
 function closing(action: Action, close: () => void): Action {
@@ -248,7 +260,7 @@ export function AddOpportunity(props: FormProps) {
     );
   }
   return (
-    <form action={action} className="grid gap-4 rounded-lg bg-surface p-4">
+    <form onSubmit={keepValues(action)} className="grid gap-4 rounded-lg bg-surface p-4">
       <OpportunityFields {...props} />
       <Feedback state={state} />
       <div className="flex gap-2">
@@ -271,7 +283,7 @@ export function EditOpportunity(props: FormProps & { id: string; refLabel: strin
     );
   }
   return (
-    <form action={action} className="mt-3 grid gap-4 rounded-lg bg-surface p-4">
+    <form onSubmit={keepValues(action)} className="mt-3 grid gap-4 rounded-lg bg-surface p-4">
       {props.approved && <p className="text-sm text-warning">Saving a change sends this opportunity back to the Portfolio Director for approval.</p>}
       <OpportunityFields {...props} values={props.values} />
       <Feedback state={state} />
@@ -315,20 +327,20 @@ export function DecideOpportunity({ acquisitionId, id, refLabel }: { acquisition
   );
 }
 
-export function OverlapDecision({ acquisitionId, id, refLabel }: { acquisitionId: string; id: string; refLabel: string }) {
+export function OverlapDecision({ acquisitionId, id, refLabel, counted, note }: { acquisitionId: string; id: string; refLabel: string; counted: boolean; note: string | null }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(overlapDecisionAction.bind(null, acquisitionId, id), {});
   return (
     <form action={action} className="grid gap-2 md:grid-cols-[auto_1fr_auto] md:items-end" aria-label={`Overlap decision for ${refLabel}`}>
       <label className={label}>
         {refLabel}
-        <select name="count" defaultValue="no" className={input}>
+        <select name="count" defaultValue={note ? (counted ? "yes" : "no") : "no"} className={input}>
           <option value="no">Leave its benefit out of the totals</option>
           <option value="yes">Keep it: the benefit is separate</option>
         </select>
       </label>
       <label className={label}>
         Why? (kept in the audit trail)
-        <input name="note" required className={input} />
+        <input name="note" required defaultValue={note ?? ""} className={input} />
       </label>
       <Button type="submit" variant="secondary" disabled={pending}>Save</Button>
       <div className="md:col-span-3"><Feedback state={state} /></div>
