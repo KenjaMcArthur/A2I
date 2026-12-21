@@ -80,6 +80,11 @@ model Acquisition {
   findings       Finding[]
   risks          Risk[]
   maturity       MaturityAssessment[]
+  /// Expected completion date. Plan activities are stored as days from completion, so moving this moves the plan.
+  expectedCompletion DateTime?
+  mandateItems   MandateItem[]
+  tomDecisions   TomDecision[]
+  activities     Activity[]
 
   @@unique([organisationId, codeName])
 }
@@ -398,6 +403,123 @@ model Citation {
   risk          Risk?               @relation(fields: [riskId], references: [id], onDelete: Cascade)
   maturityId    String?
   maturity      MaturityAssessment? @relation(fields: [maturityId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 4: integration plan (mandate, target operating model, activities, dependencies)
+// ---------------------------------------------------------------------------
+
+/// A requirement or expectation the Portfolio Director sets for the integration (FR-09).
+/// Starts PROPOSED; only a Portfolio Director approves it.
+model MandateItem {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  libraryKey    String? // e.g. "MAN-01" if it came from library/integration/mandate.v1.json
+  kind          MandateKind
+  workstream    String
+  text          String
+  status        FactStatus  @default(PROPOSED)
+  createdById   String
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([acquisitionId])
+}
+
+/// Target operating model decision for one function (FR-19). Decided by people; a Portfolio Director approves.
+model TomDecision {
+  id             String      @id @default(cuid())
+  acquisitionId  String
+  acquisition    Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream     String
+  approach       TomApproach
+  decisionRights String
+  reportingLine  String
+  rationale      String
+  status         FactStatus  @default(PROPOSED)
+  createdById    String
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime    @default(now())
+
+  @@index([acquisitionId, workstream])
+}
+
+/// One activity in the 100-day plan (FR-10). Generated from an approved record by a rule, or added by a person.
+/// Timing is stored as days from completion (day 0 = Day 1), so a new completion date moves the whole plan.
+model Activity {
+  id               String         @id @default(cuid())
+  acquisitionId    String
+  acquisition      Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  ref              String // "A-001", unique within the acquisition
+  title            String
+  description      String?
+  workstream       String
+  phase            PlanPhase
+  startDay         Int
+  durationDays     Int
+  priority         DdPriority
+  mandatory        Boolean        @default(false)
+  ownerRole        String?
+  ownerId          String?
+  effortDays       Int?
+  costGbp          Int?
+  successCriteria  String
+  origin           ActivityOrigin
+  /// For generated activities: the rule and the record that triggered it (traceability).
+  ruleKey          String?
+  sourceType       String? // RISK, MATURITY, THESIS_OBJECTIVE, MANDATE, TOM, ALWAYS
+  sourceId         String?
+  /// True once a person has changed a generated activity; regeneration then leaves its fields alone.
+  editedByPerson   Boolean        @default(false)
+  /// Set when regeneration finds the triggering record no longer qualifies (for example, a risk was rejected).
+  sourceNoLongerApplies Boolean   @default(false)
+  removed          Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  prerequisites    ActivityDependency[] @relation("Dependent")
+  dependents       ActivityDependency[] @relation("Prerequisite")
+
+  @@unique([acquisitionId, ref])
+  @@unique([acquisitionId, ruleKey, sourceId])
+}
+
+/// "dependent can't start until prerequisite has finished". Cycles are refused by code.
+model ActivityDependency {
+  id             String   @id @default(cuid())
+  dependentId    String
+  dependent      Activity @relation("Dependent", fields: [dependentId], references: [id], onDelete: Cascade)
+  prerequisiteId String
+  prerequisite   Activity @relation("Prerequisite", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@unique([dependentId, prerequisiteId])
+}
+
+enum MandateKind {
+  MANDATORY
+  EXPECTATION
+}
+
+enum TomApproach {
+  RETAIN
+  ASSESS
+  ALIGN
+  DEVELOP
+}
+
+enum PlanPhase {
+  PRE_CLOSE
+  DAY_1
+  DAYS_1_30
+  DAYS_31_60
+  DAYS_61_100
+}
+
+enum ActivityOrigin {
+  GENERATED
+  MANUAL
 }
 
 enum ThesisKind {

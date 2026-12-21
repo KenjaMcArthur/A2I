@@ -1,0 +1,15 @@
+{
+  "version": "mandate.v1",
+  "note": "Original A2IK starter list of integration mandate items for a permanent-capital software holding company that keeps acquired businesses autonomous. The Portfolio Director chooses, edits and approves; nothing applies until approved. Not taken from any proprietary template.",
+  "items": [
+    { "key": "MAN-01", "kind": "MANDATORY", "workstream": "WS02", "text": "Monthly management accounts in the group reporting format within 10 working days of month end." },
+    { "key": "MAN-02", "kind": "MANDATORY", "workstream": "WS02", "text": "Group approval limits apply to spending, contracts and hiring from completion." },
+    { "key": "MAN-03", "kind": "MANDATORY", "workstream": "WS07", "text": "Meet the group minimum security standard, including remediation of high-severity findings, within 100 days." },
+    { "key": "MAN-04", "kind": "MANDATORY", "workstream": "WS01", "text": "Board and governance structure aligned with the group's subsidiary governance model at completion." },
+    { "key": "MAN-05", "kind": "MANDATORY", "workstream": "WS15", "text": "Insurance cover reviewed and moved onto group policies where cheaper or broader." },
+    { "key": "MAN-06", "kind": "EXPECTATION", "workstream": "WS05", "text": "The business keeps its brand, leadership and product decisions; the group supports rather than directs." },
+    { "key": "MAN-07", "kind": "EXPECTATION", "workstream": "WS11", "text": "No customer-facing changes in the first 100 days without the Portfolio Director's agreement." },
+    { "key": "MAN-08", "kind": "EXPECTATION", "workstream": "WS04", "text": "No redundancies or changes to employment terms in the first 100 days." },
+    { "key": "MAN-09", "kind": "EXPECTATION", "workstream": "WS16", "text": "Share best practice with other group companies through the group's functional communities." }
+  ]
+}
