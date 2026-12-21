@@ -156,7 +156,7 @@ function ThesisTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boo
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-ink">{t.title}</span>
                     <Badge tone={statusTone[t.status]}>{statusLabel[t.status]}</Badge>
-                    {t.kind === "OBJECTIVE" && <Badge tone="warning">Not yet addressed by a plan</Badge>}
+                    {t.kind === "OBJECTIVE" && (t.inPlan ? <Badge tone="good">In the 100-day plan</Badge> : <Badge tone="warning">Not yet addressed by a plan</Badge>)}
                   </div>
                   <p className="mt-1 text-sm text-ink-muted">{t.detail}</p>
                   {t.successMeasure && <p className="mt-1 text-sm text-ink"><span className="font-medium">Success measure:</span> {t.successMeasure}</p>}

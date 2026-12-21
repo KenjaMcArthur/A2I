@@ -8,11 +8,79 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
-| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Proposed |
+| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) proposed |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 4 part 1 report
+
+**Objective.** Turn approved assessment records into an integration plan: the Portfolio Director's mandate, the target
+operating model per function, and an editable 100-day plan with dependencies and a timeline. Backlog row M4: FR-09,
+FR-10, FR-19 (part 2 adds FR-11, FR-12, FR-14, FR-15, FR-17 and slides). Kenja chose to build M4 in two parts and
+check in after part 1 (21 Dec 2026). Plan: [A2IK milestone 4 plan](https://claude.ai/artifact/B1hgwxQSNXh1cRmRdXnZJk).
+
+**Implementation plan followed.** Library (mandate, operating model, activity rules) → schema → pure plan engine and
+dependency checks with unit tests → mandate, operating model and plan services with integration tests → Integration
+page with tabs and a Gantt → browser test → docs.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Planning library: 9 original starter mandate items, 4 operating model approaches, 11 activity rules, 5 plan phases (day -30 to day 100) | Verified | unit tests check phases, keys |
+| Plan engine: approved risks (High or escalated), maturity gaps (or Unknown), thesis objectives, mandatory mandate items and Align/Assess/Develop decisions become draft activities; deterministic, no AI; each keeps its rule and source | Verified | 9 unit tests |
+| Dependency checks: self, direct and longer loops refused; diamonds allowed; activities that start before a prerequisite ends flagged; dates from the completion date in UTC | Verified | 7 unit tests, integration tests |
+| Mandate: pick from the starter list or write your own; edit while proposed; only a Portfolio Director approves or rejects (with reason) | Verified | integration tests, e2e |
+| Operating model per function: propose (replaces a waiting proposal), Portfolio Director approves; the new decision supersedes the old | Verified | integration tests, e2e |
+| Regeneration keeps people's edits, removals and own activities, and flags activities whose source no longer qualifies | Verified | integration tests, e2e |
+| Edit, add and remove activities (mandatory ones only by a Portfolio Director, with reason); add and remove dependencies; every change audited | Verified | integration tests |
+| Integration page: summary, then 100-day plan (timeline and activity list), mandate and operating model tabs | Verified | e2e; checked by eye from screenshots |
+| Business Analysis shows "In the 100-day plan" for objectives with a plan activity | Verified | e2e |
+| Demo helper `pnpm demo:add-director "<code name>"` makes the fictional Portfolio Director a member (no team screen yet) | Verified | used by the e2e test |
+
+**Files.** `library/integration/*`; `src/modules/planning/*`; `src/app/acquisitions/[id]/integration/*`;
+`scripts/demo-add-director.ts`; migration `*_integration_plan`; tests `tests/unit/planning.test.ts`,
+`tests/integration/planning.test.ts`, `tests/e2e/milestone-4.spec.ts`. Changed: Business Analysis objective badge, the
+navigation (Integration is built), the milestone 0 browser test (checks Value Creation as the planned section).
+
+**Technical explanation.** The plan engine is a pure function: it takes the approved records and returns draft
+activities, using rules stored as data in `library/integration/activity-rules.v1.json`. Because it uses no AI and no
+database, the same approved records always give the same plan, which the tests check. Each activity remembers which rule
+and which record created it, so the page can say why it is there. Activities store days from completion rather than
+dates, so changing the completion date moves the whole plan without rewriting it. Loops are checked by following the
+"depends on" links from the proposed prerequisite; if they lead back to the activity, the link is refused. A timing
+conflict is allowed but flagged, because a person may have good reason for an overlap.
+
+**Dependencies added.** None.
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, then `pnpm dev`. After approving some risks,
+maturity targets and an objective in Business Analysis, run `pnpm demo:add-director "Project Atlas"` once, then open
+Integration. Sign in as `portfolio.director@northbridge.example` (same demo password) to approve the mandate and
+operating model.
+
+**Tests performed** (21 Dec 2026, development container): lint and type check clean; 147 unit and integration tests
+passed (15 files); the milestone 4 browser test passed; screenshots of the three tabs checked by eye.
+
+**Acceptance criteria (from the plan, part 1)**
+
+| Criterion | Status |
+| --- | --- |
+| Activities are generated only from approved records, each traceable to its rule and source | Verified |
+| Only a Portfolio Director approves the mandate and operating model | Verified |
+| Circular dependencies are refused; schedule conflicts are flagged | Verified |
+| Regeneration never overwrites a person's edit or removes their activities | Verified |
+| Every change writes an audit event | Verified |
+| `pnpm check` and `pnpm test:e2e` pass in the container and on Kenja's PC | Container: verified. Kenja's PC: not yet run |
+
+**Known limitations.** Activity rules, durations and phases are illustrative A2IK defaults, not validated with
+practitioners. Owners are free text (role or name), not linked to users. No team management screen; the demo helper
+adds the Portfolio Director. Effort and cost are optional and not rolled up yet (integration economics are M5). The
+timeline is a simple chart without drag-to-reschedule. Not built yet (part 2): obligations from transaction documents,
+Day 1 readiness, deal stages and date recalculation, M&A handover, the seven approval gates, and the integration slides.
+
+**Next.** Kenja's check-in on part 1, then part 2.
 
 ## Milestone 3 report
 
