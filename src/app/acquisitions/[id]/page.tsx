@@ -9,6 +9,11 @@ import { getCurrentUser } from "@/security/session";
 import { getProfile } from "@/modules/knowledge-base/profile";
 import { loadAcquisitionForPage } from "./data";
 import { CompanyProfileCard } from "./company-profile-card";
+import { StageRecorder } from "./stage-recorder";
+import { EDITOR_ROLES } from "@/security/access";
+import { getStageHistory, RECORDABLE_STAGES } from "@/modules/planning/stages";
+
+const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 export default function AcquisitionOverviewPage({ params }: PageProps<"/acquisitions/[id]">) {
   return (
@@ -22,7 +27,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { acquisition: a, role } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
-  const profile = await getProfile(user.id, id);
+  const [profile, history] = await Promise.all([getProfile(user.id, id), getStageHistory(user.id, id)]);
 
   return (
     <>
@@ -59,6 +64,27 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
         <Card>
           <SectionTitle title="Acquisition to integration timeline" />
           <StageTimeline stage={a.stage} />
+          <div className="mt-6 grid gap-4">
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Recorded milestones</h3>
+              {history.length === 0 ? (
+                <p className="mt-1 text-sm text-ink-muted">None recorded yet.</p>
+              ) : (
+                <ul className="mt-1 space-y-1 text-sm text-ink" aria-label="Recorded milestones">
+                  {history.map((e) => (
+                    <li key={e.id}>
+                      <span className="font-medium">{DEAL_STAGE_LABELS[e.stage]}</span>: {dateFmt.format(e.occurredOn)}
+                      {e.note ? <span className="text-ink-muted"> ({e.note})</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            {EDITOR_ROLES.includes(role) && (
+              <StageRecorder acquisitionId={a.id} stages={RECORDABLE_STAGES.map((s) => ({ key: s, label: DEAL_STAGE_LABELS[s] }))} />
+            )}
+            <p className="text-xs text-ink-muted">A2IK records transaction milestones confirmed by the deal owner. It does not execute or authorise a transaction.</p>
+          </div>
         </Card>
 
         <Card>

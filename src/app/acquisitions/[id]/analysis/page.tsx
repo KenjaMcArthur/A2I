@@ -14,6 +14,8 @@ import { MATURITY_LEVELS, RISK_SCORING, maturityLabel } from "@/modules/assessme
 import { getField } from "@/modules/profile-fields/catalogue";
 import { loadAcquisitionForPage } from "../data";
 import { ApproveReject, DdQuestionControls, MaturityReview, ProposeButton, RiskReview, StartDdButton } from "./review-controls";
+import { AcceptRisk, ObligationReview, ProposeObligations } from "./obligation-controls";
+import { getObligations, obligationSourceDocuments, type ObligationView } from "@/modules/planning/obligations";
 
 /**
  * Business Analysis (milestone 3): investment thesis, due diligence, findings and risks, and maturity.
@@ -24,6 +26,7 @@ const TABS = [
   { key: "dd", label: "Due diligence" },
   { key: "risks", label: "Findings and risks" },
   { key: "maturity", label: "Maturity" },
+  { key: "obligations", label: "Obligations" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
@@ -47,7 +50,12 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
   const tab: Tab = TABS.some((t) => t.key === requested) ? (requested as Tab) : "thesis";
   const { acquisition, role } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
-  const [a, options] = await Promise.all([getAssessment(user.id, id), getDdOptions(user.id, id)]);
+  const [a, options, obligations, obligationDocs] = await Promise.all([
+    getAssessment(user.id, id),
+    getDdOptions(user.id, id),
+    getObligations(user.id, id),
+    obligationSourceDocuments(user.id, id),
+  ]);
   const canEdit = EDITOR_ROLES.includes(role);
 
   const objectives = a.thesis.filter((t) => t.kind === "OBJECTIVE");
@@ -104,8 +112,9 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
 
         {tab === "thesis" && <ThesisTab a={a} id={id} canEdit={canEdit} />}
         {tab === "dd" && <DdTab a={a} id={id} canEdit={canEdit} canAnswer={ANSWER_ROLES.includes(role)} options={options} />}
-        {tab === "risks" && <RisksTab a={a} id={id} canEdit={canEdit} />}
+        {tab === "risks" && <RisksTab a={a} id={id} canEdit={canEdit} isPd={role === "PORTFOLIO_DIRECTOR"} />}
         {tab === "maturity" && <MaturityTab a={a} id={id} canEdit={canEdit} />}
+        {tab === "obligations" && <ObligationsTab obligations={obligations} documents={obligationDocs} id={id} canEdit={canEdit} />}
       </PageBody>
     </>
   );
@@ -249,7 +258,7 @@ function DdTab({ a, id, canEdit, canAnswer, options }: { a: Assessment; id: stri
   );
 }
 
-function RisksTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boolean }) {
+function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit: boolean; isPd: boolean }) {
   const bands = RISK_SCORING.bands.map((b) => `${b.label} ${b.min} to ${b.max}`).join(", ");
   return (
     <>
@@ -269,6 +278,7 @@ function RisksTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: bool
                   <span className="font-semibold text-ink">{r.title}</span>
                   <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge>
                   {r.escalate && <Badge tone="critical">Escalate</Badge>}
+                  {r.acceptedAt && <Badge tone="teal">Accepted by the Portfolio Director</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">{r.workstreamName} · {r.formula} · urgency {r.urgency} · confidence {CONFIDENCE_LABELS[r.confidence].toLowerCase()}</p>
                 <p className="mt-1 text-sm text-ink">{r.description}</p>
@@ -279,6 +289,8 @@ function RisksTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: bool
                 {canEdit && r.status === "PROPOSED" && (
                   <RiskReview acquisitionId={id} id={r.id} title={r.title} verified={r.citations.every((c) => c.quoteVerified)} initial={{ likelihood: r.likelihood, urgency: r.urgency, impacts: r.impacts, mitigation: r.mitigation }} />
                 )}
+                {r.acceptedAt && r.acceptanceReason && <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Accepted because:</span> {r.acceptanceReason}</p>}
+                {isPd && r.status === "APPROVED" && !r.acceptedAt && <AcceptRisk acquisitionId={id} id={r.id} title={r.title} />}
               </li>
             ))}
           </ul>
@@ -353,5 +365,61 @@ function MaturityTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: b
         ))}
       </ul>
     </Card>
+  );
+}
+
+const obligationKinds = [
+  { kind: "CONDITION_PRECEDENT", title: "Conditions to completion", description: "Must be met before completion can happen." },
+  { kind: "PRE_CLOSE", title: "Before completion", description: "How the business must be run between signing and completion." },
+  { kind: "POST_CLOSE", title: "After completion", description: "What must be done after completion, by its deadline." },
+  { kind: "COMMITMENT", title: "Commitments", description: "Promises to the sellers, employees or others. Discretionary ones are marked." },
+] as const;
+
+function ObligationsTab({ obligations, documents, id, canEdit }: { obligations: ObligationView[]; documents: { versionId: string; title: string; alreadyRead: boolean }[]; id: string; canEdit: boolean }) {
+  return (
+    <>
+      <Card>
+        <SectionTitle
+          title="Contractual obligations"
+          description="Conditions, obligations and commitments from transaction documents, each with an exact quote checked by code. A person validates each one; validation is a business check, not legal advice. Validated obligations that aren't discretionary become critical activities in the 100-day plan, ending on their deadline."
+        />
+        {canEdit && <ProposeObligations acquisitionId={id} documents={documents} />}
+      </Card>
+      {obligations.length === 0 ? (
+        <Card><Empty>No obligations yet. Upload the draft SPA extract, then propose obligations from it.</Empty></Card>
+      ) : (
+        obligationKinds.map((g) => {
+          const items = obligations.filter((o) => o.kind === g.kind);
+          if (items.length === 0) return null;
+          return (
+            <Card key={g.kind}>
+              <SectionTitle title={g.title} description={g.description} />
+              <ul className="divide-y divide-line">
+                {items.map((o) => (
+                  <li key={o.id} className="py-4" data-testid="obligation">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-ink">{o.title}</span>
+                      <Badge tone={o.status === "APPROVED" ? "good" : statusTone[o.status]}>{o.status === "APPROVED" ? "Validated" : statusLabel[o.status]}</Badge>
+                      {o.discretionary && <Badge>Discretionary</Badge>}
+                      {o.activityRef && <Badge tone="teal">In the plan: {o.activityRef}</Badge>}
+                    </div>
+                    <p className="mt-1 text-sm text-ink">{o.detail}</p>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      Deadline: {o.deadlineText}
+                      {o.dueDay !== null && ` (day ${o.dueDay} from completion)`} · Owner: {o.ownerRole ?? "not set"}
+                    </p>
+                    {o.validationNote && <p className="mt-1 text-sm text-ink-muted">Changed on validation: {o.validationNote}</p>}
+                    <Citations citations={o.citations} id={id} />
+                    {canEdit && o.status === "PROPOSED" && (
+                      <ObligationReview acquisitionId={id} id={o.id} title={o.title} verified={o.citations.every((c) => c.quoteVerified)} dueDay={o.dueDay} ownerRole={o.ownerRole} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          );
+        })
+      )}
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,11 @@ import {
   MandateLibraryPicker,
   TomForm,
 } from "./controls";
+import { AcknowledgeHandover, ApprovePlan, DateChangeDecision, ReadinessEditor, StartReadiness } from "./closing-controls";
+import { getReadiness, READINESS_STATUSES } from "@/modules/planning/readiness";
+import { getHandover, type Handover } from "@/modules/planning/handover";
+import { getGates } from "@/modules/planning/gates";
+import { getDateChangePreview } from "@/modules/planning/stages";
 
 /**
  * Integration (milestone 4, part 1): the mandate, the target operating model and the 100-day plan.
@@ -31,6 +36,9 @@ const TABS = [
   { key: "plan", label: "100-day plan" },
   { key: "mandate", label: "Mandate" },
   { key: "operating-model", label: "Operating model" },
+  { key: "day-1", label: "Day 1 readiness" },
+  { key: "handover", label: "Handover" },
+  { key: "approval", label: "Approval" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
@@ -64,7 +72,13 @@ async function Integration({ params, searchParams }: { params: Promise<{ id: str
   const tab: Tab = TABS.some((t) => t.key === requested) ? (requested as Tab) : "plan";
   const { acquisition } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
-  const v = await getIntegration(user.id, id);
+  const [v, readiness, handover, gates, dateChange] = await Promise.all([
+    getIntegration(user.id, id),
+    getReadiness(user.id, id),
+    getHandover(user.id, id),
+    getGates(user.id, id),
+    getDateChangePreview(user.id, id),
+  ]);
   const canEdit = EDITOR_ROLES.includes(v.role);
   const isPd = v.role === "PORTFOLIO_DIRECTOR";
 
@@ -79,7 +93,7 @@ async function Integration({ params, searchParams }: { params: Promise<{ id: str
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
             { label: "Activities in the plan", value: String(v.summary.activities) },
-            { label: "Critical activities", value: String(v.summary.critical) },
+            { label: "Approval gates passed", value: `${gates.gates.filter((x) => x.passed).length} of ${gates.gates.length}` },
             { label: "Mandate items approved", value: `${v.summary.mandateApproved} of ${v.summary.mandateApproved + v.summary.mandateWaiting}` },
             { label: "Expected completion", value: fmt(v.completion) ?? "Not set" },
           ].map((s) => (
@@ -106,9 +120,12 @@ async function Integration({ params, searchParams }: { params: Promise<{ id: str
           ))}
         </nav>
 
-        {tab === "plan" && <PlanTab v={v} id={id} canEdit={canEdit} isPd={isPd} />}
+        {tab === "plan" && <PlanTab v={v} id={id} canEdit={canEdit} isPd={isPd} dateChange={dateChange} />}
         {tab === "mandate" && <MandateTab v={v} id={id} canEdit={canEdit} isPd={isPd} />}
         {tab === "operating-model" && <TomTab v={v} id={id} canEdit={canEdit} isPd={isPd} />}
+        {tab === "day-1" && <ReadinessTab r={readiness} id={id} canEdit={canEdit} />}
+        {tab === "handover" && <HandoverTab h={handover} id={id} isIm={v.role === "INTEGRATION_MANAGER"} />}
+        {tab === "approval" && <ApprovalTab g={gates} id={id} isPd={isPd} />}
       </PageBody>
     </>
   );
@@ -116,10 +133,11 @@ async function Integration({ params, searchParams }: { params: Promise<{ id: str
 
 // --- Plan ---------------------------------------------------------------------------------------------------
 
-function PlanTab({ v, id, canEdit, isPd }: { v: IntegrationView; id: string; canEdit: boolean; isPd: boolean }) {
+function PlanTab({ v, id, canEdit, isPd, dateChange }: { v: IntegrationView; id: string; canEdit: boolean; isPd: boolean; dateChange: DateChange }) {
   const completionValue = v.completion ? v.completion.toISOString().slice(0, 10) : "";
   return (
     <>
+      {dateChange && <DateChangeCard d={dateChange} id={id} canEdit={canEdit} />}
       {canEdit && (
         <Card>
           <SectionTitle
@@ -390,5 +408,214 @@ function TomTab({ v, id, canEdit, isPd }: { v: IntegrationView; id: string; canE
         ))}
       </ul>
     </Card>
+  );
+}
+
+// --- Date change ------------------------------------------------------------------------------------------------
+
+type DateChange = Awaited<ReturnType<typeof getDateChangePreview>>;
+
+function DateChangeCard({ d, id, canEdit }: { d: NonNullable<DateChange>; id: string; canEdit: boolean }) {
+  const shift = d.shiftDays > 0 ? `${d.shiftDays} days later` : `${-d.shiftDays} days earlier`;
+  return (
+    <Card className="border-warning/40" >
+      <SectionTitle
+        title="Completion date change proposed"
+        description={`Completion would move from ${fmt(d.fromDate)} to ${fmt(d.toDate)} (${shift}). Reason: ${d.reason}. The plan keeps its current dates until this is accepted.`}
+      />
+      {d.late > 0 && (
+        <p className="mb-3 text-sm text-warning"><AlertTriangle className="mr-1 inline size-4" aria-hidden />{d.late} activit{d.late === 1 ? "y" : "ies"} would start on a date that has already passed.</p>
+      )}
+      <details>
+        <summary className="cursor-pointer text-sm font-medium text-teal-800">Show every activity&apos;s dates before and after</summary>
+        <table className="mt-2 w-full text-left text-sm">
+          <thead className="text-ink-muted">
+            <tr><th className="py-1 pr-3">Activity</th><th className="py-1 pr-3">Now</th><th className="py-1 pr-3">Proposed</th></tr>
+          </thead>
+          <tbody>
+            {d.rows.map((r) => (
+              <tr key={r.id} className="border-t border-line">
+                <td className="py-1 pr-3"><span className="font-mono text-xs text-ink-muted">{r.ref}</span> {r.title}</td>
+                <td className="py-1 pr-3 text-ink-muted">{fmt(r.oldStart)} to {fmt(r.oldEnd)}</td>
+                <td className={cn("py-1 pr-3", r.late ? "text-warning" : "text-ink")}>{fmt(r.newStart)} to {fmt(r.newEnd)}{r.late ? " (late)" : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+      {canEdit && <DateChangeDecision acquisitionId={id} id={d.id} />}
+    </Card>
+  );
+}
+
+// --- Day 1 readiness -------------------------------------------------------------------------------------------
+
+type Readiness = Awaited<ReturnType<typeof getReadiness>>;
+const readinessTone = { UNKNOWN: "neutral", NOT_STARTED: "neutral", IN_PROGRESS: "warning", READY: "good", BLOCKED: "critical", NOT_APPLICABLE: "neutral" } as const;
+const readinessLabel = Object.fromEntries(READINESS_STATUSES.map((s) => [s.key, s.label])) as Record<string, string>;
+
+function ReadinessTab({ r, id, canEdit }: { r: Readiness; id: string; canEdit: boolean }) {
+  if (r.items.length === 0) {
+    return (
+      <Card>
+        <SectionTitle title="Day 1 readiness" description="What must be in place on completion day: governance, banking, payroll, communication, customer systems, insurance, cyber and IT, consents, suppliers and continuity." />
+        {canEdit ? <StartReadiness acquisitionId={id} /> : <p className="text-[15px] text-ink-muted">The checklist hasn&apos;t been started.</p>}
+      </Card>
+    );
+  }
+  const categories = [...new Set(r.items.map((i) => i.category))];
+  return (
+    <>
+      <Card>
+        <SectionTitle
+          title="Day 1 readiness"
+          description="Internal readiness only: it is not legal authorisation to close. Critical items need an owner, a deadline, evidence and an escalation route; unresolved critical items block internal sign-off (approval gate 1) and nothing else."
+        />
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {[
+            { label: "Ready or not applicable", value: r.summary.percent === null ? "None" : `${r.summary.percent}%` },
+            { label: "Critical items open", value: `${r.summary.criticalOpen} of ${r.summary.critical}` },
+            { label: "Blocked", value: String(r.summary.blocked) },
+            { label: "Items", value: String(r.summary.total) },
+          ].map((s) => (
+            <div key={s.label} className="rounded-lg border border-line p-3">
+              <div className="text-xl font-semibold text-ink">{s.value}</div>
+              <div className="text-sm text-ink-muted">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
+      {categories.map((c) => (
+        <Card key={c}>
+          <SectionTitle title={c} />
+          <ul className="divide-y divide-line">
+            {r.items.filter((i) => i.category === c).map((i) => (
+              <li key={i.id} className="py-3" data-testid={`readiness-${i.libraryKey ?? i.id}`}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium text-ink">{i.title}</span>
+                  <Badge tone={readinessTone[i.status]}>{readinessLabel[i.status]}</Badge>
+                  {i.critical && <Badge tone={i.resolved ? "teal" : "critical"}>Critical</Badge>}
+                </div>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Owner: {i.ownerRole ?? "not set"} · Due {dayLabel(i.dueDay)} · Escalation: {i.escalation ?? "not set"}
+                </p>
+                {i.evidence && <p className="mt-1 text-sm text-ink-muted">Evidence: {i.evidence}</p>}
+                {i.contingency && <p className="mt-1 text-sm text-ink-muted">Contingency: {i.contingency}</p>}
+                {i.statusReason && <p className="mt-1 text-sm text-ink-muted">Reason: {i.statusReason}</p>}
+                {i.gaps.length > 0 && <p className="mt-1 text-sm text-warning">Still needs: {i.gaps.join(", ")}</p>}
+                {canEdit && (
+                  <ReadinessEditor
+                    acquisitionId={id}
+                    id={i.id}
+                    statuses={READINESS_STATUSES}
+                    values={{ title: i.title, status: i.status, ownerRole: i.ownerRole, dueDay: i.dueDay, evidence: i.evidence, contingency: i.contingency, escalation: i.escalation, statusReason: i.statusReason }}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
+    </>
+  );
+}
+
+// --- Handover --------------------------------------------------------------------------------------------------
+
+function HandoverSection({ title, items, empty }: { title: string; items: React.ReactNode[]; empty: string }) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">{title}</h3>
+      {items.length === 0 ? <p className="mt-1 text-sm text-ink-muted">{empty}</p> : <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+    </div>
+  );
+}
+
+function HandoverTab({ h, id, isIm }: { h: Handover; id: string; isIm: boolean }) {
+  const c = h.content;
+  const ack = h.acknowledgement;
+  return (
+    <>
+      <Card>
+        <SectionTitle
+          title="M&A handover"
+          description="What the deal team hands to integration, built only from approved records. The Integration Manager acknowledges it; if anything changes afterwards, the page says so."
+        />
+        {ack ? (
+          <p className={cn("text-sm", ack.current ? "text-good" : "text-warning")}>
+            Acknowledged by {ack.by} on {fmt(ack.at)}{ack.note ? ` (“${ack.note}”)` : ""}.{" "}
+            {ack.current ? "Nothing has changed since." : "The handover has changed since then."}
+          </p>
+        ) : (
+          <p className="text-sm text-ink-muted">Not acknowledged yet.</p>
+        )}
+        {isIm && (!ack || !ack.current) && (
+          <div className="mt-4"><AcknowledgeHandover acquisitionId={id} again={Boolean(ack)} /></div>
+        )}
+      </Card>
+      <Card>
+        <div className="grid gap-6 md:grid-cols-2">
+          <HandoverSection title="Investment thesis" empty="No approved thesis items." items={c.thesis.map((t) => <>{t.kind === "OBJECTIVE" ? "Objective" : "Rationale"}: {t.title}{t.measure ? ` (${t.measure})` : ""}</>)} />
+          <HandoverSection title="Key assumptions" empty="No approved assumptions." items={c.assumptions} />
+          <HandoverSection title="Baseline (approved figures)" empty="No approved figures." items={c.baseline.map((b) => <>{b.label}: {b.value}{b.period ? ` (${b.period})` : ""}</>)} />
+          <HandoverSection
+            title="Due diligence"
+            empty=""
+            items={[
+              <>Complete: {c.dueDiligence.percent === null ? "not started" : `${c.dueDiligence.percent}%`}; critical questions outstanding: {c.dueDiligence.criticalOutstanding}</>,
+              ...c.dueDiligence.openCritical.slice(0, 6),
+            ]}
+          />
+          <HandoverSection title="Gaps and issues" empty="No approved gaps or issues." items={c.gaps} />
+          <HandoverSection title="Risks" empty="No approved risks." items={c.risks.map((r) => <>{r.band} {r.score}: {r.title}{r.accepted ? " (accepted)" : ""}</>)} />
+          <HandoverSection title="Obligations and commitments" empty="No validated obligations." items={c.commitments.map((o) => <>{o.title} ({o.deadline}){o.discretionary ? ", discretionary" : ""}</>)} />
+          <HandoverSection title="Day 1 needs (critical items not ready)" empty="None open, or the checklist isn't started." items={c.day1Needs} />
+          <HandoverSection title="Opportunities" empty="No approved strengths yet. Growth opportunities are planned in milestone 5." items={c.opportunities} />
+          <HandoverSection title="Stakeholders" empty="Stakeholder records arrive with collaboration (milestone 6)." items={[]} />
+        </div>
+      </Card>
+    </>
+  );
+}
+
+// --- Approval --------------------------------------------------------------------------------------------------
+
+type Gates = Awaited<ReturnType<typeof getGates>>;
+
+function ApprovalTab({ g, id, isPd }: { g: Gates; id: string; isPd: boolean }) {
+  return (
+    <>
+      <Card>
+        <SectionTitle
+          title="Approval gates"
+          description="Checked by code from the records. The Portfolio Director can approve the plan once gates 1 to 6 pass. Any later change to activities, dependencies or the completion date means approving again. Cost and resource assessment arrives with integration economics (milestone 5)."
+        />
+        <ol className="divide-y divide-line">
+          {g.gates.map((x) => (
+            <li key={x.key} className="flex items-start gap-3 py-3" data-testid={`gate-${x.number}`}>
+              {x.passed ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-good" aria-label="Passed" /> : <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" aria-label="Not passed" />}
+              <div>
+                <div className="font-medium text-ink">{x.number}. {x.label}</div>
+                {x.problems.map((p, i) => <p key={i} className="text-sm text-ink-muted">{p}</p>)}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Card>
+      <Card>
+        <SectionTitle title="Portfolio Director approval" />
+        {g.lastApproval && (
+          <p className={cn("mb-3 text-sm", g.lastApproval.current ? "text-good" : "text-warning")}>
+            Last approved by {g.lastApproval.by} on {fmt(g.lastApproval.at)}{g.lastApproval.note ? ` (“${g.lastApproval.note}”)` : ""}.{" "}
+            {g.lastApproval.current ? "This is the current plan." : "The plan has changed since, so it needs approving again."}
+          </p>
+        )}
+        {g.approved ? null : isPd ? (
+          <ApprovePlan acquisitionId={id} ready={g.readyForApproval} />
+        ) : (
+          <p className="text-sm text-ink-muted">{g.readyForApproval ? "Ready for the Portfolio Director to approve." : "Not ready: gates 1 to 6 must pass first."}</p>
+        )}
+      </Card>
+    </>
   );
 }

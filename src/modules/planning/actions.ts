@@ -8,7 +8,13 @@ import { PlanningError } from "./errors";
 import { addMandateFromLibrary, addMandateItem, decideMandateItem, decideTomDecision, editMandateItem, proposeTomDecision, type TomInput } from "./mandate";
 import { addActivity, addDependency, editActivity, generateActivities, removeActivity, removeDependency, type ActivityInput } from "./plan";
 import type { Conflict } from "./dependencies";
-import { changeCompletionDate } from "./stages";
+import { changeCompletionDate, decideDateChange, recordStage } from "./stages";
+import type { DealStage } from "@/generated/prisma/enums";
+import { AiNotConfiguredError, AiOutputError } from "@/ai";
+import { proposeObligations, rejectObligation, validateObligation } from "./obligations";
+import { startReadinessChecklist, updateReadinessItem, type ReadinessUpdate } from "./readiness";
+import { acknowledgeHandover } from "./handover";
+import { acceptRisk, approvePlan } from "./gates";
 
 /**
  * Server actions for the Integration pages. Every action re-checks the signed-in user, and the service it
@@ -151,5 +157,98 @@ export async function setCompletionAction(acquisitionId: string, _prev: ActionSt
   return handle(async () => {
     const r = await changeCompletionDate(user.id, acquisitionId, raw ? new Date(`${raw}T00:00:00Z`) : null, text(form, "reason") || "Expected completion date changed");
     if (!r.applied) return "The plan already has dates, so the new completion date is proposed. Review the date changes below, then accept or reject them.";
+  });
+}
+
+// --- Part 2: obligations, Day 1 readiness, stages, date changes, handover, gates -----------------------------
+
+export async function proposeObligationsAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(async () => {
+    const versionId = text(form, "versionId");
+    if (!versionId) throw new PlanningError("Choose a document.");
+    try {
+      const r = await proposeObligations(user.id, acquisitionId, versionId);
+      return `${r.obligations} obligation${r.obligations === 1 ? "" : "s"} proposed${r.unverified ? `, ${r.unverified} with a quote that couldn't be found` : ""}. Validate each one.`;
+    } catch (e) {
+      if (e instanceof AiNotConfiguredError || e instanceof AiOutputError) throw new PlanningError(e.message);
+      throw e;
+    }
+  });
+}
+
+export async function validateObligationAction(acquisitionId: string, id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  if (form.get("mode") !== "edit") return handle(() => validateObligation(user.id, acquisitionId, id));
+  const due = text(form, "dueDay").trim();
+  return handle(() =>
+    validateObligation(user.id, acquisitionId, id, { dueDay: due === "" ? null : Number(due), ownerRole: text(form, "ownerRole"), note: text(form, "note") }),
+  );
+}
+
+export async function rejectObligationAction(acquisitionId: string, id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(() => rejectObligation(user.id, acquisitionId, id, text(form, "reason")));
+}
+
+export async function startReadinessAction(acquisitionId: string, _prev: ActionState): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(async () => {
+    const n = await startReadinessChecklist(user.id, acquisitionId);
+    return `${n} items added to the Day 1 checklist.`;
+  });
+}
+
+export async function updateReadinessAction(acquisitionId: string, id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(() =>
+    updateReadinessItem(user.id, acquisitionId, id, {
+      status: text(form, "status") as ReadinessUpdate["status"],
+      ownerRole: text(form, "ownerRole"),
+      dueDay: Number(text(form, "dueDay")),
+      evidence: text(form, "evidence"),
+      contingency: text(form, "contingency"),
+      escalation: text(form, "escalation"),
+      statusReason: text(form, "statusReason"),
+    }),
+  );
+}
+
+export async function recordStageAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  const raw = text(form, "occurredOn");
+  return handle(async () => {
+    if (!raw) throw new PlanningError("Enter the date it happened.");
+    const r = await recordStage(user.id, acquisitionId, { stage: text(form, "stage") as DealStage, occurredOn: new Date(`${raw}T00:00:00Z`), note: text(form, "note") });
+    if (r.dateChange && !r.dateChange.applied) return "Recorded. Completion was on a different day from the plan, so new plan dates are proposed on the Integration page.";
+    return "Recorded.";
+  });
+}
+
+export async function decideDateChangeAction(acquisitionId: string, id: string, accept: boolean, _prev: ActionState): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(async () => {
+    await decideDateChange(user.id, acquisitionId, id, accept);
+    return accept ? "New dates accepted." : "Date change rejected; the plan keeps its dates.";
+  });
+}
+
+export async function acknowledgeHandoverAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(async () => {
+    await acknowledgeHandover(user.id, acquisitionId, text(form, "note"));
+  });
+}
+
+export async function acceptRiskAction(acquisitionId: string, riskId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(() => acceptRisk(user.id, acquisitionId, riskId, text(form, "reason")));
+}
+
+export async function approvePlanAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(async () => {
+    await approvePlan(user.id, acquisitionId, text(form, "note"));
+    return "Plan approved.";
   });
 }
