@@ -8,7 +8,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
-| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) proposed |
+| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) proposed |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
@@ -55,13 +55,16 @@ conflict is allowed but flagged, because a person may have good reason for an ov
 
 **Dependencies added.** None.
 
-**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, then `pnpm dev`. After approving some risks,
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, `pnpm db:generate`, then `pnpm dev`. After approving some risks,
 maturity targets and an objective in Business Analysis, run `pnpm demo:add-director "Project Atlas"` once, then open
 Integration. Sign in as `portfolio.director@northbridge.example` (same demo password) to approve the mandate and
 operating model.
 
 **Tests performed** (21 Dec 2026, development container): lint and type check clean; 147 unit and integration tests
 passed (15 files); the milestone 4 browser test passed; screenshots of the three tabs checked by eye.
+21 Dec 2026, Kenja's PC: migration applied; `pnpm check` 147 of 147 passed, `pnpm test:e2e` 5 of 5 passed, no server
+errors. The first `pnpm check` failed type checking because the generated database client was still the milestone 3
+version (`pnpm install` had nothing to do, so it didn't regenerate it); `pnpm check` now runs `prisma generate` first.
 
 **Acceptance criteria (from the plan, part 1)**
 
@@ -72,7 +75,7 @@ passed (15 files); the milestone 4 browser test passed; screenshots of the three
 | Circular dependencies are refused; schedule conflicts are flagged | Verified |
 | Regeneration never overwrites a person's edit or removes their activities | Verified |
 | Every change writes an audit event | Verified |
-| `pnpm check` and `pnpm test:e2e` pass in the container and on Kenja's PC | Container: verified. Kenja's PC: not yet run |
+| `pnpm check` and `pnpm test:e2e` pass in the container and on Kenja's PC | Verified |
 
 **Known limitations.** Activity rules, durations and phases are illustrative A2IK defaults, not validated with
 practitioners. Owners are free text (role or name), not linked to users. No team management screen; the demo helper
