@@ -1,0 +1,44 @@
+{
+  "version": "questionnaires.v1",
+  "note": "Original A2IK due diligence questions for the four milestone 3 priority workstreams, with a UK HR and payroll software lens. Not taken from any proprietary template. relatedFields lists company profile fields whose approved facts can support an answer.",
+  "questions": [
+    { "key": "WS02-01", "workstream": "WS02", "priority": "CRITICAL", "text": "Do the reported revenue and EBITDA for the last full year reconcile to the financial pack?", "guidance": "Compare the IM headline figures with the P&L sheet; explain any difference.", "relatedFields": ["revenue", "ebitda", "ebitda_margin_pct"] },
+    { "key": "WS02-02", "workstream": "WS02", "priority": "CRITICAL", "text": "What share of revenue is recurring, and how is recurring revenue defined?", "guidance": "Subscription and managed payroll fees versus implementation and one-off services.", "relatedFields": ["recurring_revenue_pct", "arr"] },
+    { "key": "WS02-03", "workstream": "WS02", "priority": "HIGH", "text": "How has revenue grown over the last three years, and what drove the growth?", "guidance": "Split growth between new customers, price and expansion.", "relatedFields": ["revenue", "revenue_growth_pct"] },
+    { "key": "WS02-04", "workstream": "WS02", "priority": "HIGH", "text": "Are the accounts audited, and were there any audit qualifications or adjustments?", "guidance": "Note whether figures are audited, management or estimates.", "relatedFields": [] },
+    { "key": "WS02-05", "workstream": "WS02", "priority": "HIGH", "text": "How is monthly management reporting produced, and how much of it is manual?", "guidance": "Systems used, time to close, key spreadsheets.", "relatedFields": [] },
+    { "key": "WS02-06", "workstream": "WS02", "priority": "NORMAL", "text": "What is the gross margin, and which costs sit in cost of sales?", "guidance": "Hosting, payroll bureau staff and third-party licences.", "relatedFields": ["gross_profit"] },
+    { "key": "WS02-07", "workstream": "WS02", "priority": "NORMAL", "text": "How does cash conversion compare with EBITDA, and are there seasonal working capital swings?", "guidance": "Annual billing in advance often flatters cash.", "relatedFields": [] },
+    { "key": "WS02-08", "workstream": "WS02", "priority": "NORMAL", "text": "Are there any off-balance-sheet liabilities, deferred revenue issues or unusual accruals?", "guidance": "", "relatedFields": [] },
+    { "key": "WS02-09", "workstream": "WS02", "priority": "NORMAL", "text": "What is the current year budget, and how did the company perform against last year's budget?", "guidance": "", "relatedFields": [] },
+    { "key": "WS02-10", "workstream": "WS02", "priority": "NORMAL", "text": "How are prices set and increased, and when was the last general price increase?", "guidance": "Feeds the pricing opportunity in the thesis.", "relatedFields": [] },
+
+    { "key": "WS05-01", "workstream": "WS05", "priority": "CRITICAL", "text": "How dependent is the business on its founder or any other single person?", "guidance": "Customer relationships, product decisions, payroll compliance knowledge.", "relatedFields": ["key_person_dependency", "founders", "ceo_name"] },
+    { "key": "WS05-02", "workstream": "WS05", "priority": "CRITICAL", "text": "What are the founder's intentions after completion, and over what period?", "guidance": "Earn-out, transition role, notice period.", "relatedFields": ["founders"] },
+    { "key": "WS05-03", "workstream": "WS05", "priority": "HIGH", "text": "Who is in the leadership team, and is there a credible successor for each critical role?", "guidance": "", "relatedFields": ["ceo_name"] },
+    { "key": "WS05-04", "workstream": "WS05", "priority": "HIGH", "text": "Which employees are critical to retain, and what retention arrangements exist?", "guidance": "Payroll compliance experts, lead engineers, key account managers.", "relatedFields": [] },
+    { "key": "WS05-05", "workstream": "WS05", "priority": "NORMAL", "text": "How are decisions made today, and which decisions sit only with the founder?", "guidance": "Input to the target operating model.", "relatedFields": [] },
+    { "key": "WS05-06", "workstream": "WS05", "priority": "NORMAL", "text": "How has leadership turnover looked over the last three years?", "guidance": "", "relatedFields": [] },
+    { "key": "WS05-07", "workstream": "WS05", "priority": "NORMAL", "text": "Are leadership incentives aligned with the acquirer's long-term ownership model?", "guidance": "", "relatedFields": [] },
+    { "key": "WS05-08", "workstream": "WS05", "priority": "NORMAL", "text": "How large is the organisation, and how is headcount split by function?", "guidance": "", "relatedFields": ["employee_count"] },
+
+    { "key": "WS07-01", "workstream": "WS07", "priority": "CRITICAL", "text": "Does the company hold an information security certification, and what does it cover?", "guidance": "Scope matters: platform, managed payroll operations, offices.", "relatedFields": ["security_certification"] },
+    { "key": "WS07-02", "workstream": "WS07", "priority": "CRITICAL", "text": "Have there been any security incidents or personal data breaches in the last three years?", "guidance": "Including reports to the regulator and customer notifications.", "relatedFields": [] },
+    { "key": "WS07-03", "workstream": "WS07", "priority": "CRITICAL", "text": "Where is payroll and employee personal data hosted and processed?", "guidance": "Data centres, cloud regions, sub-processors, legacy on-premise installations.", "relatedFields": ["hosting", "cloud_customer_pct"] },
+    { "key": "WS07-04", "workstream": "WS07", "priority": "HIGH", "text": "How are access rights to customer payroll data controlled and reviewed?", "guidance": "", "relatedFields": [] },
+    { "key": "WS07-05", "workstream": "WS07", "priority": "HIGH", "text": "When was the last independent penetration test, and are its findings closed?", "guidance": "", "relatedFields": [] },
+    { "key": "WS07-06", "workstream": "WS07", "priority": "HIGH", "text": "What backup, recovery and continuity arrangements protect payroll deadlines?", "guidance": "A missed payroll run is a critical customer event.", "relatedFields": [] },
+    { "key": "WS07-07", "workstream": "WS07", "priority": "NORMAL", "text": "Are data processing agreements in place with all customers and sub-processors?", "guidance": "", "relatedFields": [] },
+    { "key": "WS07-08", "workstream": "WS07", "priority": "NORMAL", "text": "Do staff receive regular security and data protection training?", "guidance": "", "relatedFields": [] },
+    { "key": "WS07-09", "workstream": "WS07", "priority": "NORMAL", "text": "What security risks does the legacy on-premise product carry?", "guidance": "Unsupported versions, customer-managed servers.", "relatedFields": ["cloud_customer_pct"] },
+
+    { "key": "WS11-01", "workstream": "WS11", "priority": "CRITICAL", "text": "What are gross and net revenue retention, and how have they trended?", "guidance": "Use the customer schedule; GRR and NRR are calculated by the financial engine.", "relatedFields": ["grr_pct", "nrr_pct"] },
+    { "key": "WS11-02", "workstream": "WS11", "priority": "CRITICAL", "text": "How concentrated is revenue among the largest customers?", "guidance": "Top 5 and top 10 share of ARR; contract terms of the largest accounts.", "relatedFields": ["top5_customer_concentration_pct"] },
+    { "key": "WS11-03", "workstream": "WS11", "priority": "HIGH", "text": "How many customers left last year, and why?", "guidance": "Reasons by segment: price, product, service, insolvency.", "relatedFields": ["logo_churn_pct", "customer_count"] },
+    { "key": "WS11-04", "workstream": "WS11", "priority": "HIGH", "text": "Do customer contracts include change-of-control or termination-for-convenience clauses?", "guidance": "", "relatedFields": [] },
+    { "key": "WS11-05", "workstream": "WS11", "priority": "HIGH", "text": "What share of customers are on the cloud platform versus the legacy product?", "guidance": "Migration plans and customer appetite.", "relatedFields": ["cloud_customer_pct"] },
+    { "key": "WS11-06", "workstream": "WS11", "priority": "NORMAL", "text": "How is customer satisfaction measured, and what do the results show?", "guidance": "", "relatedFields": [] },
+    { "key": "WS11-07", "workstream": "WS11", "priority": "NORMAL", "text": "What are the service levels for payroll support, and how often are they missed?", "guidance": "", "relatedFields": [] },
+    { "key": "WS11-08", "workstream": "WS11", "priority": "NORMAL", "text": "Which customers are most likely to expand, and with which products?", "guidance": "Cross-sell opportunity in the thesis.", "relatedFields": ["products", "target_customers"] }
+  ]
+}

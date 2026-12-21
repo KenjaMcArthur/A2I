@@ -1,0 +1,31 @@
+{
+  "version": "assessment.v1",
+  "riskScoring": {
+    "formula": "score = likelihood x highest impact (each 1 to 5)",
+    "impactDimensions": [
+      { "key": "financial", "label": "Financial" },
+      { "key": "operational", "label": "Operational" },
+      { "key": "legal", "label": "Legal and regulatory" },
+      { "key": "technology", "label": "Technology" },
+      { "key": "reputation", "label": "Reputation" },
+      { "key": "people", "label": "People" },
+      { "key": "strategic", "label": "Strategic" }
+    ],
+    "thresholdsStatus": "ILLUSTRATIVE",
+    "thresholdsNote": "Illustrative defaults (decision D-12). Not validated; change them here.",
+    "bands": [
+      { "band": "LOW", "label": "Low", "min": 1, "max": 6 },
+      { "band": "MEDIUM", "label": "Medium", "min": 7, "max": 14 },
+      { "band": "HIGH", "label": "High", "min": 15, "max": 25 }
+    ],
+    "escalateWhen": "band is HIGH, or urgency is 5"
+  },
+  "maturityLevels": [
+    { "level": null, "label": "Unknown", "description": "Insufficient evidence to rate." },
+    { "level": 1, "label": "Informal", "description": "Ad hoc, depends on individuals, little documentation." },
+    { "level": 2, "label": "Developing", "description": "Some defined practices, applied inconsistently." },
+    { "level": 3, "label": "Established", "description": "Defined, documented and applied consistently." },
+    { "level": 4, "label": "Managed", "description": "Measured and actively controlled with metrics." },
+    { "level": 5, "label": "Optimised", "description": "Continuously improved and benchmarked." }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-15: recorded answers for suggested questions). Prompt advisor-answer.v1. Used only if every cited record is approved and visible to the person asking; otherwise Ask A2IK falls back to evidence search.",
+  "model": "recorded-fixture",
+  "output": {
+    "paragraphs": [
+      {
+        "text": "Retention is solid but not exceptional: gross revenue retention was 92% and net revenue retention 103% in FY2025, calculated from the customer schedule.",
+        "sources": [
+          "fact:grr_pct@FY2025",
+          "fact:nrr_pct@FY2025"
+        ]
+      },
+      {
+        "text": "Churn is concentrated among small customers on the legacy product, so the cloud migration is the main retention lever.",
+        "sources": [
+          "risk:Churn among small legacy customers during migration"
+        ]
+      },
+      {
+        "text": "The larger exposure is contractual: three of the ten largest customers can terminate on a change of control.",
+        "sources": [
+          "risk:Large customers may terminate on change of control"
+        ]
+      }
+    ],
+    "uncertainty": "There is no customer satisfaction data, so the reasons customers stay or leave are not evidenced."
+  }
+}

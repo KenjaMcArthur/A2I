@@ -1,4 +1,4 @@
-// A2IK database schema, version 2 (milestone 1: documents, extraction, facts, evidence, review).
+// A2IK database schema, version 4 (milestone 3 adds the assessment: thesis, DD, findings, risks, maturity).
 // After any change here run: pnpm db:migrate
 
 generator client {
@@ -39,6 +39,9 @@ model User {
   documents       DocumentVersion[]
   extractionRuns  ExtractionRun[]
   reviewDecisions ReviewDecision[]
+  ddOwned         DdQuestion[]      @relation("DdOwner")
+  ddAnswered      DdQuestion[]      @relation("DdAnsweredBy")
+  ddAccepted      DdQuestion[]      @relation("DdAcceptedBy")
 }
 
 /// A signed-in browser. The cookie holds a random token; only its SHA-256 hash is stored here,
@@ -72,6 +75,11 @@ model Acquisition {
   auditEvents    AuditEvent[]
   documents      Document[]
   facts          Fact[]
+  thesisItems    ThesisItem[]
+  ddQuestions    DdQuestion[]
+  findings       Finding[]
+  risks          Risk[]
+  maturity       MaturityAssessment[]
 
   @@unique([organisationId, codeName])
 }
@@ -156,6 +164,7 @@ model DocumentChunk {
   locator    String // human-readable, e.g. "Page 4" or "P&L!A10:D10"
   text       String
   evidence   Evidence[]
+  citations  Citation[]
 
   @@unique([versionId, index])
 }
@@ -182,6 +191,10 @@ model ExtractionRun {
   startedAt        DateTime        @default(now())
   finishedAt       DateTime?
   facts            Fact[]
+  thesisItems      ThesisItem[]
+  findings         Finding[]
+  risks            Risk[]
+  maturity         MaturityAssessment[]
 }
 
 /// A value for one profile field. Starts PROPOSED (by AI or a person); only a person can approve it.
@@ -205,6 +218,7 @@ model Fact {
   updatedAt       DateTime         @updatedAt
   evidence        Evidence[]
   reviews         ReviewDecision[]
+  ddQuestions     DdQuestion[]
 
   @@index([acquisitionId, fieldKey])
 }
@@ -233,6 +247,183 @@ model ReviewDecision {
   newValue      Json?
   reason        String?
   createdAt     DateTime       @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 3: assessment (thesis, due diligence, findings, risks, maturity)
+// Proposed records come from recorded AI answers or people; only people approve them.
+// Every approval, edit and rejection writes an AuditEvent.
+// ---------------------------------------------------------------------------
+
+/// Investment thesis (FR-18): why the acquirer is buying, what it assumes, and what it wants to achieve.
+model ThesisItem {
+  id             String         @id @default(cuid())
+  acquisitionId  String
+  acquisition    Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  kind           ThesisKind
+  title          String
+  detail         String
+  /// For objectives: how success will be measured (e.g. "NRR of 106% by FY2027").
+  successMeasure String?
+  status         FactStatus     @default(PROPOSED)
+  runId          String?
+  run            ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  citations      Citation[]
+
+  @@index([acquisitionId])
+}
+
+/// One due diligence question for one acquisition (FR-05), copied from the question library.
+model DdQuestion {
+  id            String        @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition   @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream    String // e.g. "WS07", from library/workstreams
+  libraryKey    String // e.g. "WS07-01", from library/questionnaires
+  text          String
+  guidance      String?
+  priority      DdPriority
+  status        DdStatus      @default(OPEN)
+  ownerId       String?
+  owner         User?         @relation("DdOwner", fields: [ownerId], references: [id])
+  dueDate       DateTime?
+  answer        String?
+  answeredById  String?
+  answeredBy    User?         @relation("DdAnsweredBy", fields: [answeredById], references: [id])
+  answeredAt    DateTime?
+  acceptedById  String?
+  acceptedBy    User?         @relation("DdAcceptedBy", fields: [acceptedById], references: [id])
+  acceptedAt    DateTime?
+  /// Approved facts that support the answer (each fact carries its own verified quote).
+  supportingFacts Fact[]
+  createdAt     DateTime      @default(now())
+
+  @@unique([acquisitionId, libraryKey])
+}
+
+/// Something diligence found (an issue, a gap in evidence, or a strength), with its evidence.
+model Finding {
+  id            String         @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream    String
+  kind          FindingKind
+  title         String
+  detail        String
+  status        FactStatus     @default(PROPOSED)
+  runId         String?
+  run           ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  citations     Citation[]
+  risks         Risk[]
+
+  @@index([acquisitionId])
+}
+
+/// A risk (FR-07). Score = likelihood x highest impact, worked out by src/modules/assessment/scoring.ts,
+/// never stored, so it can't drift from the formula. Scores are 1 to 5; null impact = not relevant.
+model Risk {
+  id                String         @id @default(cuid())
+  acquisitionId     String
+  acquisition       Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream        String
+  title             String
+  description       String
+  consequence       String
+  impactFinancial   Int?
+  impactOperational Int?
+  impactLegal       Int?
+  impactTechnology  Int?
+  impactReputation  Int?
+  impactPeople      Int?
+  impactStrategic   Int?
+  likelihood        Int
+  urgency           Int
+  confidence        Confidence
+  mitigation        String
+  ownerRole         String?
+  findingId         String?
+  finding           Finding?       @relation(fields: [findingId], references: [id], onDelete: SetNull)
+  status            FactStatus     @default(PROPOSED)
+  runId             String?
+  run               ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById      String?
+  reviewedAt        DateTime?
+  createdAt         DateTime       @default(now())
+  citations         Citation[]
+
+  @@index([acquisitionId])
+}
+
+/// Operational maturity of one function (FR-08). currentLevel null = Unknown (insufficient evidence).
+/// The target is set by a person, because it depends on size, TOM and strategy.
+model MaturityAssessment {
+  id            String         @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream    String
+  currentLevel  Int?
+  targetLevel   Int?
+  rationale     String
+  targetReason  String?
+  status        FactStatus     @default(PROPOSED)
+  runId         String?
+  run           ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  citations     Citation[]
+
+  @@index([acquisitionId, workstream])
+}
+
+/// An exact quote from a document chunk that supports a thesis item, finding, risk or maturity rating.
+/// Exactly one of the owner links is set. quoteVerified is set by code, never by the AI.
+model Citation {
+  id            String              @id @default(cuid())
+  chunkId       String
+  chunk         DocumentChunk       @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+  quote         String
+  quoteVerified Boolean
+  thesisItemId  String?
+  thesisItem    ThesisItem?         @relation(fields: [thesisItemId], references: [id], onDelete: Cascade)
+  findingId     String?
+  finding       Finding?            @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  riskId        String?
+  risk          Risk?               @relation(fields: [riskId], references: [id], onDelete: Cascade)
+  maturityId    String?
+  maturity      MaturityAssessment? @relation(fields: [maturityId], references: [id], onDelete: Cascade)
+}
+
+enum ThesisKind {
+  RATIONALE
+  OBJECTIVE
+  ASSUMPTION
+}
+
+enum DdPriority {
+  CRITICAL
+  HIGH
+  NORMAL
+}
+
+/// OPEN -> ANSWERED (by anyone working the question) -> ACCEPTED (by an Integration Manager or Portfolio Director).
+enum DdStatus {
+  OPEN
+  ANSWERED
+  ACCEPTED
+  NOT_APPLICABLE
+}
+
+enum FindingKind {
+  ISSUE
+  GAP
+  STRENGTH
 }
 
 enum Confidentiality {

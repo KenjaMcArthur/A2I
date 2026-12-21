@@ -3,11 +3,14 @@ import { requireAcquisitionAccess } from "@/security/access";
 import { getProfile } from "@/modules/knowledge-base/profile";
 import { buildDeckContent, DECK_VERSION } from "./deck-data";
 import { buildPptx } from "./build-pptx";
+import { buildAssessmentSlides } from "./assessment-slides";
+import { getAssessment } from "@/modules/assessment/queries";
 
-/** Slide content for the Presentation Studio preview (approved facts only). */
+
+/** Slide content for the Presentation Studio preview and the export (approved records only), in slide order. */
 export async function getDeckPreview(actorId: string, acquisitionId: string) {
-  const profile = await getProfile(actorId, acquisitionId);
-  return buildDeckContent(profile);
+  const [profile, assessment] = await Promise.all([getProfile(actorId, acquisitionId), getAssessment(actorId, acquisitionId)]);
+  return [...buildDeckContent(profile), ...buildAssessmentSlides(assessment)].sort((a, b) => a.number - b.number);
 }
 
 /** Build the PowerPoint file. Any member may export; every export is recorded in the audit log. */
@@ -16,7 +19,7 @@ export async function exportDeck(actorId: string, acquisitionId: string) {
     acquisition: m.acquisition,
     user: await db.user.findUniqueOrThrow({ where: { id: actorId } }),
   }));
-  const slides = buildDeckContent(await getProfile(actorId, acquisitionId));
+  const slides = await getDeckPreview(actorId, acquisitionId);
   const file = await buildPptx(slides, { codeName: acquisition.codeName, generatedAt: new Date(), generatedBy: user.name });
   await db.auditEvent.create({
     data: {

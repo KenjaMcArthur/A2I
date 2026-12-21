@@ -1,0 +1,357 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { PageBody, PageHero } from "@/components/ui/page-hero";
+import { Card, SectionTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { CONFIDENCE_LABELS } from "@/lib/labels";
+import { EDITOR_ROLES } from "@/security/access";
+import { getCurrentUser } from "@/security/session";
+import { getAssessment, getDdOptions, type Assessment, type CitationView } from "@/modules/assessment/queries";
+import { ANSWER_ROLES } from "@/modules/assessment/dd";
+import { MATURITY_LEVELS, RISK_SCORING, maturityLabel } from "@/modules/assessment/library";
+import { getField } from "@/modules/profile-fields/catalogue";
+import { loadAcquisitionForPage } from "../data";
+import { ApproveReject, DdQuestionControls, MaturityReview, ProposeButton, RiskReview, StartDdButton } from "./review-controls";
+
+/**
+ * Business Analysis (milestone 3): investment thesis, due diligence, findings and risks, and maturity.
+ * Summary first, detail behind tabs (progressive disclosure). Scores and percentages come from tested code.
+ */
+const TABS = [
+  { key: "thesis", label: "Investment thesis" },
+  { key: "dd", label: "Due diligence" },
+  { key: "risks", label: "Findings and risks" },
+  { key: "maturity", label: "Maturity" },
+] as const;
+type Tab = (typeof TABS)[number]["key"];
+
+const statusTone = { PROPOSED: "warning", APPROVED: "good", REJECTED: "critical", SUPERSEDED: "neutral" } as const;
+const statusLabel = { PROPOSED: "Proposed", APPROVED: "Approved", REJECTED: "Rejected", SUPERSEDED: "Superseded" } as const;
+const bandTone = { HIGH: "critical", MEDIUM: "warning", LOW: "good" } as const;
+const ddTone = { OPEN: "neutral", ANSWERED: "warning", ACCEPTED: "good", NOT_APPLICABLE: "neutral" } as const;
+const ddLabel = { OPEN: "Open", ANSWERED: "Answered, awaiting acceptance", ACCEPTED: "Accepted", NOT_APPLICABLE: "Not applicable" } as const;
+
+export default function AnalysisPage({ params, searchParams }: PageProps<"/acquisitions/[id]/analysis">) {
+  return (
+    <Suspense fallback={<PageHero title="Business Analysis" subtitle="Loading…" />}>
+      <Analysis params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Analysis({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { id } = await params;
+  const requested = (await searchParams).tab;
+  const tab: Tab = TABS.some((t) => t.key === requested) ? (requested as Tab) : "thesis";
+  const { acquisition, role } = await loadAcquisitionForPage(id);
+  const user = await getCurrentUser();
+  const [a, options] = await Promise.all([getAssessment(user.id, id), getDdOptions(user.id, id)]);
+  const canEdit = EDITOR_ROLES.includes(role);
+
+  const objectives = a.thesis.filter((t) => t.kind === "OBJECTIVE");
+  const approvedRisks = a.risks.filter((r) => r.status === "APPROVED");
+  const awaiting = [...a.thesis, ...a.findings, ...a.risks].filter((r) => r.status === "PROPOSED").length + a.maturity.reduce((n, m) => n + m.proposals.length, 0);
+
+  return (
+    <>
+      <PageHero
+        eyebrow={acquisition.codeName}
+        title="Business Analysis"
+        subtitle="Investment thesis, due diligence, findings, risks and operational maturity, each linked to its evidence."
+      />
+      <PageBody>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {[
+            { label: "Thesis objectives approved", value: `${objectives.filter((o) => o.status === "APPROVED").length} of ${objectives.length}` },
+            { label: "Due diligence complete", value: a.ddCompleteness.percent === null ? "Not started" : `${a.ddCompleteness.percent}%` },
+            { label: "High risks (approved)", value: String(approvedRisks.filter((r) => r.band === "HIGH").length) },
+            { label: "Awaiting your review", value: String(awaiting) },
+          ].map((s) => (
+            <Card key={s.label} className="p-4">
+              <div className="text-2xl font-semibold text-ink">{s.value}</div>
+              <div className="text-sm text-ink-muted">{s.label}</div>
+            </Card>
+          ))}
+        </div>
+
+        {canEdit && (
+          <Card>
+            <SectionTitle
+              title="Propose from documents"
+              description="Reads each Word or PDF document that hasn't been through this step and proposes thesis items, findings, risks and maturity ratings, each with exact quotes checked by code. Recorded AI answers only (no paid AI): documents without a recording are skipped. Nothing is approved until you approve it."
+            />
+            <ProposeButton acquisitionId={id} />
+          </Card>
+        )}
+
+        <nav aria-label="Analysis sections" className="flex flex-wrap gap-2 border-b border-line">
+          {TABS.map((t) => (
+            <Link
+              key={t.key}
+              href={`/acquisitions/${id}/analysis?tab=${t.key}`}
+              aria-current={t.key === tab ? "page" : undefined}
+              className={cn(
+                "-mb-px border-b-2 px-4 py-2 text-sm font-semibold",
+                t.key === tab ? "border-teal-700 text-teal-800" : "border-transparent text-ink-muted hover:text-ink",
+              )}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </nav>
+
+        {tab === "thesis" && <ThesisTab a={a} id={id} canEdit={canEdit} />}
+        {tab === "dd" && <DdTab a={a} id={id} canEdit={canEdit} canAnswer={ANSWER_ROLES.includes(role)} options={options} />}
+        {tab === "risks" && <RisksTab a={a} id={id} canEdit={canEdit} />}
+        {tab === "maturity" && <MaturityTab a={a} id={id} canEdit={canEdit} />}
+      </PageBody>
+    </>
+  );
+}
+
+function Citations({ citations, id }: { citations: CitationView[]; id: string }) {
+  return (
+    <ul className="mt-2 space-y-1">
+      {citations.map((c, i) => (
+        <li key={i} className="text-sm text-ink-muted">
+          {c.quoteVerified ? (
+            <CheckCircle2 className="mr-1 inline size-4 text-good" aria-label="Quote verified" />
+          ) : (
+            <AlertTriangle className="mr-1 inline size-4 text-critical" aria-label="Quote not found in source" />
+          )}
+          &ldquo;{c.quote}&rdquo;{" "}
+          <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-teal-700 underline">
+            {c.documentTitle}, {c.locator}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="text-[15px] text-ink-muted">{children}</p>;
+}
+
+function ThesisTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boolean }) {
+  if (a.thesis.length === 0) return <Card><Empty>No thesis items yet. Upload the investment thesis document, then propose from documents.</Empty></Card>;
+  const groups = [
+    { kind: "RATIONALE", title: "Rationale", description: "Why the acquirer is buying." },
+    { kind: "OBJECTIVE", title: "Objectives", description: "What the acquirer wants to achieve, and how success is measured. Plans that address each objective arrive in milestone 4, so every objective is flagged as not yet addressed." },
+    { kind: "ASSUMPTION", title: "Key assumptions", description: "What must be true. Diligence findings can challenge them." },
+  ] as const;
+  return (
+    <>
+      {groups.map((g) => {
+        const items = a.thesis.filter((t) => t.kind === g.kind);
+        if (items.length === 0) return null;
+        return (
+          <Card key={g.kind}>
+            <SectionTitle title={g.title} description={g.description} />
+            <ul className="divide-y divide-line">
+              {items.map((t) => (
+                <li key={t.id} className="py-4" data-testid="thesis-item">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-ink">{t.title}</span>
+                    <Badge tone={statusTone[t.status]}>{statusLabel[t.status]}</Badge>
+                    {t.kind === "OBJECTIVE" && <Badge tone="warning">Not yet addressed by a plan</Badge>}
+                  </div>
+                  <p className="mt-1 text-sm text-ink-muted">{t.detail}</p>
+                  {t.successMeasure && <p className="mt-1 text-sm text-ink"><span className="font-medium">Success measure:</span> {t.successMeasure}</p>}
+                  <Citations citations={t.citations} id={id} />
+                  {canEdit && t.status === "PROPOSED" && (
+                    <ApproveReject acquisitionId={id} kind="thesis" id={t.id} title={t.title} verified={t.citations.every((c) => c.quoteVerified)} />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        );
+      })}
+    </>
+  );
+}
+
+function DdTab({ a, id, canEdit, canAnswer, options }: { a: Assessment; id: string; canEdit: boolean; canAnswer: boolean; options: Awaited<ReturnType<typeof getDdOptions>> }) {
+  if (!a.ddStarted) {
+    return (
+      <Card>
+        <Empty>Questionnaires for four priority workstreams (finance, leadership, cybersecurity and customer retention) are ready to add from the A2IK question library.</Empty>
+        {canEdit && <div className="mt-4"><StartDdButton acquisitionId={id} /></div>}
+      </Card>
+    );
+  }
+  const factOptions = options.facts.map((f) => ({ id: f.id, label: `${getField(f.fieldKey)?.label ?? f.fieldKey}: ${f.valueText}${f.period ? ` (${f.period})` : ""}` }));
+  return (
+    <>
+      <Card>
+        <SectionTitle title="Completeness by workstream" description="A question is complete when its answer is accepted, or it is marked not applicable. Worked out by code." />
+        <table className="w-full text-sm">
+          <thead className="text-left text-ink-subtle">
+            <tr><th className="py-2 pr-3">Workstream</th><th className="px-3">Complete</th><th className="px-3">Awaiting acceptance</th><th className="px-3">Critical outstanding</th><th className="px-3">Overdue</th></tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {a.ddByWorkstream.map((w) => (
+              <tr key={w.workstream} data-testid={`dd-${w.workstream}`}>
+                <td className="py-2 font-medium text-ink">{w.name}</td>
+                <td className="px-3">{w.percent}% ({w.complete} of {w.total})</td>
+                <td className="px-3">{w.answered}</td>
+                <td className="px-3">{w.criticalOutstanding}</td>
+                <td className="px-3">{w.overdue}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      {a.ddByWorkstream.map((w) => (
+        <Card key={w.workstream}>
+          <SectionTitle title={`${w.workstream} ${w.name}`} />
+          <ul className="divide-y divide-line">
+            {a.questions.filter((q) => q.workstream === w.workstream).map((q) => (
+              <li key={q.id} className="py-4" data-testid={`question-${q.libraryKey}`}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-ink-subtle">{q.libraryKey}</span>
+                  {q.priority === "CRITICAL" && <Badge tone="critical">Critical</Badge>}
+                  {q.priority === "HIGH" && <Badge tone="warning">High</Badge>}
+                  <Badge tone={ddTone[q.status]}>{ddLabel[q.status]}</Badge>
+                  {q.owner && <span className="text-xs text-ink-muted">Owner: {q.owner.name}</span>}
+                  {q.dueDate && <span className="text-xs text-ink-muted">Due {q.dueDate.toISOString().slice(0, 10)}</span>}
+                </div>
+                <p className="mt-1 font-medium text-ink">{q.text}</p>
+                {q.guidance && <p className="text-sm text-ink-subtle">{q.guidance}</p>}
+                {q.answer && (
+                  <div className="mt-2 rounded-lg bg-surface p-3 text-sm text-ink">
+                    {q.answer}
+                    {q.supportingFacts.length > 0 && (
+                      <p className="mt-1 text-ink-muted">Evidence: {q.supportingFacts.map((f) => `${getField(f.fieldKey)?.label ?? f.fieldKey}: ${f.valueText}`).join("; ")}</p>
+                    )}
+                    {q.answeredBy && <p className="mt-1 text-xs text-ink-subtle">Answered by {q.answeredBy.name}{q.acceptedBy ? `, accepted by ${q.acceptedBy.name}` : ""}</p>}
+                  </div>
+                )}
+                <DdQuestionControls
+                  acquisitionId={id}
+                  id={q.id}
+                  status={q.status}
+                  canAnswer={canAnswer}
+                  canAccept={canEdit}
+                  facts={factOptions}
+                  members={options.members}
+                  initial={{ answer: q.answer ?? "", factIds: q.supportingFacts.map((f) => f.id), ownerId: q.owner?.id ?? "", dueDate: q.dueDate?.toISOString().slice(0, 10) ?? "" }}
+                />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
+    </>
+  );
+}
+
+function RisksTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boolean }) {
+  const bands = RISK_SCORING.bands.map((b) => `${b.label} ${b.min} to ${b.max}`).join(", ");
+  return (
+    <>
+      <Card>
+        <SectionTitle
+          title="Risk register"
+          description={`Score = likelihood x highest impact, each 1 to 5, calculated by code. Bands: ${bands}. These thresholds are illustrative and not yet validated (decision D-12). Low confidence never lowers a score. Approving a risk confirms it is real and correctly described; it does not accept the risk.`}
+        />
+        {a.risks.length === 0 ? (
+          <Empty>No risks yet. Upload the due diligence notes, then propose from documents.</Empty>
+        ) : (
+          <ul className="divide-y divide-line">
+            {a.risks.map((r) => (
+              <li key={r.id} className="py-4" data-testid="risk">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={bandTone[r.band]}>{r.bandLabel} {r.score}</Badge>
+                  <span className="font-semibold text-ink">{r.title}</span>
+                  <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge>
+                  {r.escalate && <Badge tone="critical">Escalate</Badge>}
+                </div>
+                <p className="mt-1 text-sm text-ink-muted">{r.workstreamName} · {r.formula} · urgency {r.urgency} · confidence {CONFIDENCE_LABELS[r.confidence].toLowerCase()}</p>
+                <p className="mt-1 text-sm text-ink">{r.description}</p>
+                <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">If it happens:</span> {r.consequence}</p>
+                <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Mitigation:</span> {r.mitigation}{r.ownerRole ? ` (owner: ${r.ownerRole})` : ""}</p>
+                {r.finding && <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">From finding:</span> {r.finding.title}</p>}
+                <Citations citations={r.citations} id={id} />
+                {canEdit && r.status === "PROPOSED" && (
+                  <RiskReview acquisitionId={id} id={r.id} title={r.title} verified={r.citations.every((c) => c.quoteVerified)} initial={{ likelihood: r.likelihood, urgency: r.urgency, impacts: r.impacts, mitigation: r.mitigation }} />
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      <Card>
+        <SectionTitle title="Findings" description="What diligence found: issues, gaps in evidence, and strengths." />
+        {a.findings.length === 0 ? (
+          <Empty>No findings yet.</Empty>
+        ) : (
+          <ul className="divide-y divide-line">
+            {a.findings.map((f) => (
+              <li key={f.id} className="py-4" data-testid="finding">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={f.kind === "STRENGTH" ? "good" : f.kind === "GAP" ? "warning" : "neutral"}>{f.kind === "STRENGTH" ? "Strength" : f.kind === "GAP" ? "Evidence gap" : "Issue"}</Badge>
+                  <span className="font-semibold text-ink">{f.title}</span>
+                  <Badge tone={statusTone[f.status]}>{statusLabel[f.status]}</Badge>
+                </div>
+                <p className="mt-1 text-sm text-ink-muted">{f.workstreamName} · {f.detail}</p>
+                <Citations citations={f.citations} id={id} />
+                {canEdit && f.status === "PROPOSED" && (
+                  <ApproveReject acquisitionId={id} kind="finding" id={f.id} title={f.title} verified={f.citations.every((c) => c.quoteVerified)} />
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </>
+  );
+}
+
+function MaturityTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boolean }) {
+  return (
+    <Card>
+      <SectionTitle
+        title="Operational maturity by function"
+        description={`Levels: ${MATURITY_LEVELS.map((m) => (m.level ? `${m.level} ${m.label}` : m.label)).join(", ")}. Current levels need evidence; targets are set by people because they depend on size, operating model and strategy. Kept separate from risk.`}
+      />
+      <ul className="divide-y divide-line">
+        {a.maturity.map((m) => (
+          <li key={m.workstream} className="py-4" data-testid={`maturity-${m.workstream}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-ink-subtle">{m.workstream}</span>
+              <span className="font-semibold text-ink">{m.name}</span>
+              {m.approved ? (
+                <>
+                  <Badge tone="good">Current: {m.approved.currentLevel ?? "?"} {maturityLabel(m.approved.currentLevel)}</Badge>
+                  <Badge tone="teal">Target: {m.approved.targetLevel} {maturityLabel(m.approved.targetLevel)}</Badge>
+                </>
+              ) : m.proposals.length === 0 ? (
+                <Badge>Unknown: insufficient evidence</Badge>
+              ) : (
+                <Badge tone="warning">Proposed: {m.proposals[0].currentLevel ?? "?"} {maturityLabel(m.proposals[0].currentLevel)}</Badge>
+              )}
+            </div>
+            {m.approved && (
+              <>
+                <p className="mt-1 text-sm text-ink-muted">{m.approved.rationale}</p>
+                <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Why this target:</span> {m.approved.targetReason}</p>
+              </>
+            )}
+            {!m.approved &&
+              m.proposals.slice(0, 1).map((p) => (
+                <div key={p.id}>
+                  <p className="mt-1 text-sm text-ink-muted">{p.rationale}</p>
+                  <Citations citations={p.citations} id={id} />
+                  {canEdit && <MaturityReview acquisitionId={id} id={p.id} name={m.name} currentLevel={p.currentLevel} verified={p.citations.every((c) => c.quoteVerified)} />}
+                </div>
+              ))}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}

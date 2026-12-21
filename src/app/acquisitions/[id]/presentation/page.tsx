@@ -36,7 +36,7 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
             <div className="text-lg font-semibold text-ink">Executive deck: {slides.length} slides so far</div>
             <div className="mt-1 text-sm text-ink-muted">
               {drafts === 0 ? "Every slide is built from approved data." : `${drafts} of ${slides.length} slides still contain draft placeholders.`}{" "}
-              Slides 2, 4 and 5 are built now; the rest of the deck arrives in later milestones.
+              Slides 2, 3, 4, 5, 8, 9 and 10 are built now; the rest of the deck arrives in later milestones.
             </div>
           </div>
           <a
@@ -67,7 +67,34 @@ function SlidePreview({ slide }: { slide: SlideContent }) {
         {slide.isDraft ? <Badge tone="warning">{DRAFT}</Badge> : <Badge tone="good">All approved</Badge>}
       </div>
       <div className="p-6">
-        {slide.layout === "periods" ? (
+        {slide.layout === "table" && slide.table ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left">
+                  {slide.table.columns.map((c) => (
+                    <th key={c} className="px-3 py-2 font-semibold text-ink">{c}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {slide.table.rows.map((r, i) => (
+                  <tr key={i} className="border-t border-line">
+                    {r.cells.map((cell, j) => (
+                      <td
+                        key={j}
+                        className={`px-3 py-2 ${!r.approved ? "text-warning italic" : j === 0 && r.tone === "critical" ? "font-semibold text-critical" : j === 0 && r.tone === "warning" ? "font-semibold text-warning" : j === 0 ? "font-semibold text-ink" : "text-ink-muted"}`}
+                      >
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {slide.table.footnote && <p className="mt-3 text-xs text-ink-subtle">{slide.table.footnote}</p>}
+          </div>
+        ) : slide.layout === "periods" ? (
           <table className="w-full max-w-2xl text-sm">
             <thead>
               <tr>

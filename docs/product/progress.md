@@ -7,12 +7,84 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M0 Foundation | A running, empty, well-structured app | Verified (development container and Kenja's PC) |
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
-| M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Proposed |
+| M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Proposed |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 3 report
+
+**Objective.** Turn the approved company profile into a structured assessment: the investment thesis, due diligence
+questionnaires for four priority workstreams, findings, a scored risk register and operational maturity, plus a first
+read-only Ask A2IK and four more slides. Backlog row M3: FR-05, FR-07, FR-08, FR-13 (partial), FR-18.
+Plan: [A2IK milestone 3 plan](https://claude.ai/artifact/K8kjwWpmjXqZbFfNt92xCe).
+
+**Implementation plan followed.** Library and scoring → schema → synthetic documents and recorded answers → proposal,
+review and DD services → Business Analysis page → slides 3, 8, 9, 10 → Ask A2IK → browser test → docs.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Assessment library: 16 workstreams, 35 original DD questions (WS02, WS05, WS07, WS11), risk scoring rules, maturity scale | Verified | unit tests check keys, workstreams and a critical question per workstream |
+| Risk scoring: likelihood x highest impact, illustrative bands (D-12), escalation, input checks; confidence can't lower a score | Verified | 8 unit tests with hand-worked scores |
+| DD completeness by workstream (accepted or not applicable; rounded down; critical and overdue counts) | Verified | 5 unit tests |
+| Synthetic investment thesis and DD notes (Word) with answer keys | Verified | generators `scripts/generate-atlas-{thesis,dd-notes}.ts`; answer keys in `expected-results/05-*.json`, `06-*.json` |
+| Proposals from documents: thesis items, findings, risks (linked to findings), maturity, each with code-checked quotes; re-runs supersede only unreviewed proposals | Verified with recorded answers | integration tests: every proposal matches the answer key, all quotes verified |
+| Review: approve or reject with reason; change risk ratings (re-scored by code, before and after audited); maturity target set by a person; unverified quotes block approval | Verified | integration tests, e2e |
+| DD questionnaires: start from the library, assign owner and due date (members only), answer citing approved facts, accept (editors only), not applicable with reason | Verified | integration tests, e2e |
+| Business Analysis page: summary indicators, then thesis, due diligence, findings and risks, and maturity tabs | Verified | e2e; checked by eye from screenshots |
+| Slides 3 (thesis), 8 (maturity), 9 (risks), 10 (outstanding DD): approved records only, draft while anything awaits review | Verified | integration tests read the slides and the .pptx; rendered to images and checked by eye |
+| Ask A2IK, read-only (D-15): evidence search; recorded answers for 4 suggested questions, shown only if every cited record is approved and visible; role and confidentiality filtering; writes nothing | Verified | 4 unit tests (search), 7 integration tests (filtering, fallback, no writes), e2e |
+
+**Files.** `library/{workstreams,questionnaires,assessment,advisor}/*`; `src/modules/assessment/*`; `src/modules/advisor/*`;
+`src/ai/prompts/{propose-assessment,advisor-answer}.v1.ts`; `src/app/acquisitions/[id]/analysis/*`;
+`src/components/layout/ask-a2ik.tsx`; `src/modules/presentation/assessment-slides.ts` and table slides in `build-pptx.ts`;
+`library/slides/executive-deck.v2.json`; migration `*_assessment`; test data `05-investment-thesis.docx`,
+`06-dd-findings-notes.docx`; fixtures `tests/fixtures/ai/{assessment,advisor}/*`; tests `tests/unit/{assessment,advisor-search}.test.ts`,
+`tests/integration/{assessment,advisor}.test.ts`, `tests/e2e/milestone-3.spec.ts`.
+
+**Technical explanation.** The AI's job is to propose: one prompt reads a document and suggests thesis items, findings,
+risks with 1-to-5 ratings, and current maturity levels, each with exact quotes. Code checks every quote, works out every
+risk score and completeness percentage, and a person approves. Ask A2IK first builds the list of records the asker may
+see (approved only, filtered by role and document confidentiality), then searches it by keyword. For the four suggested
+questions it replays a recorded answer, but only if every record that answer cites is in that list; otherwise it shows the
+search results and says why. With a live AI provider the same checks would apply to the model's answer.
+
+**Dependencies added.** None.
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, then `pnpm dev`. Upload `05-investment-thesis.docx`
+and `06-dd-findings-notes.docx` from `test-data/project-atlas/synthetic-documents`, open Business Analysis, and press
+"Propose from documents".
+
+**Tests performed** (18 Dec 2026, development container): lint and type check clean; 118 unit and integration tests
+passed (13 files); 4 end-to-end browser tests passed with no server errors logged; screenshots of the analysis page and
+Ask A2IK, and the exported deck rendered to images, checked by eye.
+21 Dec 2026, Kenja's PC (Windows 11, Docker Desktop): `pnpm check` 118 of 118 passed, `pnpm test:e2e` 4 of 4 passed,
+no server errors in the end-to-end log.
+
+**Acceptance criteria (from the plan)**
+
+| Criterion | Status |
+| --- | --- |
+| Every approved thesis objective, finding and risk has at least one verified quote | Verified |
+| Risk scores match the formula, and low confidence doesn't lower severity | Verified |
+| Workstream completeness calculated by code and tested | Verified |
+| Ask A2IK never returns another acquisition's or a forbidden source, and never writes | Verified |
+| Slides 3, 8, 9, 10 approved records only, draft otherwise | Verified |
+| `pnpm check` and `pnpm test:e2e` pass in the container and on Kenja's PC | Verified |
+
+**Known limitations.** All AI output is recorded (D-11, D-15): proposals work only for the two new Atlas documents, and
+Ask A2IK writes full answers only for the four suggested questions. Real AI quality is unmeasured. Evidence search is
+keyword matching, so it misses synonyms. Risk thresholds are illustrative (D-12). Only 4 of 16 workstreams have
+questionnaires. Objectives are always flagged "not yet addressed" until plans exist (M4). Risk acceptance, approval
+gates, comments and notifications are not built. Questionnaires can't yet be sent to outside respondents. Not hosted;
+not security tested.
+
+**Next.** Milestone 4: integration mandate, target operating model, Day 1 readiness and the 100-day plan, linking
+activities to the thesis objectives and risks approved here, and the approval gates (D-12).
 
 ## Milestone 2 report
 

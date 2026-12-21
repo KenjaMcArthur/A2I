@@ -12,6 +12,8 @@ const INK = "0F172A";
 const MUTED = "475569";
 const LINE = "E2E8F0";
 const WARNING = "D97706";
+const CRITICAL = "B91C1C";
+const GOOD = "15803D";
 const FONT = "Calibri";
 
 type DeckInfo = { codeName: string; generatedAt: Date; generatedBy: string };
@@ -99,6 +101,29 @@ function periodsSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   }
 }
 
+function tableSlide(slide: PptxGenJS.Slide, content: SlideContent) {
+  const table = content.table!;
+  const toneColor = { critical: CRITICAL, warning: WARNING, good: GOOD } as const;
+  const head: PptxGenJS.TableRow = table.columns.map((c) => ({ text: c, options: { bold: true, color: "FFFFFF", fill: { color: TEAL } } }));
+  const body: PptxGenJS.TableRow[] = table.rows.map((r) =>
+    r.cells.map((cell, i) => ({
+      text: cell,
+      options: {
+        color: !r.approved ? WARNING : i === 0 && r.tone ? toneColor[r.tone] : INK,
+        bold: i === 0 && r.approved,
+        italic: !r.approved,
+      },
+    })),
+  );
+  slide.addTable([head, ...body], {
+    x: 0.5, y: 1.45, w: 12.3, colW: table.widths, fontFace: FONT, fontSize: 11, valign: "middle",
+    border: { type: "solid", color: LINE, pt: 0.75 }, autoPage: false,
+  });
+  if (table.footnote) {
+    slide.addText(table.footnote, { x: 0.5, y: 6.6, w: 12.3, h: 0.4, fontFace: FONT, fontSize: 9, italic: true, color: MUTED });
+  }
+}
+
 function tilesSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   content.values.forEach((v, i) => {
     const x = 0.5 + (i % 3) * 4.2;
@@ -124,7 +149,8 @@ export async function buildPptx(slides: SlideContent[], info: DeckInfo): Promise
     if (content.layout === "facts") factsSlide(slide, content);
     if (content.layout === "periods") periodsSlide(slide, content);
     if (content.layout === "tiles") tilesSlide(slide, content);
-    slide.addNotes(notes(content.values));
+    if (content.layout === "table") tableSlide(slide, content);
+    slide.addNotes(content.notes ? content.notes.join("\n") : notes(content.values));
   }
   return (await pptx.write({ outputType: "nodebuffer" })) as Buffer;
 }
