@@ -7,12 +7,223 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M0 Foundation | A running, empty, well-structured app | Verified (development container and Kenja's PC) |
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
-| M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Proposed |
-| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Proposed |
+| M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
+| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 4 part 2 report
+
+**Objective.** Finish milestone 4: contractual obligations from a draft sale agreement (FR-20), Day 1 readiness
+(FR-22), deal milestones and completion date changes (FR-23), the M&A handover (FR-21), the seven approval gates
+(decision D-12) with Portfolio Director risk acceptance and plan approval, and the integration slides. Kenja asked to
+continue after trying part 1 (21 Dec 2026). Plan: [A2IK milestone 4 plan](https://claude.ai/artifact/B1hgwxQSNXh1cRmRdXnZJk).
+
+**Implementation plan followed.** Synthetic draft SPA extract and recorded AI answers → schema → services with unit and
+integration tests (obligations, readiness, stages, gates, handover) → pages → integration slides and an editable Gantt
+in the PowerPoint → browser test → docs.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Synthetic, fictional draft SPA extract (`07-draft-spa-extract.docx`) with an answer key and a recorded AI answer: 10 obligations | Verified | integration test against the answer key |
+| Obligations proposed from a transaction document; every quote checked by code; a person validates (or changes the deadline or owner with a note) or rejects | Verified | integration tests, e2e |
+| Validated, non-discretionary obligations become critical plan activities ending on their deadline (rule OBLIGATION-MEET) | Verified | unit and integration tests, e2e |
+| Day 1 readiness: 14-item original starter checklist (8 critical); a critical item is ready only with evidence; blocked or not applicable needs a reason | Verified | unit and integration tests, e2e |
+| Deal milestones recorded on the overview; completion on a different day, or a new completion date once a plan exists, proposes new plan dates that a person accepts or rejects | Verified | integration tests, e2e |
+| M&A handover built from approved records only; the Integration Manager acknowledges it; later changes are shown | Verified | integration tests, e2e |
+| Seven approval gates checked by code; only a Portfolio Director accepts a risk or approves the plan, and only when gates 1 to 6 pass; any later plan change needs approval again | Verified | unit and integration tests; e2e checks gates and the disabled button (the full approval path is covered by the integration test, not the browser test) |
+| Deck renumbered to the PRD outline (financial performance now slide 5, commercial slide 6) and six integration slides: 4 milestones and commitments, 11 mandate, 12 operating model, 14 Day 1 readiness, 16 100-day roadmap (Gantt from native, editable shapes), 17 workstream priorities | Verified | 6 unit tests, deck integration tests, e2e; PowerPoint opened in LibreOffice and checked by eye |
+| Slides 16 and 17 stay draft until the Portfolio Director has approved the current plan | Verified | unit tests |
+
+**Files.** New: `scripts/generate-atlas-spa.ts`, the SPA document, answer key and fixture; `src/ai/prompts/propose-obligations.v1.ts`;
+`library/integration/day1-readiness.v1.json`; `src/modules/planning/{obligations,readiness,stages,gates,handover}.ts`;
+`src/modules/presentation/integration-slides.ts`; `library/slides/executive-deck.v3.json` (was v2);
+`src/app/acquisitions/[id]/analysis/obligation-controls.tsx`, `integration/closing-controls.tsx`, `stage-recorder.tsx`;
+migration `*_closing_and_signoff`; tests `tests/integration/closing.test.ts`, `tests/unit/integration-slides.test.ts`,
+`tests/e2e/milestone-4b.spec.ts`. Changed: activity rules, plan engine, actions, Business Analysis, Integration and
+overview pages, Presentation Studio, PowerPoint builder, deck tests.
+
+**Technical explanation.** Obligations follow the same pattern as milestone 1 facts: the AI (here a recorded answer)
+proposes, code checks every quote against the stored text, and a person decides. The gates are a pure function over
+plain inputs, so each rule is unit tested without a database. Plan approval stores a fingerprint (a hash) of the
+activities, dependencies and completion date; if any of them change, the fingerprint no longer matches and the plan
+must be approved again. The Gantt on slide 16 is drawn with ordinary PowerPoint rectangles and lines rather than a
+picture, so every bar can be moved or edited after export.
+
+**Dependencies added.** None.
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, then `pnpm dev`. Upload
+`test-data/project-atlas/synthetic-documents/07-draft-spa-extract.docx`, then Business Analysis → Obligations.
+
+**Tests performed** (21 Dec 2026, development container): lint and type check clean; 166 unit and integration tests
+passed (17 files); 6 of 6 browser tests passed; screenshots and the exported PowerPoint checked by eye.
+21 Dec 2026, Kenja's PC: migration applied; `pnpm check` 166 of 166 passed, `pnpm test:e2e` 6 of 6 passed.
+
+**Acceptance criteria (from the plan)**
+
+| Criterion | Status |
+| --- | --- |
+| Every approved objective, mandate requirement and validated obligation has an activity or is flagged | Verified (gate 3) |
+| Gates are checked by code; the plan can't be approved while a gate fails | Verified |
+| Only the Portfolio Director approves the mandate, accepts a risk or approves the plan; all audited | Verified |
+| Slides use approved records only | Verified |
+| `pnpm check` and e2e pass in the container | Verified |
+| `pnpm check` and e2e pass on Kenja's PC | Verified |
+
+**Known limitations.** The obligations come from a recorded answer for one synthetic document; real AI accuracy is
+unmeasured (no paid API use). Validation is a business check, not legal advice. Readiness items, gate rules and the
+"High or escalated risk" threshold are illustrative defaults (D-12 stays open until a practitioner validates them).
+Cost and resource assessment is deferred to M5. Stakeholders arrive with collaboration (M6). The Gantt shows at most 16
+activities (critical first) and notes how many are left out.
+
+**Next.** Merge the milestone pull requests in order, then milestone 5 (growth and economics).
+
+## Milestone 4 part 1 report
+
+**Objective.** Turn approved assessment records into an integration plan: the Portfolio Director's mandate, the target
+operating model per function, and an editable 100-day plan with dependencies and a timeline. Backlog row M4: FR-09,
+FR-10, FR-19 (part 2 adds FR-11, FR-12, FR-14, FR-15, FR-17 and slides). Kenja chose to build M4 in two parts and
+check in after part 1 (21 Dec 2026). Plan: [A2IK milestone 4 plan](https://claude.ai/artifact/B1hgwxQSNXh1cRmRdXnZJk).
+
+**Implementation plan followed.** Library (mandate, operating model, activity rules) → schema → pure plan engine and
+dependency checks with unit tests → mandate, operating model and plan services with integration tests → Integration
+page with tabs and a Gantt → browser test → docs.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Planning library: 9 original starter mandate items, 4 operating model approaches, 11 activity rules, 5 plan phases (day -30 to day 100) | Verified | unit tests check phases, keys |
+| Plan engine: approved risks (High or escalated), maturity gaps (or Unknown), thesis objectives, mandatory mandate items and Align/Assess/Develop decisions become draft activities; deterministic, no AI; each keeps its rule and source | Verified | 9 unit tests |
+| Dependency checks: self, direct and longer loops refused; diamonds allowed; activities that start before a prerequisite ends flagged; dates from the completion date in UTC | Verified | 7 unit tests, integration tests |
+| Mandate: pick from the starter list or write your own; edit while proposed; only a Portfolio Director approves or rejects (with reason) | Verified | integration tests, e2e |
+| Operating model per function: propose (replaces a waiting proposal), Portfolio Director approves; the new decision supersedes the old | Verified | integration tests, e2e |
+| Regeneration keeps people's edits, removals and own activities, and flags activities whose source no longer qualifies | Verified | integration tests, e2e |
+| Edit, add and remove activities (mandatory ones only by a Portfolio Director, with reason); add and remove dependencies; every change audited | Verified | integration tests |
+| Integration page: summary, then 100-day plan (timeline and activity list), mandate and operating model tabs | Verified | e2e; checked by eye from screenshots |
+| Business Analysis shows "In the 100-day plan" for objectives with a plan activity | Verified | e2e |
+| Demo helper `pnpm demo:add-director "<code name>"` makes the fictional Portfolio Director a member (no team screen yet) | Verified | used by the e2e test |
+
+**Files.** `library/integration/*`; `src/modules/planning/*`; `src/app/acquisitions/[id]/integration/*`;
+`scripts/demo-add-director.ts`; migration `*_integration_plan`; tests `tests/unit/planning.test.ts`,
+`tests/integration/planning.test.ts`, `tests/e2e/milestone-4.spec.ts`. Changed: Business Analysis objective badge, the
+navigation (Integration is built), the milestone 0 browser test (checks Value Creation as the planned section).
+
+**Technical explanation.** The plan engine is a pure function: it takes the approved records and returns draft
+activities, using rules stored as data in `library/integration/activity-rules.v1.json`. Because it uses no AI and no
+database, the same approved records always give the same plan, which the tests check. Each activity remembers which rule
+and which record created it, so the page can say why it is there. Activities store days from completion rather than
+dates, so changing the completion date moves the whole plan without rewriting it. Loops are checked by following the
+"depends on" links from the proposed prerequisite; if they lead back to the activity, the link is refused. A timing
+conflict is allowed but flagged, because a person may have good reason for an overlap.
+
+**Dependencies added.** None.
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, `pnpm db:generate`, then `pnpm dev`. After approving some risks,
+maturity targets and an objective in Business Analysis, run `pnpm demo:add-director "Project Atlas"` once, then open
+Integration. Sign in as `portfolio.director@northbridge.example` (same demo password) to approve the mandate and
+operating model.
+
+**Tests performed** (21 Dec 2026, development container): lint and type check clean; 147 unit and integration tests
+passed (15 files); the milestone 4 browser test passed; screenshots of the three tabs checked by eye.
+21 Dec 2026, Kenja's PC: migration applied; `pnpm check` 147 of 147 passed, `pnpm test:e2e` 5 of 5 passed, no server
+errors. The first `pnpm check` failed type checking because the generated database client was still the milestone 3
+version (`pnpm install` had nothing to do, so it didn't regenerate it); `pnpm check` now runs `prisma generate` first.
+
+**Acceptance criteria (from the plan, part 1)**
+
+| Criterion | Status |
+| --- | --- |
+| Activities are generated only from approved records, each traceable to its rule and source | Verified |
+| Only a Portfolio Director approves the mandate and operating model | Verified |
+| Circular dependencies are refused; schedule conflicts are flagged | Verified |
+| Regeneration never overwrites a person's edit or removes their activities | Verified |
+| Every change writes an audit event | Verified |
+| `pnpm check` and `pnpm test:e2e` pass in the container and on Kenja's PC | Verified |
+
+**Known limitations.** Activity rules, durations and phases are illustrative A2IK defaults, not validated with
+practitioners. Owners are free text (role or name), not linked to users. No team management screen; the demo helper
+adds the Portfolio Director. Effort and cost are optional and not rolled up yet (integration economics are M5). The
+timeline is a simple chart without drag-to-reschedule. Not built yet (part 2): obligations from transaction documents,
+Day 1 readiness, deal stages and date recalculation, M&A handover, the seven approval gates, and the integration slides.
+
+**Next.** Kenja's check-in on part 1, then part 2.
+
+## Milestone 3 report
+
+**Objective.** Turn the approved company profile into a structured assessment: the investment thesis, due diligence
+questionnaires for four priority workstreams, findings, a scored risk register and operational maturity, plus a first
+read-only Ask A2IK and four more slides. Backlog row M3: FR-05, FR-07, FR-08, FR-13 (partial), FR-18.
+Plan: [A2IK milestone 3 plan](https://claude.ai/artifact/K8kjwWpmjXqZbFfNt92xCe).
+
+**Implementation plan followed.** Library and scoring → schema → synthetic documents and recorded answers → proposal,
+review and DD services → Business Analysis page → slides 3, 8, 9, 10 → Ask A2IK → browser test → docs.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Assessment library: 16 workstreams, 35 original DD questions (WS02, WS05, WS07, WS11), risk scoring rules, maturity scale | Verified | unit tests check keys, workstreams and a critical question per workstream |
+| Risk scoring: likelihood x highest impact, illustrative bands (D-12), escalation, input checks; confidence can't lower a score | Verified | 8 unit tests with hand-worked scores |
+| DD completeness by workstream (accepted or not applicable; rounded down; critical and overdue counts) | Verified | 5 unit tests |
+| Synthetic investment thesis and DD notes (Word) with answer keys | Verified | generators `scripts/generate-atlas-{thesis,dd-notes}.ts`; answer keys in `expected-results/05-*.json`, `06-*.json` |
+| Proposals from documents: thesis items, findings, risks (linked to findings), maturity, each with code-checked quotes; re-runs supersede only unreviewed proposals | Verified with recorded answers | integration tests: every proposal matches the answer key, all quotes verified |
+| Review: approve or reject with reason; change risk ratings (re-scored by code, before and after audited); maturity target set by a person; unverified quotes block approval | Verified | integration tests, e2e |
+| DD questionnaires: start from the library, assign owner and due date (members only), answer citing approved facts, accept (editors only), not applicable with reason | Verified | integration tests, e2e |
+| Business Analysis page: summary indicators, then thesis, due diligence, findings and risks, and maturity tabs | Verified | e2e; checked by eye from screenshots |
+| Slides 3 (thesis), 8 (maturity), 9 (risks), 10 (outstanding DD): approved records only, draft while anything awaits review | Verified | integration tests read the slides and the .pptx; rendered to images and checked by eye |
+| Ask A2IK, read-only (D-15): evidence search; recorded answers for 4 suggested questions, shown only if every cited record is approved and visible; role and confidentiality filtering; writes nothing | Verified | 4 unit tests (search), 7 integration tests (filtering, fallback, no writes), e2e |
+
+**Files.** `library/{workstreams,questionnaires,assessment,advisor}/*`; `src/modules/assessment/*`; `src/modules/advisor/*`;
+`src/ai/prompts/{propose-assessment,advisor-answer}.v1.ts`; `src/app/acquisitions/[id]/analysis/*`;
+`src/components/layout/ask-a2ik.tsx`; `src/modules/presentation/assessment-slides.ts` and table slides in `build-pptx.ts`;
+`library/slides/executive-deck.v2.json`; migration `*_assessment`; test data `05-investment-thesis.docx`,
+`06-dd-findings-notes.docx`; fixtures `tests/fixtures/ai/{assessment,advisor}/*`; tests `tests/unit/{assessment,advisor-search}.test.ts`,
+`tests/integration/{assessment,advisor}.test.ts`, `tests/e2e/milestone-3.spec.ts`.
+
+**Technical explanation.** The AI's job is to propose: one prompt reads a document and suggests thesis items, findings,
+risks with 1-to-5 ratings, and current maturity levels, each with exact quotes. Code checks every quote, works out every
+risk score and completeness percentage, and a person approves. Ask A2IK first builds the list of records the asker may
+see (approved only, filtered by role and document confidentiality), then searches it by keyword. For the four suggested
+questions it replays a recorded answer, but only if every record that answer cites is in that list; otherwise it shows the
+search results and says why. With a live AI provider the same checks would apply to the model's answer.
+
+**Dependencies added.** None.
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, then `pnpm dev`. Upload `05-investment-thesis.docx`
+and `06-dd-findings-notes.docx` from `test-data/project-atlas/synthetic-documents`, open Business Analysis, and press
+"Propose from documents".
+
+**Tests performed** (18 Dec 2026, development container): lint and type check clean; 118 unit and integration tests
+passed (13 files); 4 end-to-end browser tests passed with no server errors logged; screenshots of the analysis page and
+Ask A2IK, and the exported deck rendered to images, checked by eye.
+21 Dec 2026, Kenja's PC (Windows 11, Docker Desktop): `pnpm check` 118 of 118 passed, `pnpm test:e2e` 4 of 4 passed,
+no server errors in the end-to-end log.
+
+**Acceptance criteria (from the plan)**
+
+| Criterion | Status |
+| --- | --- |
+| Every approved thesis objective, finding and risk has at least one verified quote | Verified |
+| Risk scores match the formula, and low confidence doesn't lower severity | Verified |
+| Workstream completeness calculated by code and tested | Verified |
+| Ask A2IK never returns another acquisition's or a forbidden source, and never writes | Verified |
+| Slides 3, 8, 9, 10 approved records only, draft otherwise | Verified |
+| `pnpm check` and `pnpm test:e2e` pass in the container and on Kenja's PC | Verified |
+
+**Known limitations.** All AI output is recorded (D-11, D-15): proposals work only for the two new Atlas documents, and
+Ask A2IK writes full answers only for the four suggested questions. Real AI quality is unmeasured. Evidence search is
+keyword matching, so it misses synonyms. Risk thresholds are illustrative (D-12). Only 4 of 16 workstreams have
+questionnaires. Objectives are always flagged "not yet addressed" until plans exist (M4). Risk acceptance, approval
+gates, comments and notifications are not built. Questionnaires can't yet be sent to outside respondents. Not hosted;
+not security tested.
+
+**Next.** Milestone 4: integration mandate, target operating model, Day 1 readiness and the 100-day plan, linking
+activities to the thesis objectives and risks approved here, and the approval gates (D-12).
 
 ## Milestone 2 report
 

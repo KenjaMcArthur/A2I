@@ -1,0 +1,95 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of 05-investment-thesis.docx. Prompt propose-assessment.v1.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [
+      {
+        "kind": "RATIONALE",
+        "title": "Profitable, recurring, loyal customer base",
+        "detail": "A profitable UK payroll and HR software business with a loyal customer base and a high share of recurring revenue.",
+        "successMeasure": null,
+        "evidence": [{ "section": 2, "quote": "Atlas is a profitable UK payroll and HR software business with a loyal customer base and a high share of recurring revenue." }]
+      },
+      {
+        "kind": "RATIONALE",
+        "title": "Payroll is critical and rarely switched",
+        "detail": "Payroll is a critical, regulated process that customers rarely change, so revenue is resilient through economic cycles.",
+        "successMeasure": null,
+        "evidence": [{ "section": 2, "quote": "Payroll is a critical, regulated process that customers rarely change, which makes Atlas revenue resilient through economic cycles." }]
+      },
+      {
+        "kind": "RATIONALE",
+        "title": "Permanent hold, autonomous operation",
+        "detail": "Atlas will be held permanently and run autonomously, aligning only finance reporting, security standards and governance with the group.",
+        "successMeasure": null,
+        "evidence": [{ "section": 2, "quote": "We intend to hold Atlas permanently and run it as an autonomous business, aligning only finance reporting, security standards and governance with the group." }]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Protect the customer base",
+        "detail": "Protect the customer base through the ownership change.",
+        "successMeasure": "Gross revenue retention of at least 92% in each of the first two years",
+        "evidence": [{ "section": 3, "quote": "Objective 1: protect the customer base through the ownership change. Success measure: gross revenue retention of at least 92% in each of the first two years." }]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Complete the cloud migration",
+        "detail": "Complete the migration of on-premise customers to the cloud platform.",
+        "successMeasure": "At least 90% of customers on the cloud platform by March 2028",
+        "evidence": [{ "section": 3, "quote": "Objective 2: complete the migration of on-premise customers to the cloud platform. Success measure: at least 90% of customers on the cloud platform by March 2028." }]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Grow revenue from existing customers",
+        "detail": "Grow revenue from existing customers through pricing and cross-selling AtlasHR to payroll-only customers.",
+        "successMeasure": "Net revenue retention of 106% by FY2028",
+        "evidence": [{ "section": 3, "quote": "Objective 3: grow revenue from existing customers through pricing and cross-selling AtlasHR to payroll-only customers. Success measure: net revenue retention of 106% by FY2028." }]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Reduce dependence on the founders",
+        "detail": "Build a leadership team that can run Atlas without the founders.",
+        "successMeasure": "A named successor for the CEO and the CTO within 12 months of completion",
+        "evidence": [{ "section": 3, "quote": "Objective 4: reduce dependence on the founders by building a leadership team that can run Atlas without them. Success measure: a named successor for the CEO and the CTO within 12 months of completion." }]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Monthly group reporting",
+        "detail": "Replace manual management reporting with monthly group reporting.",
+        "successMeasure": "Monthly accounts within 10 working days of month end, within six months of completion",
+        "evidence": [{ "section": 3, "quote": "Objective 5: replace manual management reporting with monthly group reporting. Success measure: monthly accounts delivered within 10 working days of month end within six months of completion." }]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "5% price increase without extra churn",
+        "detail": "Customers will accept a price increase of about 5% at their next renewal without a material rise in churn.",
+        "successMeasure": null,
+        "evidence": [{ "section": 4, "quote": "Assumption 1: customers will accept a price increase of about 5% at their next renewal without a material rise in churn." }]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "Founders stay at least 18 months",
+        "detail": "The founders will stay for a transition period of at least 18 months after completion.",
+        "successMeasure": null,
+        "evidence": [{ "section": 4, "quote": "Assumption 2: the founders will stay for a transition period of at least 18 months after completion." }]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "Cloud migration with existing team",
+        "detail": "The cloud migration can be completed without additional engineering headcount, using the existing legacy product team.",
+        "successMeasure": null,
+        "evidence": [{ "section": 4, "quote": "Assumption 3: the cloud migration can be completed without additional engineering headcount, using the existing legacy product team." }]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "No material security liabilities",
+        "detail": "No material security or data protection liabilities will be found in due diligence.",
+        "successMeasure": null,
+        "evidence": [{ "section": 4, "quote": "Assumption 4: no material security or data protection liabilities will be found in due diligence." }]
+      }
+    ],
+    "findings": [],
+    "risks": [],
+    "maturity": []
+  }
+}

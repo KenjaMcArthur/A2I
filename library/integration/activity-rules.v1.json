@@ -1,0 +1,214 @@
+{
+  "version": "activity-rules.v1",
+  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine; obligations added for FR-20). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion.",
+  "phases": [
+    {
+      "key": "PRE_CLOSE",
+      "label": "Pre-close",
+      "from": -30,
+      "to": -1
+    },
+    {
+      "key": "DAY_1",
+      "label": "Day 1",
+      "from": 0,
+      "to": 0
+    },
+    {
+      "key": "DAYS_1_30",
+      "label": "Days 1 to 30: stabilise",
+      "from": 1,
+      "to": 30
+    },
+    {
+      "key": "DAYS_31_60",
+      "label": "Days 31 to 60: assess and align",
+      "from": 31,
+      "to": 60
+    },
+    {
+      "key": "DAYS_61_100",
+      "label": "Days 61 to 100: priorities and improvements",
+      "from": 61,
+      "to": 100
+    }
+  ],
+  "rules": [
+    {
+      "key": "STD-KICKOFF",
+      "trigger": "ALWAYS",
+      "workstream": "WS16",
+      "phase": "PRE_CLOSE",
+      "startDay": -21,
+      "durationDays": 7,
+      "priority": "HIGH",
+      "mandatory": true,
+      "ownerRole": "Integration Manager",
+      "title": "Integration kick-off with the acquired leadership team",
+      "successCriteria": "Plan, owners and governance cadence agreed with the leadership team."
+    },
+    {
+      "key": "STD-DAY1-COMMS",
+      "trigger": "ALWAYS",
+      "workstream": "WS04",
+      "phase": "DAY_1",
+      "startDay": 0,
+      "durationDays": 1,
+      "priority": "CRITICAL",
+      "mandatory": true,
+      "ownerRole": "Integration Manager",
+      "title": "Day 1 announcement to employees, customers and suppliers",
+      "successCriteria": "Approved messages delivered to every audience on Day 1."
+    },
+    {
+      "key": "STD-REVIEW-30",
+      "trigger": "ALWAYS",
+      "workstream": "WS16",
+      "phase": "DAYS_1_30",
+      "startDay": 30,
+      "durationDays": 1,
+      "priority": "NORMAL",
+      "mandatory": true,
+      "ownerRole": "Portfolio Director",
+      "title": "30-day integration review",
+      "successCriteria": "Progress, risks and plan changes reviewed and recorded."
+    },
+    {
+      "key": "STD-REVIEW-100",
+      "trigger": "ALWAYS",
+      "workstream": "WS16",
+      "phase": "DAYS_61_100",
+      "startDay": 100,
+      "durationDays": 1,
+      "priority": "HIGH",
+      "mandatory": true,
+      "ownerRole": "Portfolio Director",
+      "title": "100-day review and handover to business as usual",
+      "successCriteria": "100-day outcomes measured against the thesis objectives; open items handed over."
+    },
+    {
+      "key": "RISK-MITIGATE",
+      "trigger": "RISK",
+      "when": "band is HIGH, or the risk is flagged for escalation",
+      "phaseByUrgency": {
+        "5": "PRE_CLOSE",
+        "4": "DAYS_1_30",
+        "3": "DAYS_1_30",
+        "2": "DAYS_31_60",
+        "1": "DAYS_61_100"
+      },
+      "durationDays": 30,
+      "priority": "CRITICAL",
+      "mandatory": false,
+      "ownerRole": "{ownerRole}",
+      "title": "Mitigate risk: {title}",
+      "description": "{mitigation}",
+      "successCriteria": "Mitigation in place and the risk re-scored by the Integration Manager."
+    },
+    {
+      "key": "MATURITY-RAISE",
+      "trigger": "MATURITY",
+      "when": "approved target is above the current level, or the current level is Unknown",
+      "durationDays": 60,
+      "priority": "HIGH",
+      "mandatory": false,
+      "ownerRole": "Functional lead",
+      "title": "Raise {name} maturity from {current} to {target}",
+      "description": "{rationale} Target reason: {targetReason}",
+      "successCriteria": "Reassessed at {target} with evidence.",
+      "phaseByGap": {
+        "3": "DAYS_31_60",
+        "2": "DAYS_31_60",
+        "1": "DAYS_61_100",
+        "unknown": "DAYS_31_60"
+      }
+    },
+    {
+      "key": "THESIS-OBJECTIVE",
+      "trigger": "THESIS_OBJECTIVE",
+      "workstream": "WS16",
+      "phase": "DAYS_1_30",
+      "startDay": 1,
+      "durationDays": 30,
+      "priority": "HIGH",
+      "mandatory": false,
+      "ownerRole": "Integration Manager",
+      "title": "Baseline and track objective: {title}",
+      "description": "{detail}",
+      "successCriteria": "Baseline measured and tracked monthly against: {measure}"
+    },
+    {
+      "key": "MANDATE-DELIVER",
+      "trigger": "MANDATE",
+      "when": "approved MANDATORY item",
+      "phase": "DAYS_1_30",
+      "startDay": 1,
+      "durationDays": 45,
+      "priority": "CRITICAL",
+      "mandatory": true,
+      "ownerRole": "Integration Manager",
+      "title": "Deliver mandate: {text}",
+      "successCriteria": "Mandate requirement met and evidenced."
+    },
+    {
+      "key": "TOM-ALIGN",
+      "trigger": "TOM",
+      "when": "approach ALIGN",
+      "phase": "DAYS_31_60",
+      "startDay": 31,
+      "durationDays": 45,
+      "priority": "HIGH",
+      "mandatory": false,
+      "ownerRole": "Functional lead",
+      "title": "Align {name} with the group standard",
+      "description": "{rationale}",
+      "successCriteria": "{name} runs on the group standard; decision rights as agreed: {decisionRights}"
+    },
+    {
+      "key": "TOM-ASSESS",
+      "trigger": "TOM",
+      "when": "approach ASSESS",
+      "phase": "DAYS_31_60",
+      "startDay": 31,
+      "durationDays": 30,
+      "priority": "NORMAL",
+      "mandatory": false,
+      "ownerRole": "Integration Manager",
+      "title": "Assess {name} and decide its operating model",
+      "description": "{rationale}",
+      "successCriteria": "Operating model decision for {name} recorded by day 60."
+    },
+    {
+      "key": "TOM-DEVELOP",
+      "trigger": "TOM",
+      "when": "approach DEVELOP",
+      "phase": "DAYS_61_100",
+      "startDay": 61,
+      "durationDays": 40,
+      "priority": "NORMAL",
+      "mandatory": false,
+      "ownerRole": "Functional lead",
+      "title": "Develop {name} capability locally",
+      "description": "{rationale}",
+      "successCriteria": "Capability plan agreed and first improvements delivered."
+    },
+    {
+      "key": "OBLIGATION-MEET",
+      "trigger": "OBLIGATION",
+      "when": "validated obligation that is not discretionary",
+      "durationDays": 14,
+      "priority": "CRITICAL",
+      "mandatory": true,
+      "ownerRole": "{ownerRole}",
+      "title": "Meet obligation: {title}",
+      "description": "{detail} Deadline: {deadlineText}.",
+      "successCriteria": "Met by the deadline ({deadlineText}) and evidenced.",
+      "defaultEndDayByKind": {
+        "CONDITION_PRECEDENT": -1,
+        "PRE_CLOSE": -1,
+        "POST_CLOSE": 30,
+        "COMMITMENT": 100
+      }
+    }
+  ]
+}

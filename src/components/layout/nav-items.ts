@@ -16,8 +16,8 @@ export type NavItem = { label: string; segment: string; icon: LucideIcon; milest
 export const ACQUISITION_SECTIONS: NavItem[] = [
   { label: "Acquisition Overview", segment: "", icon: LayoutDashboard },
   { label: "Documents", segment: "documents", icon: FileText },
-  { label: "Business Analysis", segment: "analysis", icon: BarChart3, milestone: 3 },
-  { label: "Integration", segment: "integration", icon: Network, milestone: 4 },
+  { label: "Business Analysis", segment: "analysis", icon: BarChart3 },
+  { label: "Integration", segment: "integration", icon: Network },
   { label: "Value Creation", segment: "value-creation", icon: TrendingUp, milestone: 5 },
   { label: "Presentation Studio", segment: "presentation", icon: Presentation },
 ];

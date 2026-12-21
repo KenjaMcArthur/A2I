@@ -1,0 +1,17 @@
+{
+  "document": "05-investment-thesis.docx",
+  "note": "Answer key for the synthetic investment thesis (milestone 3). Every item must cite an exact quote.",
+  "thesisItems": [
+    { "kind": "RATIONALE", "section": 2 }, { "kind": "RATIONALE", "section": 2 }, { "kind": "RATIONALE", "section": 2 },
+    { "kind": "OBJECTIVE", "section": 3 }, { "kind": "OBJECTIVE", "section": 3 }, { "kind": "OBJECTIVE", "section": 3 },
+    { "kind": "OBJECTIVE", "section": 3 }, { "kind": "OBJECTIVE", "section": 3 },
+    { "kind": "ASSUMPTION", "section": 4 }, { "kind": "ASSUMPTION", "section": 4 }, { "kind": "ASSUMPTION", "section": 4 }, { "kind": "ASSUMPTION", "section": 4 }
+  ],
+  "objectiveMeasures": [
+    "Gross revenue retention of at least 92% in each of the first two years",
+    "At least 90% of customers on the cloud platform by March 2028",
+    "Net revenue retention of 106% by FY2028",
+    "A named successor for the CEO and the CTO within 12 months of completion",
+    "Monthly accounts within 10 working days of month end, within six months of completion"
+  ]
+}

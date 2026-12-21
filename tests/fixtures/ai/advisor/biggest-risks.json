@@ -1,0 +1,28 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-15: recorded answers for suggested questions). Prompt advisor-answer.v1. Used only if every cited record is approved and visible to the person asking; otherwise Ask A2IK falls back to evidence search.",
+  "model": "recorded-fixture",
+  "output": {
+    "paragraphs": [
+      {
+        "text": "The two highest-scoring approved risks are both about the founders. The CEO personally holds the largest customer relationships, and the founders have offered a shorter transition than the thesis assumes.",
+        "sources": [
+          "risk:Loss of key customer relationships if the CEO steps back",
+          "risk:Founder transition shorter than the thesis assumes"
+        ]
+      },
+      {
+        "text": "Change-of-control clauses in three of the ten largest contracts are flagged for escalation because they are urgent: they bite at completion.",
+        "sources": [
+          "risk:Large customers may terminate on change of control"
+        ]
+      },
+      {
+        "text": "Open high-severity security findings on the legacy product are the main technology risk.",
+        "sources": [
+          "risk:Unremediated vulnerabilities in the legacy product"
+        ]
+      }
+    ],
+    "uncertainty": "These scores use illustrative thresholds (decision D-12). The register shows only approved risks; check the Business Analysis page for proposals still awaiting review."
+  }
+}

@@ -1,4 +1,4 @@
-// A2IK database schema, version 2 (milestone 1: documents, extraction, facts, evidence, review).
+// A2IK database schema, version 4 (milestone 3 adds the assessment: thesis, DD, findings, risks, maturity).
 // After any change here run: pnpm db:migrate
 
 generator client {
@@ -39,6 +39,9 @@ model User {
   documents       DocumentVersion[]
   extractionRuns  ExtractionRun[]
   reviewDecisions ReviewDecision[]
+  ddOwned         DdQuestion[]      @relation("DdOwner")
+  ddAnswered      DdQuestion[]      @relation("DdAnsweredBy")
+  ddAccepted      DdQuestion[]      @relation("DdAcceptedBy")
 }
 
 /// A signed-in browser. The cookie holds a random token; only its SHA-256 hash is stored here,
@@ -72,6 +75,22 @@ model Acquisition {
   auditEvents    AuditEvent[]
   documents      Document[]
   facts          Fact[]
+  thesisItems    ThesisItem[]
+  ddQuestions    DdQuestion[]
+  findings       Finding[]
+  risks          Risk[]
+  maturity       MaturityAssessment[]
+  /// Expected completion date. Plan activities are stored as days from completion, so moving this moves the plan.
+  expectedCompletion DateTime?
+  mandateItems   MandateItem[]
+  tomDecisions   TomDecision[]
+  activities     Activity[]
+  obligations    Obligation[]
+  readinessItems ReadinessItem[]
+  stageEvents    StageEvent[]
+  dateChanges    PlanDateChange[]
+  handoverAcks   HandoverAcknowledgement[]
+  planApprovals  PlanApproval[]
 
   @@unique([organisationId, codeName])
 }
@@ -156,6 +175,7 @@ model DocumentChunk {
   locator    String // human-readable, e.g. "Page 4" or "P&L!A10:D10"
   text       String
   evidence   Evidence[]
+  citations  Citation[]
 
   @@unique([versionId, index])
 }
@@ -182,6 +202,11 @@ model ExtractionRun {
   startedAt        DateTime        @default(now())
   finishedAt       DateTime?
   facts            Fact[]
+  thesisItems      ThesisItem[]
+  findings         Finding[]
+  risks            Risk[]
+  maturity         MaturityAssessment[]
+  obligations      Obligation[]
 }
 
 /// A value for one profile field. Starts PROPOSED (by AI or a person); only a person can approve it.
@@ -205,6 +230,7 @@ model Fact {
   updatedAt       DateTime         @updatedAt
   evidence        Evidence[]
   reviews         ReviewDecision[]
+  ddQuestions     DdQuestion[]
 
   @@index([acquisitionId, fieldKey])
 }
@@ -233,6 +259,433 @@ model ReviewDecision {
   newValue      Json?
   reason        String?
   createdAt     DateTime       @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 3: assessment (thesis, due diligence, findings, risks, maturity)
+// Proposed records come from recorded AI answers or people; only people approve them.
+// Every approval, edit and rejection writes an AuditEvent.
+// ---------------------------------------------------------------------------
+
+/// Investment thesis (FR-18): why the acquirer is buying, what it assumes, and what it wants to achieve.
+model ThesisItem {
+  id             String         @id @default(cuid())
+  acquisitionId  String
+  acquisition    Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  kind           ThesisKind
+  title          String
+  detail         String
+  /// For objectives: how success will be measured (e.g. "NRR of 106% by FY2027").
+  successMeasure String?
+  status         FactStatus     @default(PROPOSED)
+  runId          String?
+  run            ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  citations      Citation[]
+
+  @@index([acquisitionId])
+}
+
+/// One due diligence question for one acquisition (FR-05), copied from the question library.
+model DdQuestion {
+  id            String        @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition   @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream    String // e.g. "WS07", from library/workstreams
+  libraryKey    String // e.g. "WS07-01", from library/questionnaires
+  text          String
+  guidance      String?
+  priority      DdPriority
+  status        DdStatus      @default(OPEN)
+  ownerId       String?
+  owner         User?         @relation("DdOwner", fields: [ownerId], references: [id])
+  dueDate       DateTime?
+  answer        String?
+  answeredById  String?
+  answeredBy    User?         @relation("DdAnsweredBy", fields: [answeredById], references: [id])
+  answeredAt    DateTime?
+  acceptedById  String?
+  acceptedBy    User?         @relation("DdAcceptedBy", fields: [acceptedById], references: [id])
+  acceptedAt    DateTime?
+  /// Approved facts that support the answer (each fact carries its own verified quote).
+  supportingFacts Fact[]
+  createdAt     DateTime      @default(now())
+
+  @@unique([acquisitionId, libraryKey])
+}
+
+/// Something diligence found (an issue, a gap in evidence, or a strength), with its evidence.
+model Finding {
+  id            String         @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream    String
+  kind          FindingKind
+  title         String
+  detail        String
+  status        FactStatus     @default(PROPOSED)
+  runId         String?
+  run           ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  citations     Citation[]
+  risks         Risk[]
+
+  @@index([acquisitionId])
+}
+
+/// A risk (FR-07). Score = likelihood x highest impact, worked out by src/modules/assessment/scoring.ts,
+/// never stored, so it can't drift from the formula. Scores are 1 to 5; null impact = not relevant.
+model Risk {
+  id                String         @id @default(cuid())
+  acquisitionId     String
+  acquisition       Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream        String
+  title             String
+  description       String
+  consequence       String
+  impactFinancial   Int?
+  impactOperational Int?
+  impactLegal       Int?
+  impactTechnology  Int?
+  impactReputation  Int?
+  impactPeople      Int?
+  impactStrategic   Int?
+  likelihood        Int
+  urgency           Int
+  confidence        Confidence
+  mitigation        String
+  ownerRole         String?
+  findingId         String?
+  finding           Finding?       @relation(fields: [findingId], references: [id], onDelete: SetNull)
+  /// Set only by a Portfolio Director (milestone 4 approval gates): the risk is knowingly accepted, with a reason.
+  acceptedById      String?
+  acceptedAt        DateTime?
+  acceptanceReason  String?
+  status            FactStatus     @default(PROPOSED)
+  runId             String?
+  run               ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById      String?
+  reviewedAt        DateTime?
+  createdAt         DateTime       @default(now())
+  citations         Citation[]
+
+  @@index([acquisitionId])
+}
+
+/// Operational maturity of one function (FR-08). currentLevel null = Unknown (insufficient evidence).
+/// The target is set by a person, because it depends on size, TOM and strategy.
+model MaturityAssessment {
+  id            String         @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream    String
+  currentLevel  Int?
+  targetLevel   Int?
+  rationale     String
+  targetReason  String?
+  status        FactStatus     @default(PROPOSED)
+  runId         String?
+  run           ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  citations     Citation[]
+
+  @@index([acquisitionId, workstream])
+}
+
+/// An exact quote from a document chunk that supports a thesis item, finding, risk or maturity rating.
+/// Exactly one of the owner links is set. quoteVerified is set by code, never by the AI.
+model Citation {
+  id            String              @id @default(cuid())
+  chunkId       String
+  chunk         DocumentChunk       @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+  quote         String
+  quoteVerified Boolean
+  thesisItemId  String?
+  thesisItem    ThesisItem?         @relation(fields: [thesisItemId], references: [id], onDelete: Cascade)
+  findingId     String?
+  finding       Finding?            @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  riskId        String?
+  risk          Risk?               @relation(fields: [riskId], references: [id], onDelete: Cascade)
+  maturityId    String?
+  maturity      MaturityAssessment? @relation(fields: [maturityId], references: [id], onDelete: Cascade)
+  obligationId  String?
+  obligation    Obligation?         @relation(fields: [obligationId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 4: integration plan (mandate, target operating model, activities, dependencies)
+// ---------------------------------------------------------------------------
+
+/// A requirement or expectation the Portfolio Director sets for the integration (FR-09).
+/// Starts PROPOSED; only a Portfolio Director approves it.
+model MandateItem {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  libraryKey    String? // e.g. "MAN-01" if it came from library/integration/mandate.v1.json
+  kind          MandateKind
+  workstream    String
+  text          String
+  status        FactStatus  @default(PROPOSED)
+  createdById   String
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([acquisitionId])
+}
+
+/// Target operating model decision for one function (FR-19). Decided by people; a Portfolio Director approves.
+model TomDecision {
+  id             String      @id @default(cuid())
+  acquisitionId  String
+  acquisition    Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  workstream     String
+  approach       TomApproach
+  decisionRights String
+  reportingLine  String
+  rationale      String
+  status         FactStatus  @default(PROPOSED)
+  createdById    String
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime    @default(now())
+
+  @@index([acquisitionId, workstream])
+}
+
+/// One activity in the 100-day plan (FR-10). Generated from an approved record by a rule, or added by a person.
+/// Timing is stored as days from completion (day 0 = Day 1), so a new completion date moves the whole plan.
+model Activity {
+  id               String         @id @default(cuid())
+  acquisitionId    String
+  acquisition      Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  ref              String // "A-001", unique within the acquisition
+  title            String
+  description      String?
+  workstream       String
+  phase            PlanPhase
+  startDay         Int
+  durationDays     Int
+  priority         DdPriority
+  mandatory        Boolean        @default(false)
+  ownerRole        String?
+  ownerId          String?
+  effortDays       Int?
+  costGbp          Int?
+  successCriteria  String
+  origin           ActivityOrigin
+  /// For generated activities: the rule and the record that triggered it (traceability).
+  ruleKey          String?
+  sourceType       String? // RISK, MATURITY, THESIS_OBJECTIVE, MANDATE, TOM, ALWAYS
+  sourceId         String?
+  /// True once a person has changed a generated activity; regeneration then leaves its fields alone.
+  editedByPerson   Boolean        @default(false)
+  /// Set when regeneration finds the triggering record no longer qualifies (for example, a risk was rejected).
+  sourceNoLongerApplies Boolean   @default(false)
+  removed          Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  prerequisites    ActivityDependency[] @relation("Dependent")
+  dependents       ActivityDependency[] @relation("Prerequisite")
+
+  @@unique([acquisitionId, ref])
+  @@unique([acquisitionId, ruleKey, sourceId])
+}
+
+/// "dependent can't start until prerequisite has finished". Cycles are refused by code.
+model ActivityDependency {
+  id             String   @id @default(cuid())
+  dependentId    String
+  dependent      Activity @relation("Dependent", fields: [dependentId], references: [id], onDelete: Cascade)
+  prerequisiteId String
+  prerequisite   Activity @relation("Prerequisite", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@unique([dependentId, prerequisiteId])
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 4 part 2: obligations, Day 1 readiness, deal stages, handover, plan approval
+// ---------------------------------------------------------------------------
+
+/// A contractual obligation or commitment proposed from a transaction document (FR-20). A person validates it;
+/// validation is a business check, not legal advice. Deadlines are days from completion when the document states one.
+model Obligation {
+  id             String         @id @default(cuid())
+  acquisitionId  String
+  acquisition    Acquisition    @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  kind           ObligationKind
+  title          String
+  detail         String
+  workstream     String
+  /// True when the acquirer may choose (a discretionary requirement) rather than must.
+  discretionary  Boolean        @default(false)
+  /// The deadline as the document states it, e.g. "within 30 days after Completion".
+  deadlineText   String
+  /// The deadline as days from completion (negative = before), or null if none can be worked out.
+  dueDay         Int?
+  ownerRole      String?
+  status         FactStatus     @default(PROPOSED)
+  validationNote String?
+  runId          String?
+  run            ExtractionRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  citations      Citation[]
+
+  @@index([acquisitionId])
+}
+
+/// One Day 1 readiness item (FR-22). Internal readiness is not legal authorisation to close.
+model ReadinessItem {
+  id            String          @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition     @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  libraryKey    String?
+  category      String
+  title         String
+  critical      Boolean         @default(false)
+  ownerRole     String?
+  /// Deadline as days from completion (usually before Day 1, so negative or 0).
+  dueDay        Int
+  status        ReadinessStatus @default(UNKNOWN)
+  evidence      String?
+  contingency   String?
+  escalation    String?
+  statusReason  String?
+  updatedById   String?
+  updatedAt     DateTime        @updatedAt
+  createdAt     DateTime        @default(now())
+
+  @@unique([acquisitionId, libraryKey])
+}
+
+/// A recorded transaction milestone or lifecycle change (FR-23). A2IK records milestones; it never executes them.
+model StageEvent {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  stage         DealStage
+  occurredOn    DateTime
+  note          String?
+  recordedById  String
+  createdAt     DateTime    @default(now())
+
+  @@index([acquisitionId, occurredOn])
+}
+
+/// A proposed move of the completion date. The plan keeps its current dates until a person accepts it.
+model PlanDateChange {
+  id            String       @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition  @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  fromDate      DateTime?
+  toDate        DateTime
+  reason        String
+  status        FactStatus   @default(PROPOSED)
+  proposedById  String
+  decidedById   String?
+  decidedAt     DateTime?
+  createdAt     DateTime     @default(now())
+}
+
+/// The Integration Manager's acknowledgement of the M&A handover (FR-21), with what it contained at the time.
+model HandoverAcknowledgement {
+  id               String      @id @default(cuid())
+  acquisitionId    String
+  acquisition      Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  acknowledgedById String
+  note             String?
+  contentHash      String
+  snapshot         Json
+  createdAt        DateTime    @default(now())
+}
+
+/// The Portfolio Director's approval of the 100-day plan, once every approval gate passes.
+/// contentHash lets the app tell when the plan has changed since it was approved.
+model PlanApproval {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  approvedById  String
+  note          String?
+  contentHash   String
+  snapshot      Json
+  createdAt     DateTime    @default(now())
+}
+
+enum ObligationKind {
+  CONDITION_PRECEDENT
+  PRE_CLOSE
+  POST_CLOSE
+  COMMITMENT
+}
+
+enum ReadinessStatus {
+  UNKNOWN
+  NOT_STARTED
+  IN_PROGRESS
+  READY
+  BLOCKED
+  NOT_APPLICABLE
+}
+
+enum MandateKind {
+  MANDATORY
+  EXPECTATION
+}
+
+enum TomApproach {
+  RETAIN
+  ASSESS
+  ALIGN
+  DEVELOP
+}
+
+enum PlanPhase {
+  PRE_CLOSE
+  DAY_1
+  DAYS_1_30
+  DAYS_31_60
+  DAYS_61_100
+}
+
+enum ActivityOrigin {
+  GENERATED
+  MANUAL
+}
+
+enum ThesisKind {
+  RATIONALE
+  OBJECTIVE
+  ASSUMPTION
+}
+
+enum DdPriority {
+  CRITICAL
+  HIGH
+  NORMAL
+}
+
+/// OPEN -> ANSWERED (by anyone working the question) -> ACCEPTED (by an Integration Manager or Portfolio Director).
+enum DdStatus {
+  OPEN
+  ANSWERED
+  ACCEPTED
+  NOT_APPLICABLE
+}
+
+enum FindingKind {
+  ISSUE
+  GAP
+  STRENGTH
 }
 
 enum Confidentiality {

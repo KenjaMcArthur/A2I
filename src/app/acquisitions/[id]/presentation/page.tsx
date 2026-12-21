@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentUser } from "@/security/session";
 import { DRAFT, type SlideContent } from "@/modules/presentation/deck-data";
+import type { GanttContent } from "@/modules/presentation/integration-slides";
 import { getDeckPreview } from "@/modules/presentation/service";
 import { loadAcquisitionForPage } from "../data";
 
@@ -36,7 +37,7 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
             <div className="text-lg font-semibold text-ink">Executive deck: {slides.length} slides so far</div>
             <div className="mt-1 text-sm text-ink-muted">
               {drafts === 0 ? "Every slide is built from approved data." : `${drafts} of ${slides.length} slides still contain draft placeholders.`}{" "}
-              Slides 2, 4 and 5 are built now; the rest of the deck arrives in later milestones.
+              Slides {slides.map((s) => s.number).join(", ").replace(/, (\d+)$/, " and $1")} are built now; the rest of the deck arrives in later milestones.
             </div>
           </div>
           <a
@@ -67,7 +68,36 @@ function SlidePreview({ slide }: { slide: SlideContent }) {
         {slide.isDraft ? <Badge tone="warning">{DRAFT}</Badge> : <Badge tone="good">All approved</Badge>}
       </div>
       <div className="p-6">
-        {slide.layout === "periods" ? (
+        {slide.layout === "gantt" && slide.gantt ? (
+          <GanttPreview gantt={slide.gantt} />
+        ) : slide.layout === "table" && slide.table ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left">
+                  {slide.table.columns.map((c) => (
+                    <th key={c} className="px-3 py-2 font-semibold text-ink">{c}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {slide.table.rows.map((r, i) => (
+                  <tr key={i} className="border-t border-line">
+                    {r.cells.map((cell, j) => (
+                      <td
+                        key={j}
+                        className={`px-3 py-2 ${!r.approved ? "text-warning italic" : j === 0 && r.tone === "critical" ? "font-semibold text-critical" : j === 0 && r.tone === "warning" ? "font-semibold text-warning" : j === 0 ? "font-semibold text-ink" : "text-ink-muted"}`}
+                      >
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {slide.table.footnote && <p className="mt-3 text-xs text-ink-subtle">{slide.table.footnote}</p>}
+          </div>
+        ) : slide.layout === "periods" ? (
           <table className="w-full max-w-2xl text-sm">
             <thead>
               <tr>
@@ -107,5 +137,42 @@ function SlidePreview({ slide }: { slide: SlideContent }) {
         )}
       </div>
     </section>
+  );
+}
+
+const BAR: Record<string, string> = { CRITICAL: "bg-critical", HIGH: "bg-warning", NORMAL: "bg-teal-700" };
+
+/** A preview of the slide 16 Gantt. The PowerPoint version is drawn with native, editable shapes. */
+function GanttPreview({ gantt }: { gantt: GanttContent }) {
+  const span = gantt.toDay - gantt.fromDay + 1;
+  const pct = (day: number) => ((Math.min(gantt.toDay + 1, Math.max(gantt.fromDay, day)) - gantt.fromDay) / span) * 100;
+  return (
+    <div className="text-sm">
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3">
+        <div />
+        <div className="relative h-6">
+          {gantt.phases.map((p) => (
+            <span key={p.label} className="absolute top-0 truncate border-l border-line pl-1 text-xs text-ink-muted" style={{ left: `${pct(p.from)}%`, width: `${pct(p.to + 1) - pct(p.from)}%` }}>
+              {p.from === 0 && p.to === 0 ? "" : p.label}
+            </span>
+          ))}
+        </div>
+        {gantt.rows.length === 0 && <p className="col-span-2 py-4 text-warning italic">Activities: {DRAFT}</p>}
+        {gantt.rows.map((r) => (
+          <div key={r.ref} className="contents">
+            <div className="truncate border-t border-line py-1.5 text-ink" title={r.title}>
+              <span className="font-mono text-xs text-ink-subtle">{r.ref}</span> {r.title}
+            </div>
+            <div className="relative border-t border-line">
+              <span className="absolute top-1/2 h-0 border-l-2 border-dashed border-navy-900/50" style={{ left: `${pct(0)}%`, height: "100%", transform: "translateY(-50%)" }} aria-hidden />
+              <span className={`absolute top-1/2 h-3 -translate-y-1/2 rounded-sm ${BAR[r.priority] ?? "bg-teal-700"}`} style={{ left: `${pct(r.startDay)}%`, width: `${Math.max(0.8, pct(r.endDay + 1) - pct(r.startDay))}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-xs text-ink-subtle">
+        Red = critical, amber = high, teal = normal priority. Dashed line = Day 1 (completion).{gantt.hidden ? ` ${gantt.hidden} lower-priority activities not drawn.` : ""}
+      </p>
+    </div>
   );
 }

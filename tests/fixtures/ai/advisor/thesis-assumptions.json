@@ -1,0 +1,24 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-15: recorded answers for suggested questions). Prompt advisor-answer.v1. Used only if every cited record is approved and visible to the person asking; otherwise Ask A2IK falls back to evidence search.",
+  "model": "recorded-fixture",
+  "output": {
+    "paragraphs": [
+      {
+        "text": "Not fully. The thesis assumes the founders stay at least 18 months, but diligence found they offer 12.",
+        "sources": [
+          "thesis:Founders stay at least 18 months",
+          "finding:Founders offer 12 months, thesis assumes 18"
+        ]
+      },
+      {
+        "text": "The assumption of no material security liabilities is challenged by open high-severity findings on the legacy product and a payslip data incident in August 2025.",
+        "sources": [
+          "thesis:No material security liabilities",
+          "finding:Legacy product outside ISO 27001 scope, with open high-severity test findings",
+          "finding:Payslip data incident in August 2025"
+        ]
+      }
+    ],
+    "uncertainty": "The price increase and cloud migration assumptions have no supporting or contradicting evidence in the approved records yet."
+  }
+}

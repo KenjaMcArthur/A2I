@@ -1,0 +1,115 @@
+{
+  "version": "executive-deck.v3",
+  "description": "Slide specifications for the executive PowerPoint. Each slide reads approved facts only. A title template is filled only when every field it names is approved; otherwise the fallback title is used and the slide is marked as draft. Assessment slides (3, 8, 9, 10) read approved thesis items, maturity ratings and risks, and accepted due diligence answers; their content rules are in src/modules/presentation/assessment-slides.ts. v3 (milestone 4): numbering aligned with the PRD's 27-slide outline (financial performance is now slide 5, commercial slide 6), and integration slides 4, 11, 12, 14, 16 and 17 read approved integration records; their rules are in src/modules/presentation/integration-slides.ts.",
+  "slides": [
+    {
+      "number": 2,
+      "key": "company-overview",
+      "layout": "facts",
+      "fallbackTitle": "Company overview",
+      "titleTemplate": "{company_name}: founded {founded_year}, {employee_count} employees and {customer_count} customers",
+      "fields": [
+        "company_name",
+        "headquarters",
+        "founded_year",
+        "ownership",
+        "ceo_name",
+        "founders",
+        "employee_count",
+        "customer_count",
+        "products",
+        "target_customers"
+      ]
+    },
+    {
+      "number": 5,
+      "key": "financial-performance",
+      "layout": "periods",
+      "fallbackTitle": "Financial performance",
+      "titleTemplate": "Revenue grew {revenue_growth_pct} to {revenue}, with an EBITDA margin of {ebitda_margin_pct}",
+      "fields": [
+        "revenue",
+        "revenue_growth_pct",
+        "gross_profit",
+        "ebitda",
+        "ebitda_margin_pct"
+      ],
+      "chart": {
+        "type": "bar",
+        "fields": [
+          "revenue",
+          "ebitda"
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "key": "commercial-performance",
+      "layout": "tiles",
+      "fallbackTitle": "Commercial performance",
+      "titleTemplate": "{recurring_revenue_pct} recurring revenue, with gross retention of {grr_pct} and net retention of {nrr_pct}",
+      "fields": [
+        "recurring_revenue_pct",
+        "arr",
+        "grr_pct",
+        "nrr_pct",
+        "logo_churn_pct",
+        "top5_customer_concentration_pct"
+      ]
+    }
+  ],
+  "assessmentSlides": [
+    {
+      "number": 3,
+      "key": "investment-thesis",
+      "fallbackTitle": "Investment thesis"
+    },
+    {
+      "number": 8,
+      "key": "operational-maturity",
+      "fallbackTitle": "Operational maturity"
+    },
+    {
+      "number": 9,
+      "key": "risk-assessment",
+      "fallbackTitle": "Risk assessment"
+    },
+    {
+      "number": 10,
+      "key": "outstanding-due-diligence",
+      "fallbackTitle": "Outstanding due diligence"
+    }
+  ],
+  "integrationSlides": [
+    {
+      "number": 4,
+      "key": "milestones-and-commitments",
+      "fallbackTitle": "Milestones and commitments"
+    },
+    {
+      "number": 11,
+      "key": "integration-mandate",
+      "fallbackTitle": "Integration principles and mandate"
+    },
+    {
+      "number": 12,
+      "key": "target-operating-model",
+      "fallbackTitle": "Target operating model"
+    },
+    {
+      "number": 14,
+      "key": "day-1-readiness",
+      "fallbackTitle": "Day 1 readiness"
+    },
+    {
+      "number": 16,
+      "key": "100-day-roadmap",
+      "fallbackTitle": "100-day roadmap"
+    },
+    {
+      "number": 17,
+      "key": "workstream-priorities",
+      "fallbackTitle": "Workstream priorities"
+    }
+  ]
+}

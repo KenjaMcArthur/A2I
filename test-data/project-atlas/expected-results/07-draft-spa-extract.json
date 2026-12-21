@@ -1,0 +1,24 @@
+{
+  "document": "07-draft-spa-extract.docx",
+  "note": "Answer key for the synthetic draft SPA extract (milestone 4). Ten obligations: 2 conditions precedent, 2 pre-close, 3 post-close, 3 commitments (2 discretionary). Deadlines in days after completion where the text states them plainly.",
+  "obligations": 10,
+  "byKind": {
+    "CONDITION_PRECEDENT": 2,
+    "PRE_CLOSE": 2,
+    "POST_CLOSE": 3,
+    "COMMITMENT": 3
+  },
+  "discretionary": 2,
+  "dueDays": {
+    "Calder Logistics consent to change of control": -1,
+    "No material adverse change before completion": -1,
+    "Buyer consent for senior hires and dismissals": null,
+    "Finance and payroll system access before completion": -14,
+    "Replace founder's personal lease guarantee": 30,
+    "Offer group pension scheme to all employees": 60,
+    "Agree completion accounts": 90,
+    "Retain the Atlas brand and Leeds office for 24 months": null,
+    "Optional management incentive plan": 360,
+    "No redundancies for six months": 180
+  }
+}

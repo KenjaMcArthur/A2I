@@ -36,8 +36,8 @@ test("sign in, create Project Atlas, and an outsider cannot see it", async ({ pa
   const atlasUrl = page.url();
 
   // 4. Workspace navigation appears, with planned sections clearly marked.
-  await page.getByRole("link", { name: "Business Analysis" }).click();
-  await expect(page.getByText("Planned for milestone 3")).toBeVisible();
+  await page.getByRole("link", { name: "Value Creation" }).click();
+  await expect(page.getByText("Planned for milestone 5")).toBeVisible();
 
   // 5. Ask A2IK opens and closes as a side panel.
   await page.getByRole("button", { name: /Ask A2IK/ }).click();

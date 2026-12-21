@@ -12,6 +12,8 @@ const INK = "0F172A";
 const MUTED = "475569";
 const LINE = "E2E8F0";
 const WARNING = "D97706";
+const CRITICAL = "B91C1C";
+const GOOD = "15803D";
 const FONT = "Calibri";
 
 type DeckInfo = { codeName: string; generatedAt: Date; generatedBy: string };
@@ -99,6 +101,72 @@ function periodsSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   }
 }
 
+function tableSlide(slide: PptxGenJS.Slide, content: SlideContent) {
+  const table = content.table!;
+  const toneColor = { critical: CRITICAL, warning: WARNING, good: GOOD } as const;
+  const head: PptxGenJS.TableRow = table.columns.map((c) => ({ text: c, options: { bold: true, color: "FFFFFF", fill: { color: TEAL } } }));
+  const body: PptxGenJS.TableRow[] = table.rows.map((r) =>
+    r.cells.map((cell, i) => ({
+      text: cell,
+      options: {
+        color: !r.approved ? WARNING : i === 0 && r.tone ? toneColor[r.tone] : INK,
+        bold: i === 0 && r.approved,
+        italic: !r.approved,
+      },
+    })),
+  );
+  slide.addTable([head, ...body], {
+    x: 0.5, y: 1.45, w: 12.3, colW: table.widths, fontFace: FONT, fontSize: 11, valign: "middle",
+    border: { type: "solid", color: LINE, pt: 0.75 }, autoPage: false,
+  });
+  if (table.footnote) {
+    slide.addText(table.footnote, { x: 0.5, y: 6.6, w: 12.3, h: 0.4, fontFace: FONT, fontSize: 9, italic: true, color: MUTED });
+  }
+}
+
+/**
+ * Slide 16: the 100-day roadmap as a Gantt built from native shapes (rectangles and text), so every bar,
+ * label and date can be moved or edited in PowerPoint. Critical activities are red, high are amber, others teal.
+ */
+function ganttSlide(slide: PptxGenJS.Slide, content: SlideContent) {
+  const g = content.gantt!;
+  const labelW = 4.4;
+  const left = 0.5 + labelW;
+  const width = 12.8 - left;
+  const top = 1.45;
+  const headH = 0.5;
+  const rowH = Math.min(0.32, (6.45 - top - headH) / Math.max(1, g.rows.length));
+  const span = g.toDay - g.fromDay + 1;
+  const x = (day: number) => left + ((Math.min(g.toDay + 1, Math.max(g.fromDay, day)) - g.fromDay) / span) * width;
+  const barColor: Record<string, string> = { CRITICAL: CRITICAL, HIGH: WARNING, NORMAL: TEAL };
+
+  // Phase bands across the top, with light gridlines down the chart.
+  g.phases.forEach((p, i) => {
+    const from = x(p.from);
+    const to = x(p.to + 1);
+    if (to - from < 0.05) return;
+    slide.addShape("rect", { x: from, y: top, w: to - from, h: headH, fill: { color: i % 2 ? "E6F4F3" : "D4EDEB" }, line: { color: "FFFFFF", width: 1 } });
+    if (to - from > 0.6) slide.addText(p.label, { x: from, y: top, w: to - from, h: headH, fontFace: FONT, fontSize: 9, bold: true, color: NAVY, align: "center", valign: "middle", fit: "shrink" });
+    slide.addShape("line", { x: from, y: top + headH, w: 0, h: rowH * g.rows.length, line: { color: LINE, width: 0.75 } });
+  });
+
+  g.rows.forEach((r, i) => {
+    const y = top + headH + i * rowH;
+    slide.addText(`${r.ref}  ${r.title}`, { x: 0.5, y, w: labelW - 0.1, h: rowH, fontFace: FONT, fontSize: 8.5, color: INK, valign: "middle", fit: "shrink" });
+    const from = x(r.startDay);
+    const to = x(r.endDay + 1);
+    slide.addShape("rect", { x: from, y: y + rowH * 0.2, w: Math.max(0.05, to - from), h: rowH * 0.6, fill: { color: barColor[r.priority] ?? TEAL }, line: { color: "FFFFFF", width: 0.5 } });
+  });
+
+  // Day 1 (completion) marker.
+  const day1 = x(0);
+  slide.addShape("line", { x: day1, y: top, w: 0, h: headH + rowH * g.rows.length, line: { color: NAVY, width: 1.5, dashType: "dash" } });
+
+  const legend = `Red = critical, amber = high, teal = normal priority. Dashed line = Day 1 (completion).${g.hidden ? ` ${g.hidden} lower-priority activities not drawn.` : ""}`;
+  if (g.rows.length === 0) slide.addText(`Activities: ${DRAFT}`, { x: left, y: 3.4, w: width, h: 0.5, fontFace: FONT, fontSize: 14, italic: true, color: WARNING, align: "center" });
+  slide.addText(legend, { x: 0.5, y: 6.6, w: 12.3, h: 0.4, fontFace: FONT, fontSize: 9, italic: true, color: MUTED });
+}
+
 function tilesSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   content.values.forEach((v, i) => {
     const x = 0.5 + (i % 3) * 4.2;
@@ -124,7 +192,9 @@ export async function buildPptx(slides: SlideContent[], info: DeckInfo): Promise
     if (content.layout === "facts") factsSlide(slide, content);
     if (content.layout === "periods") periodsSlide(slide, content);
     if (content.layout === "tiles") tilesSlide(slide, content);
-    slide.addNotes(notes(content.values));
+    if (content.layout === "table") tableSlide(slide, content);
+    if (content.layout === "gantt") ganttSlide(slide, content);
+    slide.addNotes(content.notes ? content.notes.join("\n") : notes(content.values));
   }
   return (await pptx.write({ outputType: "nodebuffer" })) as Buffer;
 }

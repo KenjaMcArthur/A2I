@@ -22,7 +22,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <div className="flex min-w-0 flex-1">
             <main className="min-w-0 flex-1">{children}</main>
-            <AskA2ikPanel />
+            {/* The panel reads the URL (usePathname) to follow the current acquisition. */}
+            <Suspense fallback={null}>
+              <AskA2ikPanel />
+            </Suspense>
           </div>
         </AskA2ikProvider>
       </body>

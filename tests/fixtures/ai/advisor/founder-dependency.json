@@ -1,0 +1,23 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-15: recorded answers for suggested questions). Prompt advisor-answer.v1. Used only if every cited record is approved and visible to the person asking; otherwise Ask A2IK falls back to evidence search.",
+  "model": "recorded-fixture",
+  "output": {
+    "paragraphs": [
+      {
+        "text": "Dependence is high. The CEO manages the 20 largest customer relationships and approves every price change, and only the CTO fully understands the legacy payroll engine.",
+        "sources": [
+          "finding:CEO holds the largest customer relationships and all pricing decisions",
+          "finding:Single point of knowledge for the legacy payroll engine"
+        ]
+      },
+      {
+        "text": "The founders offer 12 months after completion, against the 18 months assumed in the thesis, which makes this the top people risk.",
+        "sources": [
+          "risk:Founder transition shorter than the thesis assumes",
+          "risk:Loss of key customer relationships if the CEO steps back"
+        ]
+      }
+    ],
+    "uncertainty": "The records don't show any retention agreements yet; that is an open due diligence question."
+  }
+}
