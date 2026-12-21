@@ -63,3 +63,20 @@ describe("investment envelope", () => {
     expect(() => investmentEnvelope({ planCosts: [], initiatives: [], contingencyPct: 150 })).toThrow(RangeError);
   });
 });
+
+describe("Atlas growth workshop answer key (worked by hand)", async () => {
+  const key = (await import("../../test-data/project-atlas/expected-results/08-growth-workshop-notes.json")).default;
+  const { paybackMonth: pb, roi3Year: roi, sixMonthBenefit: six, runRateEbitda: rr, revenueToEbitda: r2e } = await import("@/modules/finance");
+  it("reporting automation: payback month 27, ROI 28.2%, £6,000 in six months", () => {
+    const c = key.opportunities[3].cases.BASE;
+    const expected = key.opportunities[3].baseResults!;
+    expect([pb(c).value, roi(c).value, six(c).value, rr(c).value]).toEqual([expected.paybackMonth, expected.roi3YearPct, expected.sixMonthBenefit, expected.runRateEbitda]);
+  });
+  it("HR cross-sell at a 73% margin: £55,188 a year of EBITDA, payback month 16", () => {
+    const o = key.opportunities[0];
+    const ebitda = r2e(o.cases.BASE.annualBenefit, key.grossMarginPct).value!;
+    expect(ebitda).toBe(o.baseResults!.annualEbitdaBenefit);
+    const c = { ...o.cases.BASE, annualBenefit: ebitda };
+    expect([pb(c).value, six(c).value]).toEqual([o.baseResults!.paybackMonth, o.baseResults!.sixMonthBenefit]);
+  });
+});

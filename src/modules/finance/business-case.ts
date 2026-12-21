@@ -45,8 +45,8 @@ export function rampFraction(month: number, startMonth: number, rampMonths: numb
   return Math.min(1, (month - startMonth + 1) / Math.max(1, rampMonths));
 }
 
-/** The month-by-month cash profile over 36 months, in whole pounds. */
-export function cashProfile(c: CaseInputs): MonthRow[] {
+/** Exact (unrounded) monthly figures. Totals are added up from these and rounded once, at the end. */
+function exactProfile(c: CaseInputs): MonthRow[] {
   checkCase(c);
   const rows: MonthRow[] = [];
   let cumulative = 0;
@@ -56,22 +56,27 @@ export function cashProfile(c: CaseInputs): MonthRow[] {
     const benefit = (c.annualBenefit / 12) * rampFraction(month, c.benefitStartMonth, c.rampMonths);
     const cost = oneOff + recurring;
     cumulative += benefit - cost;
-    rows.push({ month, cost: round(cost, 0), benefit: round(benefit, 0), net: round(benefit - cost, 0), cumulative: round(cumulative, 0) });
+    rows.push({ month, cost, benefit, net: benefit - cost, cumulative });
   }
   return rows;
+}
+
+/** The month-by-month cash profile over 36 months, shown in whole pounds. */
+export function cashProfile(c: CaseInputs): MonthRow[] {
+  return exactProfile(c).map((r) => ({ month: r.month, cost: round(r.cost, 0), benefit: round(r.benefit, 0), net: round(r.net, 0), cumulative: round(r.cumulative, 0) }));
 }
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 /** First month in which the cumulative net cash is back to zero or above. Null if not within 36 months. */
 export function paybackMonth(c: CaseInputs): Calculation {
-  const rows = cashProfile(c);
+  const rows = exactProfile(c);
   const base = { metric: "Payback", unit: "count" as const, formula: "first month where cumulative (benefit - cost) ≥ 0", inputs: { oneOffCost: c.oneOffCost, annualBenefit: c.annualBenefit } };
   if (c.oneOffCost === 0 && c.recurringCostPerYear === 0) return { ...base, value: 0, note: "No cost, so nothing to pay back." };
   // Payback is reached once the cumulative position has been negative and returns to zero or above.
   let wasNegative = false;
   for (const r of rows) {
-    if (r.cumulative < 0) wasNegative = true;
+    if (r.cumulative < -0.005) wasNegative = true; // ignore floating-point dust below half a penny
     else if (wasNegative) return { ...base, value: r.month };
   }
   return { ...base, value: null, note: "Not paid back within 36 months." };
@@ -79,9 +84,9 @@ export function paybackMonth(c: CaseInputs): Calculation {
 
 /** Return on investment over 36 months: (total benefit - total cost) / total cost. */
 export function roi3Year(c: CaseInputs): Calculation {
-  const rows = cashProfile(c);
-  const benefit = sum(rows.map((r) => r.benefit));
-  const cost = sum(rows.map((r) => r.cost));
+  const rows = exactProfile(c);
+  const benefit = round(sum(rows.map((r) => r.benefit)), 0);
+  const cost = round(sum(rows.map((r) => r.cost)), 0);
   const base = { metric: "3-year ROI", unit: "%" as const, formula: "(total benefit - total cost) / total cost × 100, months 1 to 36", inputs: { totalBenefit: benefit, totalCost: cost } };
   if (cost === 0) return { ...base, value: null, note: "ROI needs a cost." };
   return { ...base, value: round(((benefit - cost) / cost) * 100) };
@@ -89,7 +94,7 @@ export function roi3Year(c: CaseInputs): Calculation {
 
 /** Benefit realised in months 1 to 6 (the six-month plan), to set against the annual run-rate. */
 export function sixMonthBenefit(c: CaseInputs): Calculation {
-  const value = sum(cashProfile(c).slice(0, 6).map((r) => r.benefit));
+  const value = round(sum(exactProfile(c).slice(0, 6).map((r) => r.benefit)), 0);
   return { metric: "Benefit realised in first six months", unit: "GBP", formula: "sum of monthly benefit, months 1 to 6", inputs: { annualBenefit: c.annualBenefit, benefitStartMonth: c.benefitStartMonth, rampMonths: c.rampMonths }, value };
 }
 

@@ -21,7 +21,7 @@
     "setup": "pnpm db:up && prisma migrate deploy && pnpm db:seed",
     "postinstall": "prisma generate",
     "eval:atlas": "tsx scripts/eval-atlas.ts",
-    "atlas:generate": "tsx scripts/generate-atlas-im.ts && tsx scripts/generate-atlas-financials.ts && tsx scripts/generate-atlas-qa.ts && tsx scripts/generate-atlas-thesis.ts && tsx scripts/generate-atlas-dd-notes.ts && tsx scripts/generate-atlas-spa.ts",
+    "atlas:generate": "tsx scripts/generate-atlas-im.ts && tsx scripts/generate-atlas-financials.ts && tsx scripts/generate-atlas-qa.ts && tsx scripts/generate-atlas-thesis.ts && tsx scripts/generate-atlas-dd-notes.ts && tsx scripts/generate-atlas-spa.ts && tsx scripts/generate-atlas-growth.ts",
     "demo:add-director": "tsx scripts/demo-add-director.ts"
   },
   "dependencies": {
