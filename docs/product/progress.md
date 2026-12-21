@@ -8,7 +8,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
-| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container (21 Dec 2026); not yet checked on Kenja's PC |
+| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
@@ -61,6 +61,7 @@ picture, so every bar can be moved or edited after export.
 
 **Tests performed** (21 Dec 2026, development container): lint and type check clean; 166 unit and integration tests
 passed (17 files); 6 of 6 browser tests passed; screenshots and the exported PowerPoint checked by eye.
+21 Dec 2026, Kenja's PC: migration applied; `pnpm check` 166 of 166 passed, `pnpm test:e2e` 6 of 6 passed.
 
 **Acceptance criteria (from the plan)**
 
@@ -71,7 +72,7 @@ passed (17 files); 6 of 6 browser tests passed; screenshots and the exported Pow
 | Only the Portfolio Director approves the mandate, accepts a risk or approves the plan; all audited | Verified |
 | Slides use approved records only | Verified |
 | `pnpm check` and e2e pass in the container | Verified |
-| `pnpm check` and e2e pass on Kenja's PC | Not yet checked |
+| `pnpm check` and e2e pass on Kenja's PC | Verified |
 
 **Known limitations.** The obligations come from a recorded answer for one synthetic document; real AI accuracy is
 unmeasured (no paid API use). Validation is a business check, not legal advice. Readiness items, gate rules and the
@@ -79,7 +80,7 @@ unmeasured (no paid API use). Validation is a business check, not legal advice. 
 Cost and resource assessment is deferred to M5. Stakeholders arrive with collaboration (M6). The Gantt shows at most 16
 activities (critical first) and notes how many are left out.
 
-**Next.** Check part 2 on Kenja's PC, merge the milestone pull requests in order, then milestone 5 (growth and economics).
+**Next.** Merge the milestone pull requests in order, then milestone 5 (growth and economics).
 
 ## Milestone 4 part 1 report
 
