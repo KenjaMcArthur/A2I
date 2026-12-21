@@ -1,4 +1,4 @@
-import specsJson from "../../../library/slides/executive-deck.v2.json";
+import specsJson from "../../../library/slides/executive-deck.v3.json";
 import type { Assessment } from "@/modules/assessment/queries";
 import { PRIORITY_WORKSTREAMS, maturityLabel, workstreamName } from "@/modules/assessment/library";
 import { DRAFT, type SlideContent, type TableRow } from "./deck-data";
@@ -16,6 +16,14 @@ const spec = (n: number) => SPECS.get(n)!;
 const KIND_LABEL = { RATIONALE: "Rationale", OBJECTIVE: "Objective", ASSUMPTION: "Assumption" } as const;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const source = (c: { documentTitle: string; locator: string }[]) => c.map((x) => `${x.documentTitle}, ${x.locator}`).join("; ");
+
+/** Which approved objectives the 100-day plan addresses (an activity was generated from them). Counted by code. */
+function planFootnote(approved: Assessment["thesis"]): string {
+  const objectives = approved.filter((t) => t.kind === "OBJECTIVE");
+  const inPlan = objectives.filter((t) => t.inPlan).length;
+  if (inPlan === objectives.length) return `Every objective is addressed by at least one activity in the 100-day plan.`;
+  return `${inPlan} of ${objectives.length} objectives are addressed by the 100-day plan so far.`;
+}
 
 function thesisSlide(a: Assessment): SlideContent {
   const s = spec(3);
@@ -37,7 +45,7 @@ function thesisSlide(a: Assessment): SlideContent {
       columns: ["Type", "Thesis item", "Success measure"],
       widths: [1.8, 5.6, 4.9],
       rows: rows.length ? rows : [{ cells: ["", DRAFT, ""], approved: false }],
-      footnote: objectives > 0 ? "No objective is yet addressed by an integration or growth plan (plans arrive in milestone 4)." : undefined,
+      footnote: objectives > 0 ? planFootnote(approved) : undefined,
     },
     notes: ["Sources (approved thesis items only):", ...approved.map((t) => `- ${KIND_LABEL[t.kind]}: ${t.title}. Source: ${source(t.citations)}.`)],
   };

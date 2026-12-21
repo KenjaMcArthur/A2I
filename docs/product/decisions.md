@@ -16,7 +16,7 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | D-09 | Sequence | M2 delivers a three-slide deck; read-only Ask A2IK in M3 | Approved | 2026-12-16 |
 | D-10 | Processing | Synchronous document processing with a status field; no job queue | Approved | 2026-12-16 |
 | D-11 | AI model for extraction and the advisor | Recorded answers only for now (free; no AI API calls). Claude adapter kept behind the provider interface; a local model or free-tier provider can be added later. Real AI accuracy is unmeasured | Approved | 2026-12-16 |
-| D-12 | Risk thresholds and the 7 approval gates | Risk bands applied in M3 as illustrative defaults (1-6 Low, 7-14 Medium, 15-25 High; escalate if High or urgency 5), shown as unvalidated everywhere they appear. Approval gates: M4 | Open | |
+| D-12 | Risk thresholds and the 7 approval gates | Risk bands applied in M3 as illustrative defaults (1-6 Low, 7-14 Medium, 15-25 High; escalate if High or urgency 5), shown as unvalidated everywhere they appear. Approval gates implemented in M4 part 2 as 7 code-checked gates (critical gaps, risks, mandatory activities, owners, dates, success criteria, Portfolio Director approval); also illustrative until validated | Open | |
 | D-13 | Demo hosting | Local only for now | Open | |
 | D-14 | Permanent product name | A2IK is the working name | Open | |
 | D-15 | How Ask A2IK answers without paid AI | Evidence search over approved records, plus recorded answers for suggested questions that are shown only if every cited record is approved and visible to the asker. No local model | Approved | 2026-12-18 |
@@ -57,3 +57,7 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | 2026-12-21 | M4: regeneration adds new activities, refreshes untouched ones, keeps edited or removed ones as the person left them, and flags (does not delete) activities whose source no longer qualifies. Manual activities are never touched. |
 | 2026-12-21 | M4: dependency loops are refused; an activity starting before its prerequisite ends is allowed but flagged. Removing an activity removes its dependencies; mandatory activities can only be removed by a Portfolio Director. |
 | 2026-12-21 | M4: only a Portfolio Director approves mandate items and operating model decisions (PRD roles). There is no team management screen yet, so `pnpm demo:add-director` adds the fictional Portfolio Director for demos. |
+| 2026-12-21 | M4 part 2: obligations live in Business Analysis; Day 1, handover and approval in Integration; deal milestones on the overview (PRD navigation). |
+| 2026-12-21 | M4 part 2: once a plan exists, a new completion date is a proposal that a person accepts or rejects; recording "Completed" on another day proposes the same. |
+| 2026-12-21 | M4 part 2: plan approval is tied to a hash of activities, dependencies and completion date; any change needs approval again. Gate 1 combines critical DD questions and critical Day 1 items. Accepting a risk is a separate Portfolio Director action from approving it. |
+| 2026-12-21 | M4 part 2: deck spec v3 follows the PRD's 27-slide numbering (financial 5, commercial 6). Slides 16 and 17 stay draft until the current plan is approved. The Gantt uses native shapes so it stays editable. |

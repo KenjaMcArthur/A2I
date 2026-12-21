@@ -1,5 +1,15 @@
 # Changelog
 
+## Milestone 4 part 2: closing and sign-off (21 Dec 2026)
+
+- Synthetic draft SPA extract; obligations proposed with code-checked quotes and validated by a person; validated ones become plan activities.
+- Day 1 readiness checklist (14 starter items, 8 critical) with evidence rules.
+- Deal milestones and completion date changes, proposed and accepted by a person.
+- M&A handover built from approved records, acknowledged by the Integration Manager.
+- Seven approval gates; Portfolio Director risk acceptance and plan approval.
+- Deck v3: PRD slide numbering and integration slides 4, 11, 12, 14, 16 (editable Gantt) and 17.
+- Tests: 166 unit and integration, 6 end-to-end.
+
 ## Milestone 4 part 1: integration plan (21 Dec 2026)
 
 - Planning library: starter mandate items, operating model approaches, activity rules and plan phases.

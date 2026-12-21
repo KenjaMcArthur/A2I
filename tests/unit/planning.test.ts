@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { dayToDate, endDay, scheduleConflicts, wouldCreateCycle } from "@/modules/planning/dependencies";
-import { fillTemplate, generatePlan, maturityGap, riskNeedsActivity, type ApprovedRisk, type PlanInputs } from "@/modules/planning/generate";
+import { fillTemplate, generatePlan, maturityGap, obligationEndDay, riskNeedsActivity, type ApprovedRisk, type PlanInputs } from "@/modules/planning/generate";
+import { evaluateGates, type GateInputs } from "@/modules/planning/gates";
+import { criticalGaps, isResolved, readinessSummary } from "@/modules/planning/readiness";
 import { MANDATE_LIBRARY, PHASES, RULES, phaseForDay } from "@/modules/planning/library";
 
 const noImpacts = { impactFinancial: null, impactOperational: null, impactLegal: null, impactTechnology: null, impactReputation: null, impactPeople: null, impactStrategic: null };
@@ -175,5 +177,89 @@ describe("plan generation (deterministic rules, no AI)", () => {
       expect(`${act.title} ${act.description ?? ""} ${act.successCriteria} ${act.ownerRole}`).not.toMatch(/[{}]/);
       expect(act.startDay + act.durationDays - 1).toBeLessThanOrEqual(130);
     }
+  });
+});
+
+describe("obligations in the plan engine", () => {
+  const ob = (over: Partial<import("@/modules/planning/generate").ApprovedObligation>) => ({
+    id: "o1", kind: "POST_CLOSE" as const, title: "Replace guarantee.", detail: "Replace it.", workstream: "WS01", discretionary: false, deadlineText: "Within 30 days after Completion", dueDay: 30, ownerRole: null, ...over,
+  });
+
+  it("ends the activity on the deadline, or the default for its kind, kept inside the plan window", () => {
+    expect(obligationEndDay({ kind: "POST_CLOSE", dueDay: 30 })).toBe(30);
+    expect(obligationEndDay({ kind: "CONDITION_PRECEDENT", dueDay: null })).toBe(-1);
+    expect(obligationEndDay({ kind: "COMMITMENT", dueDay: null })).toBe(100);
+    expect(obligationEndDay({ kind: "COMMITMENT", dueDay: 360 })).toBe(100);
+    expect(obligationEndDay({ kind: "PRE_CLOSE", dueDay: -60 })).toBe(-30);
+  });
+
+  it("plans mandatory obligations only", () => {
+    const plan = generatePlan({ ...empty, obligations: [ob({}), ob({ id: "o2", discretionary: true })] });
+    const acts = plan.filter((a) => a.sourceType === "OBLIGATION");
+    expect(acts).toHaveLength(1);
+    expect(acts[0]).toMatchObject({ startDay: 17, durationDays: 14, title: "Meet obligation: Replace guarantee", priority: "CRITICAL", mandatory: true });
+  });
+});
+
+describe("Day 1 readiness summary", () => {
+  const item = (over: Partial<{ critical: boolean; status: "READY" | "NOT_APPLICABLE" | "IN_PROGRESS" | "BLOCKED"; evidence: string | null }>) => ({
+    critical: true, status: "IN_PROGRESS" as const, ownerRole: "IT", evidence: null, escalation: null, ...over,
+  });
+
+  it("counts a critical item as resolved only when ready with evidence, or not applicable", () => {
+    expect(isResolved(item({ status: "READY" }))).toBe(false);
+    expect(isResolved(item({ status: "READY", evidence: "Signed" }))).toBe(true);
+    expect(isResolved(item({ critical: false, status: "READY" }))).toBe(true);
+    expect(isResolved(item({ status: "NOT_APPLICABLE" }))).toBe(true);
+    expect(readinessSummary([item({ status: "READY", evidence: "x" }), item({}), item({ status: "BLOCKED" })])).toMatchObject({ total: 3, resolved: 1, percent: 33, criticalOpen: 2, blocked: 1 });
+    expect(readinessSummary([]).percent).toBeNull();
+  });
+
+  it("lists what a critical item still lacks", () => {
+    expect(criticalGaps(item({}))).toEqual(["escalation route", "evidence"]);
+    expect(criticalGaps(item({ critical: false }))).toEqual([]);
+  });
+});
+
+describe("approval gates", () => {
+  const passing: GateInputs = {
+    ddStarted: true,
+    ddCriticalOpen: [],
+    readinessStarted: true,
+    readinessCriticalOpen: [],
+    risksAwaitingReview: 0,
+    seriousRisks: [{ title: "R1", accepted: false, hasActivity: true }],
+    required: [{ kind: "Objective", title: "O1", hasActivity: true }],
+    flaggedActivities: [],
+    activities: [{ ref: "A-001", ownerRole: "IM", successCriteria: "Done" }],
+    completionSet: true,
+    conflicts: 0,
+    dateChangeWaiting: false,
+    approvalCurrent: false,
+  };
+
+  it("has seven gates; only the approval fails when everything else is in place", () => {
+    const gates = evaluateGates(passing);
+    expect(gates.map((g) => g.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(gates.filter((g) => !g.passed).map((g) => g.key)).toEqual(["pd-approval"]);
+    expect(evaluateGates({ ...passing, approvalCurrent: true }).every((g) => g.passed)).toBe(true);
+  });
+
+  it("explains each failure", () => {
+    const gates = evaluateGates({
+      ...passing,
+      ddCriticalOpen: ["WS07-01"],
+      seriousRisks: [{ title: "R1", accepted: false, hasActivity: false }, { title: "R2", accepted: true, hasActivity: false }],
+      required: [{ kind: "Mandate", title: "Group reporting", hasActivity: false }],
+      activities: [{ ref: "A-001", ownerRole: " ", successCriteria: "" }],
+      conflicts: 2,
+    });
+    const byKey = Object.fromEntries(gates.map((g) => [g.key, g.problems]));
+    expect(byKey["critical-gaps"]).toEqual(["1 critical due diligence question is not closed: WS07-01"]);
+    expect(byKey.risks).toEqual(["High or escalated risks with neither a mitigation activity nor acceptance: R1"]);
+    expect(byKey.mandatory).toEqual(["No activity yet for: Mandate: Group reporting"]);
+    expect(byKey.owners).toEqual(["Activities without an owner: A-001"]);
+    expect(byKey.dates).toEqual(["2 activities start before a prerequisite finishes."]);
+    expect(byKey["success-criteria"]).toEqual(["Activities without success criteria: A-001"]);
   });
 });

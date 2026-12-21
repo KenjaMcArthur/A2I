@@ -43,8 +43,8 @@ test("the Excel financial pack is read by code, approved by a person, and appear
 
   // Presentation Studio: approved values appear, everything else is marked draft; the deck downloads.
   await page.getByRole("link", { name: "Presentation Studio" }).click();
-  await expect(page.getByTestId("slide-5")).toContainText("92%");
-  await expect(page.getByTestId("slide-5")).toContainText("Draft: data pending");
+  await expect(page.getByTestId("slide-6")).toContainText("92%");
+  await expect(page.getByTestId("slide-6")).toContainText("Draft: data pending");
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PowerPoint" }).click();
   expect((await download).suggestedFilename()).toBe("Project-Atlas-Finance-executive-deck.pptx");
