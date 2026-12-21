@@ -7,7 +7,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M0 Foundation | A running, empty, well-structured app | Verified (development container and Kenja's PC) |
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
-| M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container (recorded AI answers); Kenja's PC pending |
+| M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Proposed |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
@@ -62,6 +62,8 @@ and `06-dd-findings-notes.docx` from `test-data/project-atlas/synthetic-document
 **Tests performed** (18 Dec 2026, development container): lint and type check clean; 118 unit and integration tests
 passed (13 files); 4 end-to-end browser tests passed with no server errors logged; screenshots of the analysis page and
 Ask A2IK, and the exported deck rendered to images, checked by eye.
+21 Dec 2026, Kenja's PC (Windows 11, Docker Desktop): `pnpm check` 118 of 118 passed, `pnpm test:e2e` 4 of 4 passed,
+no server errors in the end-to-end log.
 
 **Acceptance criteria (from the plan)**
 
@@ -72,7 +74,7 @@ Ask A2IK, and the exported deck rendered to images, checked by eye.
 | Workstream completeness calculated by code and tested | Verified |
 | Ask A2IK never returns another acquisition's or a forbidden source, and never writes | Verified |
 | Slides 3, 8, 9, 10 approved records only, draft otherwise | Verified |
-| `pnpm check` and `pnpm test:e2e` pass in the container and on Kenja's PC | Container verified; Kenja's PC pending |
+| `pnpm check` and `pnpm test:e2e` pass in the container and on Kenja's PC | Verified |
 
 **Known limitations.** All AI output is recorded (D-11, D-15): proposals work only for the two new Atlas documents, and
 Ask A2IK writes full answers only for the four suggested questions. Real AI quality is unmeasured. Evidence search is
