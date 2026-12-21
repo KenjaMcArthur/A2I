@@ -8,11 +8,78 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M1 Document to profile | One document becomes approved, sourced facts | Verified with a recorded AI answer (container and Kenja's PC). Real AI accuracy unmeasured: no paid API use (Kenja, 16 Dec 2026) |
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
-| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) proposed |
+| M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container (21 Dec 2026); not yet checked on Kenja's PC |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 4 part 2 report
+
+**Objective.** Finish milestone 4: contractual obligations from a draft sale agreement (FR-20), Day 1 readiness
+(FR-22), deal milestones and completion date changes (FR-23), the M&A handover (FR-21), the seven approval gates
+(decision D-12) with Portfolio Director risk acceptance and plan approval, and the integration slides. Kenja asked to
+continue after trying part 1 (21 Dec 2026). Plan: [A2IK milestone 4 plan](https://claude.ai/artifact/B1hgwxQSNXh1cRmRdXnZJk).
+
+**Implementation plan followed.** Synthetic draft SPA extract and recorded AI answers → schema → services with unit and
+integration tests (obligations, readiness, stages, gates, handover) → pages → integration slides and an editable Gantt
+in the PowerPoint → browser test → docs.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Synthetic, fictional draft SPA extract (`07-draft-spa-extract.docx`) with an answer key and a recorded AI answer: 10 obligations | Verified | integration test against the answer key |
+| Obligations proposed from a transaction document; every quote checked by code; a person validates (or changes the deadline or owner with a note) or rejects | Verified | integration tests, e2e |
+| Validated, non-discretionary obligations become critical plan activities ending on their deadline (rule OBLIGATION-MEET) | Verified | unit and integration tests, e2e |
+| Day 1 readiness: 14-item original starter checklist (8 critical); a critical item is ready only with evidence; blocked or not applicable needs a reason | Verified | unit and integration tests, e2e |
+| Deal milestones recorded on the overview; completion on a different day, or a new completion date once a plan exists, proposes new plan dates that a person accepts or rejects | Verified | integration tests, e2e |
+| M&A handover built from approved records only; the Integration Manager acknowledges it; later changes are shown | Verified | integration tests, e2e |
+| Seven approval gates checked by code; only a Portfolio Director accepts a risk or approves the plan, and only when gates 1 to 6 pass; any later plan change needs approval again | Verified | unit and integration tests; e2e checks gates and the disabled button (the full approval path is covered by the integration test, not the browser test) |
+| Deck renumbered to the PRD outline (financial performance now slide 5, commercial slide 6) and six integration slides: 4 milestones and commitments, 11 mandate, 12 operating model, 14 Day 1 readiness, 16 100-day roadmap (Gantt from native, editable shapes), 17 workstream priorities | Verified | 6 unit tests, deck integration tests, e2e; PowerPoint opened in LibreOffice and checked by eye |
+| Slides 16 and 17 stay draft until the Portfolio Director has approved the current plan | Verified | unit tests |
+
+**Files.** New: `scripts/generate-atlas-spa.ts`, the SPA document, answer key and fixture; `src/ai/prompts/propose-obligations.v1.ts`;
+`library/integration/day1-readiness.v1.json`; `src/modules/planning/{obligations,readiness,stages,gates,handover}.ts`;
+`src/modules/presentation/integration-slides.ts`; `library/slides/executive-deck.v3.json` (was v2);
+`src/app/acquisitions/[id]/analysis/obligation-controls.tsx`, `integration/closing-controls.tsx`, `stage-recorder.tsx`;
+migration `*_closing_and_signoff`; tests `tests/integration/closing.test.ts`, `tests/unit/integration-slides.test.ts`,
+`tests/e2e/milestone-4b.spec.ts`. Changed: activity rules, plan engine, actions, Business Analysis, Integration and
+overview pages, Presentation Studio, PowerPoint builder, deck tests.
+
+**Technical explanation.** Obligations follow the same pattern as milestone 1 facts: the AI (here a recorded answer)
+proposes, code checks every quote against the stored text, and a person decides. The gates are a pure function over
+plain inputs, so each rule is unit tested without a database. Plan approval stores a fingerprint (a hash) of the
+activities, dependencies and completion date; if any of them change, the fingerprint no longer matches and the plan
+must be approved again. The Gantt on slide 16 is drawn with ordinary PowerPoint rectangles and lines rather than a
+picture, so every bar can be moved or edited after export.
+
+**Dependencies added.** None.
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, then `pnpm dev`. Upload
+`test-data/project-atlas/synthetic-documents/07-draft-spa-extract.docx`, then Business Analysis → Obligations.
+
+**Tests performed** (21 Dec 2026, development container): lint and type check clean; 166 unit and integration tests
+passed (17 files); 6 of 6 browser tests passed; screenshots and the exported PowerPoint checked by eye.
+
+**Acceptance criteria (from the plan)**
+
+| Criterion | Status |
+| --- | --- |
+| Every approved objective, mandate requirement and validated obligation has an activity or is flagged | Verified (gate 3) |
+| Gates are checked by code; the plan can't be approved while a gate fails | Verified |
+| Only the Portfolio Director approves the mandate, accepts a risk or approves the plan; all audited | Verified |
+| Slides use approved records only | Verified |
+| `pnpm check` and e2e pass in the container | Verified |
+| `pnpm check` and e2e pass on Kenja's PC | Not yet checked |
+
+**Known limitations.** The obligations come from a recorded answer for one synthetic document; real AI accuracy is
+unmeasured (no paid API use). Validation is a business check, not legal advice. Readiness items, gate rules and the
+"High or escalated risk" threshold are illustrative defaults (D-12 stays open until a practitioner validates them).
+Cost and resource assessment is deferred to M5. Stakeholders arrive with collaboration (M6). The Gantt shows at most 16
+activities (critical first) and notes how many are left out.
+
+**Next.** Check part 2 on Kenja's PC, merge the milestone pull requests in order, then milestone 5 (growth and economics).
 
 ## Milestone 4 part 1 report
 
