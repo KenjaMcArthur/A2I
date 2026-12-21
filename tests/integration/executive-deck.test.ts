@@ -48,14 +48,15 @@ async function approve(fieldKeys: string[]) {
 
 async function slideXml(file: Buffer) {
   const zip = await JSZip.loadAsync(file);
-  const names = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort();
+  const names = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
+  names.sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0])); // slide10 after slide9, not after slide1
   return Promise.all(names.map((n) => zip.files[n].async("string")));
 }
 
-describe("executive deck (slides 2, 4, 5 from the company profile)", () => {
+describe("executive deck (slides 2, 5, 6 from the company profile)", () => {
   it("with nothing approved, every slide is draft and shows no figures", async () => {
     const slides = await getDeckPreview(users.im.id, acquisitionId);
-    expect(slides.map((s) => s.number)).toEqual([2, 3, 4, 5, 8, 9, 10]);
+    expect(slides.map((s) => s.number)).toEqual([2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17]);
     expect(slides.every((s) => s.isDraft)).toBe(true);
     expect(slides[0].title).toBe("Company overview");
     const shown = slides.flatMap((s) => [...s.values.map((v) => v.display), ...(s.table?.rows.filter((r) => r.approved).flatMap((r) => r.cells) ?? [])]);
@@ -65,7 +66,7 @@ describe("executive deck (slides 2, 4, 5 from the company profile)", () => {
   it("uses approved facts only, with conclusion titles once their figures are approved", async () => {
     await approve(["revenue", "revenue_growth_pct", "gross_profit", "ebitda", "ebitda_margin_pct"]);
     const slides = await getDeckPreview(users.im.id, acquisitionId);
-    const [overview, finance, commercial] = [2, 4, 5].map((n) => slides.find((s) => s.number === n)!);
+    const [overview, finance, commercial] = [2, 5, 6].map((n) => slides.find((s) => s.number === n)!);
 
     expect(finance.isDraft).toBe(false);
     expect(finance.periods).toEqual(["FY2024", "FY2025"]);
@@ -83,18 +84,18 @@ describe("executive deck (slides 2, 4, 5 from the company profile)", () => {
     const { file, fileName } = await exportDeck(users.im.id, acquisitionId);
     expect(fileName).toBe("Project-Atlas-executive-deck.pptx");
 
-    const xml = await slideXml(file); // files are in slide order: 2, 3, 4, 5, 8, 9, 10
-    expect(xml).toHaveLength(7);
-    const [s2, , s4, s5] = xml;
+    const xml = await slideXml(file); // files are in slide order: 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17
+    expect(xml).toHaveLength(13);
+    const [s2, , , s5, s6] = xml;
     expect(s2).toContain(DRAFT);
-    expect(s4).toContain("£5,200,000");
-    expect(s4).toContain("<c:chart"); // a native chart reference (editable in PowerPoint)
-    expect(s5).toContain("92%");
-    expect(s5).toContain(DRAFT); // recurring revenue % etc. not approved yet
-    expect(s4).not.toContain("9,800,000");
+    expect(s5).toContain("£5,200,000");
+    expect(s5).toContain("<c:chart"); // a native chart reference (editable in PowerPoint)
+    expect(s6).toContain("92%");
+    expect(s6).toContain(DRAFT); // recurring revenue % etc. not approved yet
+    expect(s5).not.toContain("9,800,000");
 
     const zip = await JSZip.loadAsync(file);
-    const notes = await zip.files[Object.keys(zip.files).find((n) => /notesSlide3\.xml$/.test(n))!].async("string");
+    const notes = await zip.files[Object.keys(zip.files).find((n) => /notesSlide4\.xml$/.test(n))!].async("string");
     expect(notes).toContain("P&amp;L!A10:D10");
 
     expect(await db.auditEvent.count({ where: { acquisitionId, action: "deck.exported" } })).toBe(1);

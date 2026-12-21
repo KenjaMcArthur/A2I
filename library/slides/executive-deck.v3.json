@@ -1,6 +1,6 @@
 {
-  "version": "executive-deck.v2",
-  "description": "Slide specifications for the executive PowerPoint. Each slide reads approved facts only. A title template is filled only when every field it names is approved; otherwise the fallback title is used and the slide is marked as draft. Assessment slides (3, 8, 9, 10) read approved thesis items, maturity ratings and risks, and accepted due diligence answers; their content rules are in src/modules/presentation/assessment-slides.ts.",
+  "version": "executive-deck.v3",
+  "description": "Slide specifications for the executive PowerPoint. Each slide reads approved facts only. A title template is filled only when every field it names is approved; otherwise the fallback title is used and the slide is marked as draft. Assessment slides (3, 8, 9, 10) read approved thesis items, maturity ratings and risks, and accepted due diligence answers; their content rules are in src/modules/presentation/assessment-slides.ts. v3 (milestone 4): numbering aligned with the PRD's 27-slide outline (financial performance is now slide 5, commercial slide 6), and integration slides 4, 11, 12, 14, 16 and 17 read approved integration records; their rules are in src/modules/presentation/integration-slides.ts.",
   "slides": [
     {
       "number": 2,
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "number": 4,
+      "number": 5,
       "key": "financial-performance",
       "layout": "periods",
       "fallbackTitle": "Financial performance",
@@ -43,7 +43,7 @@
       }
     },
     {
-      "number": 5,
+      "number": 6,
       "key": "commercial-performance",
       "layout": "tiles",
       "fallbackTitle": "Commercial performance",
@@ -78,6 +78,38 @@
       "number": 10,
       "key": "outstanding-due-diligence",
       "fallbackTitle": "Outstanding due diligence"
+    }
+  ],
+  "integrationSlides": [
+    {
+      "number": 4,
+      "key": "milestones-and-commitments",
+      "fallbackTitle": "Milestones and commitments"
+    },
+    {
+      "number": 11,
+      "key": "integration-mandate",
+      "fallbackTitle": "Integration principles and mandate"
+    },
+    {
+      "number": 12,
+      "key": "target-operating-model",
+      "fallbackTitle": "Target operating model"
+    },
+    {
+      "number": 14,
+      "key": "day-1-readiness",
+      "fallbackTitle": "Day 1 readiness"
+    },
+    {
+      "number": 16,
+      "key": "100-day-roadmap",
+      "fallbackTitle": "100-day roadmap"
+    },
+    {
+      "number": 17,
+      "key": "workstream-priorities",
+      "fallbackTitle": "Workstream priorities"
     }
   ]
 }

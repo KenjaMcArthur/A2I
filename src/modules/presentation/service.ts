@@ -5,12 +5,33 @@ import { buildDeckContent, DECK_VERSION } from "./deck-data";
 import { buildPptx } from "./build-pptx";
 import { buildAssessmentSlides } from "./assessment-slides";
 import { getAssessment } from "@/modules/assessment/queries";
+import { getIntegration } from "@/modules/planning/queries";
+import { getObligations } from "@/modules/planning/obligations";
+import { getReadiness } from "@/modules/planning/readiness";
+import { getGates } from "@/modules/planning/gates";
+import { buildIntegrationSlides } from "./integration-slides";
 
 
 /** Slide content for the Presentation Studio preview and the export (approved records only), in slide order. */
 export async function getDeckPreview(actorId: string, acquisitionId: string) {
-  const [profile, assessment] = await Promise.all([getProfile(actorId, acquisitionId), getAssessment(actorId, acquisitionId)]);
-  return [...buildDeckContent(profile), ...buildAssessmentSlides(assessment)].sort((a, b) => a.number - b.number);
+  const [profile, assessment, integration, obligations, readiness, gates] = await Promise.all([
+    getProfile(actorId, acquisitionId),
+    getAssessment(actorId, acquisitionId),
+    getIntegration(actorId, acquisitionId),
+    getObligations(actorId, acquisitionId),
+    getReadiness(actorId, acquisitionId),
+    getGates(actorId, acquisitionId),
+  ]);
+  const integrationSlides = buildIntegrationSlides({
+    completion: integration.completion,
+    mandate: integration.mandate,
+    tom: integration.tomRows,
+    activities: integration.plan,
+    obligations,
+    readiness: readiness.items,
+    planApproval: gates.lastApproval,
+  });
+  return [...buildDeckContent(profile), ...buildAssessmentSlides(assessment), ...integrationSlides].sort((a, b) => a.number - b.number);
 }
 
 /** Build the PowerPoint file. Any member may export; every export is recorded in the audit log. */

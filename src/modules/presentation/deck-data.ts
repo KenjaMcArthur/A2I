@@ -1,7 +1,8 @@
-import specsJson from "../../../library/slides/executive-deck.v2.json";
+import specsJson from "../../../library/slides/executive-deck.v3.json";
 import type { Profile } from "@/modules/knowledge-base/profile";
 import { formatNumber } from "@/modules/knowledge-base/values";
 import { getField } from "@/modules/profile-fields/catalogue";
+import type { GanttContent } from "./integration-slides";
 
 /**
  * Turns the company profile into slide content. Product rule 4: only APPROVED facts are used.
@@ -39,7 +40,7 @@ export type TableRow = { cells: string[]; approved: boolean; tone?: "critical" |
 export type SlideContent = {
   number: number;
   key: string;
-  layout: SlideSpec["layout"] | "table";
+  layout: SlideSpec["layout"] | "table" | "gantt";
   title: string;
   isDraft: boolean; // true if any value is missing or unapproved
   values: SlideValue[]; // for "periods" layout: one per field and period
@@ -47,6 +48,8 @@ export type SlideContent = {
   chart?: { fields: string[] };
   /** For "table" slides (milestone 3 assessment slides). */
   table?: { columns: string[]; widths: number[]; rows: TableRow[]; footnote?: string };
+  /** For the "gantt" layout (slide 16, the 100-day roadmap). */
+  gantt?: GanttContent;
   /** Speaker notes lines; when absent, notes are built from `values`. */
   notes?: string[];
 };
