@@ -12,7 +12,7 @@ export default async function globalSetup() {
   const client = new Client({ connectionString: url });
   await client.connect();
   await client.query(
-     'TRUNCATE "Session", "PlanApproval", "HandoverAcknowledgement", "PlanDateChange", "StageEvent", "ReadinessItem", "Obligation", "ActivityDependency", "Activity", "MandateItem", "TomDecision", "Citation", "_DdQuestionToFact", "DdQuestion", "ThesisItem", "Risk", "Finding", "MaturityAssessment", "ReviewDecision", "Evidence", "Fact", "ExtractionRun", "DocumentChunk", "DocumentVersion", "Document", "AuditEvent", "AcquisitionMember", "Acquisition", "User", "Organisation" RESTART IDENTITY CASCADE',
+     'TRUNCATE "Session", "EnvelopeApproval", "BusinessCase", "Opportunity", "PlanApproval", "HandoverAcknowledgement", "PlanDateChange", "StageEvent", "ReadinessItem", "Obligation", "ActivityDependency", "Activity", "MandateItem", "TomDecision", "Citation", "_DdQuestionToFact", "DdQuestion", "ThesisItem", "Risk", "Finding", "MaturityAssessment", "ReviewDecision", "Evidence", "Fact", "ExtractionRun", "DocumentChunk", "DocumentVersion", "Document", "AuditEvent", "AcquisitionMember", "Acquisition", "User", "Organisation" RESTART IDENTITY CASCADE',
   );
   await client.end();
 

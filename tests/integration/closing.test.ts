@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { FixtureProvider } from "@/ai/fixture";
 import { createAcquisition } from "@/modules/acquisitions/service";
 import { uploadDocument } from "@/modules/documents/service";
+import { approveEnvelope } from "@/modules/growth/economics";
 import { PlanningError } from "@/modules/planning/errors";
 import { acceptRisk, approvePlan, getGates } from "@/modules/planning/gates";
 import { acknowledgeHandover, getHandover } from "@/modules/planning/handover";
@@ -128,12 +129,12 @@ describe("approval gates, risk acceptance and plan approval", () => {
     });
   }
 
-  it("blocks approval until gates 1 to 6 pass, then lets only the Portfolio Director approve; changes need re-approval", async () => {
+  it("blocks approval until gates 1 to 7 pass, then lets only the Portfolio Director approve; changes need re-approval", async () => {
     const risk = await seriousRisk();
     await changeCompletionDate(users.im.id, acquisitionId, new Date("2027-03-31"), "Expected");
     await generateActivities(users.im.id, acquisitionId);
     let g = await getGates(users.pd.id, acquisitionId);
-    expect(g.gates.filter((x) => !x.passed).map((x) => x.number)).toEqual([1, 7]); // DD and Day 1 not started; not approved
+    expect(g.gates.filter((x) => !x.passed).map((x) => x.number)).toEqual([1, 6, 8]); // DD and Day 1 not started; no envelope; not approved
     await expect(approvePlan(users.pd.id, acquisitionId, "")).rejects.toThrow(/Failing: 1 Critical gaps resolved/);
 
     // Gate 1: no critical DD questions in this test, and every critical Day 1 item is ready or not applicable.
@@ -155,6 +156,11 @@ describe("approval gates, risk acceptance and plan approval", () => {
     await decideMandateItem(users.pd.id, acquisitionId, m.id, "APPROVED");
     expect((await getGates(users.pd.id, acquisitionId)).gates[2].passed).toBe(false);
     await generateActivities(users.im.id, acquisitionId);
+
+    // Gate 6: generated activities carry effort estimates; the Portfolio Director approves the investment envelope.
+    g = await getGates(users.pd.id, acquisitionId);
+    expect(g.gates.find((x) => x.key === "cost-resource")!.problems).toEqual(["The Portfolio Director hasn't approved the investment envelope (Value Creation)."]);
+    await approveEnvelope(users.pd.id, acquisitionId, "");
 
     g = await getGates(users.pd.id, acquisitionId);
     expect(g.readyForApproval).toBe(true);

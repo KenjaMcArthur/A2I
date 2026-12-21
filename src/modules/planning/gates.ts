@@ -6,10 +6,12 @@ import { requireAcquisitionAccess } from "@/security/access";
 import { scheduleConflicts } from "./dependencies";
 import { PlanningError } from "./errors";
 import { isResolved } from "./readiness";
+import { envelopeApprovalStatus } from "@/modules/growth/economics";
 
 /**
  * Approval gates for the 100-day plan (PRD "Approval gates", decision D-12). Each gate is checked by code from
- * the records; the Portfolio Director can approve the plan only when gates 1 to 6 pass, and gate 7 is that approval.
+ * the records; the Portfolio Director can approve the plan only when gates 1 to 7 pass, and gate 8 is that approval. Gate 6 (cost
+ * and resource) was added in milestone 5.
  * Approval is tied to the plan's content: any later change to activities, dependencies or the completion date
  * means the plan must be approved again.
  */
@@ -26,7 +28,9 @@ export type GateInputs = {
   /** Approved thesis objectives, mandatory mandate items and mandatory validated obligations. */
   required: { kind: string; title: string; hasActivity: boolean }[];
   flaggedActivities: string[];
-  activities: { ref: string; ownerRole: string | null; successCriteria: string }[];
+  activities: { ref: string; ownerRole: string | null; successCriteria: string; effortDays: number | null }[];
+  /** The investment envelope (milestone 5): null = never approved; current = nothing it covers changed since. */
+  envelopeApproval: { current: boolean } | null;
   completionSet: boolean;
   conflicts: number;
   dateChangeWaiting: boolean;
@@ -37,13 +41,14 @@ export type Gate = { number: number; key: string; label: string; passed: boolean
 
 const list = (items: string[], max = 5) => (items.length > max ? `${items.slice(0, max).join("; ")} and ${items.length - max} more` : items.join("; "));
 
-/** Pure function: the seven gates and what each still needs. Tested in tests/unit/planning.test.ts. */
+/** Pure function: the eight gates and what each still needs. Tested in tests/unit/planning.test.ts. */
 export function evaluateGates(i: GateInputs): Gate[] {
   const g = (number: number, key: string, label: string, problems: string[]): Gate => ({ number, key, label, passed: problems.length === 0, problems });
   const unhandled = i.seriousRisks.filter((r) => !r.accepted && !r.hasActivity).map((r) => r.title);
   const missing = i.required.filter((r) => !r.hasActivity).map((r) => `${r.kind}: ${r.title}`);
   const noOwner = i.activities.filter((a) => !a.ownerRole?.trim()).map((a) => a.ref);
   const noCriteria = i.activities.filter((a) => !a.successCriteria.trim()).map((a) => a.ref);
+  const noEffort = i.activities.filter((a) => a.effortDays === null).map((a) => a.ref);
   return [
     g(1, "critical-gaps", "Critical gaps resolved", [
       ...(i.ddStarted ? [] : ["Due diligence questionnaires haven't been started."]),
@@ -68,8 +73,16 @@ export function evaluateGates(i: GateInputs): Gate[] {
       ...(i.dateChangeWaiting ? ["A completion date change is waiting to be accepted or rejected."] : []),
       ...(i.conflicts ? [`${i.conflicts} activit${i.conflicts === 1 ? "y starts" : "ies start"} before a prerequisite finishes.`] : []),
     ]),
-    g(6, "success-criteria", "Success criteria defined", noCriteria.length ? [`Activities without success criteria: ${list(noCriteria, 8)}`] : []),
-    g(7, "pd-approval", "Portfolio Director approval", i.approvalCurrent ? [] : ["The Portfolio Director hasn't approved the current plan."]),
+    g(6, "cost-resource", "Cost and resource assessed", [
+      ...(noEffort.length ? [`Activities without an effort estimate: ${list(noEffort, 8)}`] : []),
+      ...(i.envelopeApproval === null
+        ? ["The Portfolio Director hasn't approved the investment envelope (Value Creation)."]
+        : i.envelopeApproval.current
+          ? []
+          : ["The investment envelope has changed since the Portfolio Director approved it."]),
+    ]),
+    g(7, "success-criteria", "Success criteria defined", noCriteria.length ? [`Activities without success criteria: ${list(noCriteria, 8)}`] : []),
+    g(8, "pd-approval", "Portfolio Director approval", i.approvalCurrent ? [] : ["The Portfolio Director hasn't approved the current plan."]),
   ];
 }
 
@@ -115,6 +128,7 @@ export async function loadGateInputs(acquisitionId: string): Promise<GateInputs>
     db.planApproval.findFirst({ where: { acquisitionId }, orderBy: { createdAt: "desc" } }),
     planContent(acquisitionId),
   ]);
+  const envelope = await envelopeApprovalStatus(acquisitionId);
   const covered = new Set(activities.filter((a) => a.sourceId).map((a) => `${a.sourceType}|${a.sourceId}`));
   return {
     ddStarted: questions.length > 0,
@@ -135,7 +149,8 @@ export async function loadGateInputs(acquisitionId: string): Promise<GateInputs>
       ...obligations.map((o) => ({ kind: "Obligation", title: o.title, hasActivity: covered.has(`OBLIGATION|${o.id}`) })),
     ],
     flaggedActivities: activities.filter((a) => a.sourceNoLongerApplies).map((a) => a.ref),
-    activities: activities.map((a) => ({ ref: a.ref, ownerRole: a.ownerRole, successCriteria: a.successCriteria })),
+    activities: activities.map((a) => ({ ref: a.ref, ownerRole: a.ownerRole, successCriteria: a.successCriteria, effortDays: a.effortDays })),
+    envelopeApproval: envelope ? { current: envelope.current } : null,
     completionSet: Boolean(acquisition.expectedCompletion),
     conflicts: scheduleConflicts(activities, edges).length,
     dateChangeWaiting: waitingDateChange > 0,
@@ -153,8 +168,8 @@ export async function getGates(actorId: string, acquisitionId: string) {
   const approver = approval ? await db.user.findUnique({ where: { id: approval.approvedById }, select: { name: true } }) : null;
   return {
     gates,
-    readyForApproval: gates.filter((x) => x.number < 7).every((x) => x.passed),
-    approved: gates[6].passed,
+    readyForApproval: gates.filter((x) => x.key !== "pd-approval").every((x) => x.passed),
+    approved: gates.find((x) => x.key === "pd-approval")!.passed,
     lastApproval: approval ? { at: approval.createdAt, by: approver?.name ?? "Unknown", note: approval.note, current: inputs.approvalCurrent } : null,
   };
 }
@@ -175,13 +190,13 @@ export async function acceptRisk(actorId: string, acquisitionId: string, riskId:
   await audit(acquisitionId, actorId, "risk.accepted", "Risk", riskId, { reason: reason.slice(0, 1000) });
 }
 
-/** The Portfolio Director approves the plan. Refused while any of gates 1 to 6 fails. */
+/** The Portfolio Director approves the plan. Refused while any of gates 1 to 7 fails. */
 export async function approvePlan(actorId: string, acquisitionId: string, note: string) {
   await requireAcquisitionAccess(actorId, acquisitionId, PD_ONLY);
   const gates = evaluateGates(await loadGateInputs(acquisitionId));
-  const failing = gates.filter((x) => x.number < 7 && !x.passed);
+  const failing = gates.filter((x) => x.key !== "pd-approval" && !x.passed);
   if (failing.length) throw new PlanningError(`The plan can't be approved yet. Failing: ${failing.map((x) => `${x.number} ${x.label}`).join(", ")}.`);
-  if (gates[6].passed) throw new PlanningError("This version of the plan is already approved.");
+  if (gates.find((x) => x.key === "pd-approval")!.passed) throw new PlanningError("This version of the plan is already approved.");
   const { content, hash } = await planContent(acquisitionId);
   const approval = await db.planApproval.create({ data: { acquisitionId, approvedById: actorId, note: note.trim().slice(0, 1000) || null, contentHash: hash, snapshot: content } });
   await db.$transaction([

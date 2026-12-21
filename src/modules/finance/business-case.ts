@@ -32,7 +32,7 @@ export type CaseInputs = {
 export type MonthRow = { month: number; cost: number; benefit: number; net: number; cumulative: number };
 
 export function checkCase(c: CaseInputs) {
-  for (const [k, v] of Object.entries(c)) requireFinite(k, v);
+  for (const k of ["oneOffCost", "implementationMonths", "recurringCostPerYear", "annualBenefit", "benefitStartMonth", "rampMonths"] as const) requireFinite(k, c[k]);
   if (c.oneOffCost < 0 || c.recurringCostPerYear < 0 || c.annualBenefit < 0) throw new RangeError("Costs and benefits can't be negative.");
   if (!Number.isInteger(c.implementationMonths) || c.implementationMonths < 1 || c.implementationMonths > HORIZON_MONTHS) throw new RangeError("Implementation months must be a whole number from 1 to 36.");
   if (!Number.isInteger(c.benefitStartMonth) || c.benefitStartMonth < 1 || c.benefitStartMonth > HORIZON_MONTHS) throw new RangeError("The benefit start month must be a whole number from 1 to 36.");

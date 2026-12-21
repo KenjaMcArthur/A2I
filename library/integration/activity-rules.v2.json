@@ -1,6 +1,6 @@
 {
-  "version": "activity-rules.v1",
-  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine; obligations added for FR-20). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion.",
+  "version": "activity-rules.v2",
+  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine; obligations added for FR-20). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion. v2 (milestone 5): each rule carries an illustrative effort (person-days) and external cost (GBP) estimate, so the cost and resource gate can be checked; people adjust them per activity.",
   "phases": [
     {
       "key": "PRE_CLOSE",
@@ -45,7 +45,9 @@
       "mandatory": true,
       "ownerRole": "Integration Manager",
       "title": "Integration kick-off with the acquired leadership team",
-      "successCriteria": "Plan, owners and governance cadence agreed with the leadership team."
+      "successCriteria": "Plan, owners and governance cadence agreed with the leadership team.",
+      "effortDays": 5,
+      "costGbp": 2000
     },
     {
       "key": "STD-DAY1-COMMS",
@@ -58,7 +60,9 @@
       "mandatory": true,
       "ownerRole": "Integration Manager",
       "title": "Day 1 announcement to employees, customers and suppliers",
-      "successCriteria": "Approved messages delivered to every audience on Day 1."
+      "successCriteria": "Approved messages delivered to every audience on Day 1.",
+      "effortDays": 3,
+      "costGbp": 0
     },
     {
       "key": "STD-REVIEW-30",
@@ -71,7 +75,9 @@
       "mandatory": true,
       "ownerRole": "Portfolio Director",
       "title": "30-day integration review",
-      "successCriteria": "Progress, risks and plan changes reviewed and recorded."
+      "successCriteria": "Progress, risks and plan changes reviewed and recorded.",
+      "effortDays": 2,
+      "costGbp": 0
     },
     {
       "key": "STD-REVIEW-100",
@@ -84,7 +90,9 @@
       "mandatory": true,
       "ownerRole": "Portfolio Director",
       "title": "100-day review and handover to business as usual",
-      "successCriteria": "100-day outcomes measured against the thesis objectives; open items handed over."
+      "successCriteria": "100-day outcomes measured against the thesis objectives; open items handed over.",
+      "effortDays": 3,
+      "costGbp": 0
     },
     {
       "key": "RISK-MITIGATE",
@@ -103,7 +111,9 @@
       "ownerRole": "{ownerRole}",
       "title": "Mitigate risk: {title}",
       "description": "{mitigation}",
-      "successCriteria": "Mitigation in place and the risk re-scored by the Integration Manager."
+      "successCriteria": "Mitigation in place and the risk re-scored by the Integration Manager.",
+      "effortDays": 10,
+      "costGbp": 5000
     },
     {
       "key": "MATURITY-RAISE",
@@ -121,7 +131,9 @@
         "2": "DAYS_31_60",
         "1": "DAYS_61_100",
         "unknown": "DAYS_31_60"
-      }
+      },
+      "effortDays": 20,
+      "costGbp": 10000
     },
     {
       "key": "THESIS-OBJECTIVE",
@@ -135,7 +147,9 @@
       "ownerRole": "Integration Manager",
       "title": "Baseline and track objective: {title}",
       "description": "{detail}",
-      "successCriteria": "Baseline measured and tracked monthly against: {measure}"
+      "successCriteria": "Baseline measured and tracked monthly against: {measure}",
+      "effortDays": 4,
+      "costGbp": 0
     },
     {
       "key": "MANDATE-DELIVER",
@@ -148,7 +162,9 @@
       "mandatory": true,
       "ownerRole": "Integration Manager",
       "title": "Deliver mandate: {text}",
-      "successCriteria": "Mandate requirement met and evidenced."
+      "successCriteria": "Mandate requirement met and evidenced.",
+      "effortDays": 15,
+      "costGbp": 5000
     },
     {
       "key": "TOM-ALIGN",
@@ -162,7 +178,9 @@
       "ownerRole": "Functional lead",
       "title": "Align {name} with the group standard",
       "description": "{rationale}",
-      "successCriteria": "{name} runs on the group standard; decision rights as agreed: {decisionRights}"
+      "successCriteria": "{name} runs on the group standard; decision rights as agreed: {decisionRights}",
+      "effortDays": 15,
+      "costGbp": 8000
     },
     {
       "key": "TOM-ASSESS",
@@ -176,7 +194,9 @@
       "ownerRole": "Integration Manager",
       "title": "Assess {name} and decide its operating model",
       "description": "{rationale}",
-      "successCriteria": "Operating model decision for {name} recorded by day 60."
+      "successCriteria": "Operating model decision for {name} recorded by day 60.",
+      "effortDays": 5,
+      "costGbp": 0
     },
     {
       "key": "TOM-DEVELOP",
@@ -190,7 +210,9 @@
       "ownerRole": "Functional lead",
       "title": "Develop {name} capability locally",
       "description": "{rationale}",
-      "successCriteria": "Capability plan agreed and first improvements delivered."
+      "successCriteria": "Capability plan agreed and first improvements delivered.",
+      "effortDays": 15,
+      "costGbp": 6000
     },
     {
       "key": "OBLIGATION-MEET",
@@ -208,7 +230,9 @@
         "PRE_CLOSE": -1,
         "POST_CLOSE": 30,
         "COMMITMENT": 100
-      }
+      },
+      "effortDays": 5,
+      "costGbp": 2000
     }
   ]
 }

@@ -91,6 +91,10 @@ model Acquisition {
   dateChanges    PlanDateChange[]
   handoverAcks   HandoverAcknowledgement[]
   planApprovals  PlanApproval[]
+  /// Milestone 5: contingency on one-off costs in the investment envelope, percent. Set by the Portfolio Director.
+  contingencyPct Int                 @default(10)
+  opportunities  Opportunity[]
+  envelopeApprovals EnvelopeApproval[]
 
   @@unique([organisationId, codeName])
 }
@@ -416,6 +420,8 @@ model Citation {
   maturity      MaturityAssessment? @relation(fields: [maturityId], references: [id], onDelete: Cascade)
   obligationId  String?
   obligation    Obligation?         @relation(fields: [obligationId], references: [id], onDelete: Cascade)
+  opportunityId String?
+  opportunity   Opportunity?        @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 }
 
 // ---------------------------------------------------------------------------
@@ -758,4 +764,102 @@ enum AcquisitionRole {
   FUNCTIONAL_LEAD
   ACQUIRED_LEADERSHIP
   VIEWER
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 5: growth opportunities, business cases and the investment envelope
+// ---------------------------------------------------------------------------
+
+/// A growth or value creation initiative (FR-11). Written by people (from the starter library or their own),
+/// linked to an approved thesis item or finding. Only a Portfolio Director approves it; any later change to it
+/// or its business case sends it back for approval.
+model Opportunity {
+  id              String          @id @default(cuid())
+  acquisitionId   String
+  acquisition     Acquisition     @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  ref             String // "G-01", unique within the acquisition
+  typeKey         String // from library/growth/opportunity-types.v1.json
+  title           String
+  description     String
+  workstream      String
+  benefitType     BenefitType
+  /// Who or what the benefit comes from (a customer group or a cost line). Used for overlap checks.
+  benefitTarget   String
+  successMeasure  String
+  thesisItemId    String?
+  findingId       String?
+  /// Prioritisation inputs, each 1 to 5, set by a person. Effort and risk: 5 = hardest / riskiest.
+  valueScore      Int
+  effortScore     Int
+  speedScore      Int
+  riskScore       Int
+  alignmentScore  Int
+  /// Optional manual rank that overrides the calculated order, with a reason.
+  rankOverride    Int?
+  overrideReason  String?
+  /// Overlap decision: false = its benefit is counted in another initiative, so totals leave it out.
+  countBenefit    Boolean         @default(true)
+  overlapNote     String?
+  status          FactStatus      @default(PROPOSED)
+  proposedById    String
+  decidedById     String?
+  decidedAt       DateTime?
+  decisionNote    String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  cases           BusinessCase[]
+  citations       Citation[]
+
+  @@unique([acquisitionId, ref])
+  @@index([acquisitionId])
+}
+
+/// One scenario of an opportunity's business case (FR-12). Figures are people's estimates; payback, ROI and
+/// the six-month benefit are worked out by src/modules/finance/business-case.ts and never stored.
+model BusinessCase {
+  id                   String        @id @default(cuid())
+  opportunityId        String
+  opportunity          Opportunity   @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  scenario             Scenario
+  oneOffCost           Int
+  implementationMonths Int
+  recurringCostPerYear Int
+  /// Annual benefit at run-rate in GBP: revenue for REVENUE opportunities, cost saved for COST_SAVING.
+  annualBenefit        Int
+  benefitStartMonth    Int
+  rampMonths           Int
+  basis                FigureBasis
+  assumptions          String
+
+  @@unique([opportunityId, scenario])
+}
+
+/// The Portfolio Director's approval of the consolidated investment envelope (FR-25), tied to its content.
+model EnvelopeApproval {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  approvedById  String
+  note          String?
+  contentHash   String
+  snapshot      Json
+  createdAt     DateTime    @default(now())
+}
+
+enum BenefitType {
+  REVENUE
+  COST_SAVING
+}
+
+enum Scenario {
+  DOWNSIDE
+  BASE
+  UPSIDE
+}
+
+/// PRD: separate audited facts, management figures, estimates, assumptions and illustrative scenarios.
+enum FigureBasis {
+  MANAGEMENT_ESTIMATE
+  ASSUMPTION
+  ILLUSTRATIVE
 }

@@ -72,6 +72,8 @@ export async function generateActivities(actorId: string, acquisitionId: string)
         mandatory: d.mandatory,
         ownerRole: d.ownerRole,
         successCriteria: d.successCriteria,
+        effortDays: d.effortDays,
+        costGbp: d.costGbp,
       };
       if (!found) {
         await tx.activity.create({ data: { acquisitionId, ref: formatRef(next++), origin: "GENERATED", ruleKey: d.ruleKey, sourceType: d.sourceType, sourceId: d.sourceId, ...fields } });

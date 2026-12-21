@@ -570,7 +570,7 @@ function HandoverTab({ h, id, isIm }: { h: Handover; id: string; isIm: boolean }
           <HandoverSection title="Risks" empty="No approved risks." items={c.risks.map((r) => <>{r.band} {r.score}: {r.title}{r.accepted ? " (accepted)" : ""}</>)} />
           <HandoverSection title="Obligations and commitments" empty="No validated obligations." items={c.commitments.map((o) => <>{o.title} ({o.deadline}){o.discretionary ? ", discretionary" : ""}</>)} />
           <HandoverSection title="Day 1 needs (critical items not ready)" empty="None open, or the checklist isn't started." items={c.day1Needs} />
-          <HandoverSection title="Opportunities" empty="No approved strengths yet. Growth opportunities are planned in milestone 5." items={c.opportunities} />
+          <HandoverSection title="Opportunities" empty="No approved strengths yet. Growth opportunities are on Value Creation." items={c.opportunities} />
           <HandoverSection title="Stakeholders" empty="Stakeholder records arrive with collaboration (milestone 6)." items={[]} />
         </div>
       </Card>
@@ -588,7 +588,7 @@ function ApprovalTab({ g, id, isPd }: { g: Gates; id: string; isPd: boolean }) {
       <Card>
         <SectionTitle
           title="Approval gates"
-          description="Checked by code from the records. The Portfolio Director can approve the plan once gates 1 to 6 pass. Any later change to activities, dependencies or the completion date means approving again. Cost and resource assessment arrives with integration economics (milestone 5)."
+          description="Checked by code from the records. The Portfolio Director can approve the plan once gates 1 to 7 pass. Any later change to activities, dependencies or the completion date means approving again. Gate 6 checks that every activity has an effort estimate and the investment envelope on Value Creation is approved and current."
         />
         <ol className="divide-y divide-line">
           {g.gates.map((x) => (
@@ -613,7 +613,7 @@ function ApprovalTab({ g, id, isPd }: { g: Gates; id: string; isPd: boolean }) {
         {g.approved ? null : isPd ? (
           <ApprovePlan acquisitionId={id} ready={g.readyForApproval} />
         ) : (
-          <p className="text-sm text-ink-muted">{g.readyForApproval ? "Ready for the Portfolio Director to approve." : "Not ready: gates 1 to 6 must pass first."}</p>
+          <p className="text-sm text-ink-muted">{g.readyForApproval ? "Ready for the Portfolio Director to approve." : "Not ready: gates 1 to 7 must pass first."}</p>
         )}
       </Card>
     </>

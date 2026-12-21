@@ -1,4 +1,4 @@
-import rulesJson from "../../../library/integration/activity-rules.v1.json";
+import rulesJson from "../../../library/integration/activity-rules.v2.json";
 import mandateJson from "../../../library/integration/mandate.v1.json";
 import tomJson from "../../../library/integration/operating-model.v1.json";
 
@@ -21,6 +21,9 @@ export type Rule = {
   title: string;
   description?: string;
   successCriteria: string;
+  /** Illustrative estimates (rules v2): person-days of effort and external cost in GBP. */
+  effortDays: number;
+  costGbp: number;
   phaseByUrgency?: Record<string, Phase>;
   phaseByGap?: Record<string, Phase>;
   defaultEndDayByKind?: Record<string, number>;
