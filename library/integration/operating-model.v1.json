@@ -1,0 +1,10 @@
+{
+  "version": "operating-model.v1",
+  "note": "Target operating model choices per function (PRD FR-19). People decide; the Portfolio Director approves.",
+  "approaches": [
+    { "key": "RETAIN", "label": "Retain", "description": "Keep as it is; the business runs it autonomously." },
+    { "key": "ASSESS", "label": "Assess", "description": "Not enough evidence yet; decide within 60 days." },
+    { "key": "ALIGN", "label": "Align", "description": "Adopt the group standard or shared service." },
+    { "key": "DEVELOP", "label": "Develop", "description": "Keep locally but build capability to reach the target maturity." }
+  ]
+}

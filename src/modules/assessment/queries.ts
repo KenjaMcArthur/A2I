@@ -23,7 +23,7 @@ const live = { not: "SUPERSEDED" as const };
 
 export async function getAssessment(actorId: string, acquisitionId: string, today = new Date()) {
   await requireAcquisitionAccess(actorId, acquisitionId);
-  const [thesis, questions, findings, risks, maturity] = await Promise.all([
+  const [thesis, questions, findings, risks, maturity, planned] = await Promise.all([
     db.thesisItem.findMany({ where: { acquisitionId, status: live }, include: citationInclude, orderBy: { createdAt: "asc" } }),
     db.ddQuestion.findMany({
       where: { acquisitionId },
@@ -38,7 +38,10 @@ export async function getAssessment(actorId: string, acquisitionId: string, toda
     db.finding.findMany({ where: { acquisitionId, status: live }, include: citationInclude, orderBy: { createdAt: "asc" } }),
     db.risk.findMany({ where: { acquisitionId, status: live }, include: { ...citationInclude, finding: { select: { title: true } } } }),
     db.maturityAssessment.findMany({ where: { acquisitionId, status: live }, include: citationInclude, orderBy: { createdAt: "desc" } }),
+    // Thesis objectives that have a live activity in the 100-day plan (milestone 4).
+    db.activity.findMany({ where: { acquisitionId, sourceType: "THESIS_OBJECTIVE", removed: false }, select: { sourceId: true } }),
   ]);
+  const plannedIds = new Set(planned.map((p) => p.sourceId));
 
   const scoredRisks = risks
     .map((r) => {
@@ -57,7 +60,7 @@ export async function getAssessment(actorId: string, acquisitionId: string, toda
   });
 
   return {
-    thesis: thesis.map((t) => ({ ...t, citations: citations(t.citations) })),
+    thesis: thesis.map((t) => ({ ...t, inPlan: plannedIds.has(t.id), citations: citations(t.citations) })),
     questions: questions.map((q) => ({ ...q, workstreamName: workstreamName(q.workstream) })),
     ddStarted: questions.length > 0,
     ddCompleteness: completeness(questions, today),

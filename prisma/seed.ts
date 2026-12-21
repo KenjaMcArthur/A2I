@@ -30,7 +30,8 @@ async function main() {
   for (const u of users) {
     await db.user.upsert({
       where: { id: u.id },
-      update: { name: u.name, passwordHash },
+      // Re-seeding also clears any lockout from failed sign-in attempts, so it doubles as "reset the demo users".
+      update: { name: u.name, passwordHash, failedSignIns: 0, lockedUntil: null },
       create: { ...u, organisationId: ORG_ID, passwordHash },
     });
   }
