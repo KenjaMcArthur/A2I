@@ -9,7 +9,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
-| M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container (22 Dec 2026); Kenja's PC check pending |
+| M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
@@ -52,6 +52,7 @@ Creation, open the Six-month roadmap tab; the slides are in Presentation Studio 
 
 **Tests performed** (22 Dec 2026, development container): lint and type check clean; 195 unit and integration tests
 passed (21 files); 7 of 7 browser tests passed; screenshots and the exported PowerPoint checked by eye.
+22 Dec 2026, Kenja's PC: migration applied; `pnpm check` 195 of 195 passed, `pnpm test:e2e` 7 of 7 passed.
 
 **Acceptance criteria (part 2, from the plan)**
 
@@ -61,7 +62,7 @@ passed (21 files); 7 of 7 browser tests passed; screenshots and the exported Pow
 | Every initiative links to an approved objective, finding or strength; objectives with no activity or initiative are flagged | Verified |
 | Slides 19 to 24 use approved records only and are marked draft otherwise | Verified |
 | `pnpm check` and e2e pass in the container | Verified |
-| `pnpm check` and e2e pass on Kenja's PC | Pending |
+| `pnpm check` and e2e pass on Kenja's PC | Verified (22 Dec 2026: 195 of 195, e2e 7 of 7) |
 
 **Known limitations.** Six-month progress means planning and approval, not tracking delivery (PRD). The roadmap Gantt
 shows at most 16 initiatives. Roadmap timing is separate from the business case months, which still drive the
