@@ -1,5 +1,9 @@
 # Changelog
 
+## Upload several documents at once (22 Dec 2026)
+
+- The Documents page accepts several files in one go. They are sent one at a time, so each keeps the 20 MB limit and every check; refused files are listed with the reason and don't stop the rest. With several files, each document is named after its file.
+
 ## Milestone 5 part 2: six-month roadmap and value slides (22 Dec 2026)
 
 - Six-month roadmap: approved initiatives on Days 1 to 180, quick wins marked, dependencies on plan activities or other initiatives with loop refusal and conflict flags.
