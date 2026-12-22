@@ -23,9 +23,8 @@ test("mandate and operating model are approved by the Portfolio Director, and th
   await page.getByLabel("Code name").fill(CODE_NAME);
   await page.getByLabel("Sector").fill("HR & Payroll Software");
   await page.getByRole("button", { name: "Create acquisition" }).click();
-  await expect(page.getByRole("heading", { name: "Acquisition Overview" })).toBeVisible();
-  const base = page.url().replace(/\/$/, "");
-  await page.getByRole("link", { name: "Go to documents" }).click();
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
+  const base = page.url().replace(/\/documents$/, "");
   await upload(page, "Investment thesis", "05-investment-thesis.docx");
   await upload(page, "DD notes", "06-dd-findings-notes.docx");
   await page.getByRole("link", { name: "Business Analysis" }).click();

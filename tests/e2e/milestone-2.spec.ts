@@ -11,16 +11,15 @@ test("the Excel financial pack is read by code, approved by a person, and appear
   await page.getByLabel("Code name").fill("Project Atlas Finance");
   await page.getByLabel("Sector").fill("HR & Payroll Software");
   await page.getByRole("button", { name: "Create acquisition" }).click();
-  await expect(page.getByRole("heading", { name: "Acquisition Overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Go to documents" }).click();
   await page.getByLabel("Document title").fill("Financial pack");
   await page.getByLabel(/PDF, Word or Excel file/).setInputFiles(PACK);
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.getByText("03-financial-pack.xlsx · 523 rows")).toBeVisible();
 
-  // Spreadsheets are read by code: the button says so, and no AI is used.
-  await page.getByRole("button", { name: "Read figures" }).click();
+  // Spreadsheets are read by code as soon as they're uploaded; no AI is used.
+  await page.getByRole("listitem").filter({ hasText: "03-financial-pack.xlsx" }).getByRole("link", { name: /^Review \d+ facts?$/ }).click();
   await expect(page.getByText(/No AI was used/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Checks by code" })).toBeVisible();
   await expect(page.getByText(/Revenue lines = total revenue: adds up/).first()).toBeVisible();

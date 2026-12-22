@@ -18,9 +18,8 @@ test("thesis, risks, maturity and due diligence are proposed, reviewed by a pers
   await page.getByLabel("Code name").fill("Project Atlas Assessment");
   await page.getByLabel("Sector").fill("HR & Payroll Software");
   await page.getByRole("button", { name: "Create acquisition" }).click();
-  await expect(page.getByRole("heading", { name: "Acquisition Overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Go to documents" }).click();
   await upload(page, "Investment thesis", "05-investment-thesis.docx");
   await upload(page, "DD notes", "06-dd-findings-notes.docx");
 

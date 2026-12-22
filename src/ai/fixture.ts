@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
-import { AiOutputError, type LlmProvider, type StructuredRequest, type StructuredResult } from "./types";
+import { AiOutputError, NoRecordedAnswerError, type LlmProvider, type StructuredRequest, type StructuredResult } from "./types";
 
 /**
  * Replays a recorded AI answer from tests/fixtures/ai/<fixtureKey>.json (decision D-08).
@@ -16,7 +16,7 @@ export class FixtureProvider implements LlmProvider {
 
   async generateStructured<S extends z.ZodType>(request: StructuredRequest<S>): Promise<StructuredResult<z.infer<S>>> {
     const file = path.join(this.dir, `${request.fixtureKey}.json`);
-    if (!existsSync(file)) throw new AiOutputError("No recorded AI answer exists for this document. In recorded-answers mode only the synthetic Atlas IM can be extracted.");
+    if (!existsSync(file)) throw new NoRecordedAnswerError();
     const recorded = JSON.parse(readFileSync(file, "utf8")) as { model?: string; output: unknown };
     const parsed = request.schema.safeParse(recorded.output);
     if (!parsed.success) throw new AiOutputError("Recorded AI response does not match the expected structure.");

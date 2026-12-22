@@ -2,18 +2,21 @@
 
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Upload } from "lucide-react";
-import { uploadDocumentAction } from "@/modules/documents/actions";
+import { extractOneOfManyAction, uploadDocumentAction } from "@/modules/documents/actions";
 import { Button } from "@/components/ui/button";
 
 const inputClass =
   "mt-1.5 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
 
-type Result = { file: string; error?: string; message?: string };
+/** One file's outcome: refused at upload (error), or uploaded and then read (readError if it couldn't be read). */
+type Result = { file: string; error?: string; message?: string; readError?: string };
 
 /**
  * Upload one or several documents. Several files are sent one at a time, so each keeps the 20 MB limit and goes
  * through every server check (type, size, duplicates) on its own; one refused file doesn't stop the others.
  * With one file the title box is used; with several, each document is named after its file.
+ * Each uploaded document is then read straight away (AI extraction, or code for the Excel template), so its facts
+ * are ready to review without pressing "Extract facts" on each one. A document that can't be read is still kept.
  * Files can also be dragged onto the drop area: they are put into the file box, exactly as if chosen with
  * "Choose files", and the person still presses Upload (so they can check the selection or add a title first).
  */
@@ -59,7 +62,14 @@ export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
       data.set("file", file);
       data.set("title", title);
       try {
-        out.push({ file: file.name, ...(await uploadDocumentAction(acquisitionId, {}, data)) });
+        const uploaded = await uploadDocumentAction(acquisitionId, {}, data);
+        const result: Result = { file: file.name, error: uploaded.error, message: uploaded.message };
+        if (uploaded.versionId) {
+          const read = await extractOneOfManyAction(acquisitionId, uploaded.versionId);
+          if (read.error) result.readError = read.error;
+          else result.message = `${uploaded.message} ${read.message}`;
+        }
+        out.push(result);
       } catch {
         out.push({ file: file.name, error: "The upload failed. Try this file again." });
       }
@@ -75,6 +85,7 @@ export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
 
   const uploaded = results.filter((r) => !r.error).length;
   const refused = results.length - uploaded;
+  const unread = results.filter((r) => r.readError).length;
   return (
     <form onSubmit={submit} className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
       <div>
@@ -118,18 +129,20 @@ export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
       </div>
       <Button type="submit" disabled={pending}>
         <Upload className="size-4" aria-hidden />
-        {pending ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : count > 1 ? `Upload ${count} files` : "Upload"}
+        {pending ? `Uploading and reading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : count > 1 ? `Upload ${count} files` : "Upload"}
       </Button>
       <div className="md:col-span-3" aria-live="polite">
         {results.length > 1 && !pending && (
-          <p className={`mb-1 text-sm font-medium ${refused ? "text-warning" : "text-good"}`}>
-            {uploaded} of {results.length} files uploaded{refused ? `; ${refused} refused (see below)` : ""}.
+          <p className={`mb-1 text-sm font-medium ${refused || unread ? "text-warning" : "text-good"}`}>
+            {uploaded} of {results.length} files uploaded{refused ? `; ${refused} refused` : ""}
+            {unread ? `; ${unread} not read` : ""}
+            {refused || unread ? " (see below)" : ""}.
           </p>
         )}
         <ul className="space-y-0.5" aria-label="Upload results">
           {results.map((r, i) => (
-            <li key={i} className={`text-sm ${r.error ? "text-critical" : "text-good"}`}>
-              {r.error ? (r.file ? `${r.file}: ${r.error}` : r.error) : r.message}
+            <li key={i} className={`text-sm ${r.error ? "text-critical" : r.readError ? "text-warning" : "text-good"}`}>
+              {r.error ? (r.file ? `${r.file}: ${r.error}` : r.error) : r.readError ? `${r.message} Not read: ${r.readError}` : r.message}
             </li>
           ))}
         </ul>

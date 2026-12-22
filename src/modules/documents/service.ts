@@ -148,6 +148,31 @@ export async function listDocuments(actorId: string, acquisitionId: string) {
   });
 }
 
+export type ReviewCount = { toReview: number; total: number };
+
+/**
+ * For each document version: how many of its facts still wait for a person (PROPOSED) and how many there are in all.
+ * A fact belongs to a version when its evidence quotes that version, as on the review screen; superseded facts
+ * (replaced by a later extraction) are left out there too.
+ */
+export async function getReviewCounts(actorId: string, acquisitionId: string): Promise<Map<string, ReviewCount>> {
+  await requireAcquisitionAccess(actorId, acquisitionId);
+  const facts = await db.fact.findMany({
+    where: { acquisitionId, status: { not: "SUPERSEDED" } },
+    select: { status: true, evidence: { select: { chunk: { select: { versionId: true } } } } },
+  });
+  const counts = new Map<string, ReviewCount>();
+  for (const fact of facts) {
+    for (const versionId of new Set(fact.evidence.map((e) => e.chunk.versionId))) {
+      const count = counts.get(versionId) ?? { toReview: 0, total: 0 };
+      count.total += 1;
+      if (fact.status === "PROPOSED") count.toReview += 1;
+      counts.set(versionId, count);
+    }
+  }
+  return counts;
+}
+
 /** One document version with its pages, checked against the acquisition the user is looking at. */
 export async function getVersionForReview(actorId: string, acquisitionId: string, versionId: string) {
   await requireAcquisitionAccess(actorId, acquisitionId);

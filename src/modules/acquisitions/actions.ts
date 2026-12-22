@@ -34,5 +34,6 @@ export async function createAcquisitionAction(
     if (e instanceof DuplicateCodeNameError) return { errors: { codeName: [e.message] }, values };
     throw e;
   }
-  redirect(`/acquisitions/${id}`);
+  // The next step for a new acquisition is uploading its documents, so go straight there.
+  redirect(`/acquisitions/${id}/documents`);
 }

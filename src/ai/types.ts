@@ -38,6 +38,16 @@ export class AiOutputError extends Error {
   }
 }
 
+/** Recorded-answers mode (D-11) has no saved answer for this text. Not a model failure, so it's shown as it is. */
+export class NoRecordedAnswerError extends AiOutputError {
+  constructor() {
+    super(
+      "No recorded AI answer exists for this document, so it can't be read without a paid AI service. Only the synthetic Atlas and Brij documents that have a recorded answer can be read.",
+    );
+    this.name = "NoRecordedAnswerError";
+  }
+}
+
 export class AiNotConfiguredError extends Error {
   constructor() {
     super("No Claude API key is set. Add ANTHROPIC_API_KEY to your .env file (see README), then restart the app.");
