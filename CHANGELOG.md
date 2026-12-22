@@ -1,5 +1,10 @@
 # Changelog
 
+## Delete an acquisition (22 Dec 2026)
+
+- A bin icon on the Portfolio Overview, and a "Delete this acquisition" link on its overview, open a confirmation page. The page lists what will be deleted. You type the code name, then press "Delete permanently".
+- Only an Integration Manager or Portfolio Director of the acquisition can delete it. Everything in it is removed, including its stored files unless another acquisition uses the same file. The audit trail keeps an "acquisition.deleted" record of who deleted what.
+
 ## Drag and drop on the Documents page (22 Dec 2026)
 
 - Files can be dragged from File Explorer onto the drop area. They fill the file box as if chosen there; press Upload to send them. Each file is still checked on its own.

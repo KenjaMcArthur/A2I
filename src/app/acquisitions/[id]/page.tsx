@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { FileText, ListChecks, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { FileText, ListChecks, ShieldCheck, Trash2 } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -103,6 +104,13 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
             ))}
           </ul>
         </Card>
+        {EDITOR_ROLES.includes(role) && (
+          <div className="flex justify-end">
+            <Link href={`/acquisitions/${a.id}/delete`} className="inline-flex items-center gap-1.5 text-sm text-critical underline">
+              <Trash2 className="size-4" aria-hidden /> Delete this acquisition
+            </Link>
+          </div>
+        )}
       </PageBody>
     </>
   );

@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus } from "lucide-react";
+import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { DEAL_STAGE_LABELS, ROLE_LABELS } from "@/lib/labels";
-import { listAcquisitionsForUser } from "@/security/access";
+import { EDITOR_ROLES, listAcquisitionsForUser } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
 
 export const metadata = { title: "Portfolio Overview" };
 
-export default function PortfolioPage() {
+export default function PortfolioPage({ searchParams }: PageProps<"/">) {
   return (
     <>
       <PageHero
@@ -21,14 +21,15 @@ export default function PortfolioPage() {
       />
       <PageBody>
         <Suspense fallback={<Card>Loading acquisitions…</Card>}>
-          <AcquisitionList />
+          <AcquisitionList searchParams={searchParams} />
         </Suspense>
       </PageBody>
     </>
   );
 }
 
-async function AcquisitionList() {
+async function AcquisitionList({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  const { deleted } = await searchParams;
   const user = await getCurrentUser();
   const acquisitions = await listAcquisitionsForUser(user.id);
 
@@ -44,6 +45,11 @@ async function AcquisitionList() {
         </ButtonLink>
       </div>
 
+      {deleted === "1" && (
+        <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-good/10 px-4 py-2 text-sm text-good">
+          <CheckCircle2 className="size-4" aria-hidden /> The acquisition was deleted.
+        </p>
+      )}
       {acquisitions.length === 0 ? (
         <div className="rounded-lg border border-dashed border-line bg-surface px-6 py-10 text-center">
           <p className="font-medium text-ink">No acquisitions yet</p>
@@ -52,8 +58,8 @@ async function AcquisitionList() {
       ) : (
         <ul className="divide-y divide-line" aria-label="Acquisitions">
           {acquisitions.map((a) => (
-            <li key={a.id}>
-              <Link href={`/acquisitions/${a.id}`} className="flex items-center justify-between gap-4 py-4 hover:bg-surface/60">
+            <li key={a.id} className="flex items-center gap-4">
+              <Link href={`/acquisitions/${a.id}`} className="flex min-w-0 flex-1 items-center justify-between gap-4 py-4 hover:bg-surface/60">
                 <div className="min-w-0">
                   <div className="font-semibold text-ink">{a.codeName}</div>
                   <div className="text-sm text-ink-muted">
@@ -66,6 +72,16 @@ async function AcquisitionList() {
                   <span className="text-xs text-ink-muted">{ROLE_LABELS[a.role]}</span>
                 </div>
               </Link>
+              {EDITOR_ROLES.includes(a.role) && (
+                <Link
+                  href={`/acquisitions/${a.id}/delete`}
+                  aria-label={`Delete ${a.codeName}`}
+                  title="Delete"
+                  className="rounded-lg p-2 text-ink-muted hover:bg-critical/10 hover:text-critical"
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </Link>
+              )}
             </li>
           ))}
         </ul>

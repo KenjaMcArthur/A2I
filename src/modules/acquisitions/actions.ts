@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentUser } from "@/security/session";
 import { createAcquisitionSchema } from "./schema";
-import { createAcquisition, DuplicateCodeNameError } from "./service";
+import { AccessDeniedError } from "@/security/access";
+import { createAcquisition, deleteAcquisition, DeleteNotConfirmedError, DuplicateCodeNameError } from "./service";
 
 export type CreateAcquisitionState = {
   errors?: Record<string, string[] | undefined>;
@@ -35,4 +36,17 @@ export async function createAcquisitionAction(
     throw e;
   }
   redirect(`/acquisitions/${id}`);
+}
+
+/** "Delete acquisition" confirmation form. On success, back to the Portfolio Overview. */
+export async function deleteAcquisitionAction(acquisitionId: string, _prev: { error?: string }, formData: FormData): Promise<{ error?: string }> {
+  const user = await getCurrentUser();
+  try {
+    await deleteAcquisition(user.id, acquisitionId, String(formData.get("confirmCodeName") ?? ""));
+  } catch (e) {
+    if (e instanceof DeleteNotConfirmedError) return { error: e.message };
+    if (e instanceof AccessDeniedError) return { error: "Only an Integration Manager or Portfolio Director of this acquisition can delete it." };
+    throw e;
+  }
+  redirect("/?deleted=1");
 }
