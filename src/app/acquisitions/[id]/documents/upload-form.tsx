@@ -1,39 +1,105 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState, type FormEvent } from "react";
 import { Upload } from "lucide-react";
-import { uploadDocumentAction, type FormState } from "@/modules/documents/actions";
+import { uploadDocumentAction } from "@/modules/documents/actions";
 import { Button } from "@/components/ui/button";
 
 const inputClass =
   "mt-1.5 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
 
+type Result = { file: string; error?: string; message?: string };
+
+/**
+ * Upload one or several documents. Several files are sent one at a time, so each keeps the 20 MB limit and goes
+ * through every server check (type, size, duplicates) on its own; one refused file doesn't stop the others.
+ * With one file the title box is used; with several, each document is named after its file.
+ */
 export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(
-    uploadDocumentAction.bind(null, acquisitionId),
-    {},
-  );
+  const [count, setCount] = useState(0);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [results, setResults] = useState<Result[]>([]);
+  const pending = progress !== null;
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const files = Array.from((form.elements.namedItem("file") as HTMLInputElement).files ?? []);
+    const title = files.length === 1 ? String(new FormData(form).get("title") ?? "") : "";
+    if (files.length === 0) {
+      setResults([{ file: "", error: "Choose a PDF, Word or Excel file to upload." }]);
+      return;
+    }
+    const out: Result[] = [];
+    setResults([]);
+    setProgress({ done: 0, total: files.length });
+    for (const [n, file] of files.entries()) {
+      const data = new FormData();
+      data.set("file", file);
+      data.set("title", title);
+      try {
+        out.push({ file: file.name, ...(await uploadDocumentAction(acquisitionId, {}, data)) });
+      } catch {
+        out.push({ file: file.name, error: "The upload failed. Try this file again." });
+      }
+      setProgress({ done: n + 1, total: files.length });
+      setResults([...out]);
+    }
+    setProgress(null);
+    if (out.every((r) => !r.error)) {
+      form.reset();
+      setCount(0);
+    }
+  }
+
+  const uploaded = results.filter((r) => !r.error).length;
+  const refused = results.length - uploaded;
   return (
-    <form action={formAction} className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+    <form onSubmit={submit} className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
       <div>
         <label htmlFor="title" className="block text-sm font-medium text-ink">
           Document title
         </label>
-        <input id="title" name="title" placeholder="Information Memorandum" className={inputClass} />
+        <input
+          id="title"
+          name="title"
+          placeholder={count > 1 ? "Each document is named after its file" : "Information Memorandum"}
+          disabled={count > 1}
+          className={inputClass}
+        />
       </div>
       <div>
         <label htmlFor="file" className="block text-sm font-medium text-ink">
-          PDF, Word or Excel file (up to 20 MB)
+          PDF, Word or Excel files (up to 20 MB each; choose several at once if you like)
         </label>
-        <input id="file" name="file" type="file" accept="application/pdf,.pdf,.docx,.xlsx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required className={inputClass} />
+        <input
+          id="file"
+          name="file"
+          type="file"
+          multiple
+          required
+          onChange={(e) => setCount(e.currentTarget.files?.length ?? 0)}
+          accept="application/pdf,.pdf,.docx,.xlsx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          className={inputClass}
+        />
       </div>
       <Button type="submit" disabled={pending}>
         <Upload className="size-4" aria-hidden />
-        {pending ? "Uploading…" : "Upload"}
+        {pending ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : count > 1 ? `Upload ${count} files` : "Upload"}
       </Button>
       <div className="md:col-span-3" aria-live="polite">
-        {state.error && <p className="text-sm text-critical">{state.error}</p>}
-        {state.message && <p className="text-sm text-good">{state.message}</p>}
+        {results.length > 1 && !pending && (
+          <p className={`mb-1 text-sm font-medium ${refused ? "text-warning" : "text-good"}`}>
+            {uploaded} of {results.length} files uploaded{refused ? `; ${refused} refused (see below)` : ""}.
+          </p>
+        )}
+        <ul className="space-y-0.5" aria-label="Upload results">
+          {results.map((r, i) => (
+            <li key={i} className={`text-sm ${r.error ? "text-critical" : "text-good"}`}>
+              {r.error ? (r.file ? `${r.file}: ${r.error}` : r.error) : r.message}
+            </li>
+          ))}
+        </ul>
       </div>
     </form>
   );
