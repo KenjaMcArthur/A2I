@@ -67,3 +67,6 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | 2026-12-21 | M5: activity rules v2 add illustrative effort (person-days) and one-off cost per rule; people can change them per activity. |
 | 2026-12-21 | M5: overlapping benefits (same benefit type and same customer group or cost line) need a person's decision before the envelope can be approved. A benefit left out still counts its costs. |
 | 2026-12-21 | M5: the envelope approval stores a fingerprint of what it covers; any change makes it out of date and gate 6 fails until approved again. |
+| 2026-12-22 | M5 part 2: roadmap days count like the 100-day plan (day 0 = Day 1, up to Day 180). Each approved initiative defaults to Day 1 for its implementation months; people can change it. |
+| 2026-12-22 | M5 part 2: an initiative can depend on a plan activity or another initiative, not the other way round, so plan approval is unaffected by the roadmap. |
+| 2026-12-22 | M5 part 2: slides 19 to 24 stay draft until the Portfolio Director has approved the current envelope (deck spec v4). |

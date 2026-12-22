@@ -3,8 +3,11 @@
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import type { ActionState } from "@/modules/assessment/actions";
 import {
+  addRoadmapDependencyAction,
   approveEnvelopeAction,
   createOpportunityAction,
+  removeRoadmapDependencyAction,
+  roadmapTimingAction,
   decideOpportunityAction,
   overlapDecisionAction,
   rankOverrideAction,
@@ -36,7 +39,9 @@ function Feedback({ state }: { state: ActionState }) {
 function keepValues(dispatch: (form: FormData) => void) {
   return (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
+    // Include the button that was pressed (for example "Use default"), as a normal form submission would.
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    const form = new FormData(e.currentTarget, submitter);
     startTransition(() => dispatch(form));
   };
 }
@@ -408,6 +413,88 @@ export function ApproveEnvelope({ acquisitionId, ready }: { acquisitionId: strin
         </Button>
       </div>
       <Feedback state={state} />
+    </form>
+  );
+}
+
+/** First and last day on the roadmap, as Day 1 to Day 180. */
+export function RoadmapTiming({ acquisitionId, id, refLabel, fromDay, toDay, timingSet }: { acquisitionId: string; id: string; refLabel: string; fromDay: number; toDay: number; timingSet: boolean }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(roadmapTimingAction.bind(null, acquisitionId, id), {});
+  return (
+    <form onSubmit={keepValues(action)} className="flex flex-wrap items-end gap-2" aria-label={`Roadmap timing for ${refLabel}`}>
+      <label className={label}>
+        First day
+        <input name="fromDay" type="number" min={1} max={180} defaultValue={fromDay} className={`${input} w-24`} />
+      </label>
+      <label className={label}>
+        Last day
+        <input name="toDay" type="number" min={1} max={180} defaultValue={toDay} className={`${input} w-24`} />
+      </label>
+      <Button type="submit" variant="secondary" disabled={pending}>Save timing</Button>
+      {timingSet && (
+        <Button type="submit" name="reset" value="yes" variant="secondary" disabled={pending} formNoValidate>
+          Use default
+        </Button>
+      )}
+      <div className="basis-full"><Feedback state={state} /></div>
+    </form>
+  );
+}
+
+export function RoadmapDependencies({
+  acquisitionId,
+  id,
+  refLabel,
+  needs,
+  options,
+}: {
+  acquisitionId: string;
+  id: string;
+  refLabel: string;
+  needs: { id: string; label: string; conflict: boolean }[];
+  options: LinkOption[];
+}) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(addRoadmapDependencyAction.bind(null, acquisitionId, id), {});
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-ink-muted">Can&apos;t start until these finish:</span>
+        {needs.length === 0 && <span className="text-ink-muted">nothing</span>}
+        {needs.map((n) => (
+          <RemoveRoadmapDependency key={n.id} acquisitionId={acquisitionId} dependencyId={n.id} label={n.label} conflict={n.conflict} />
+        ))}
+      </div>
+      <form action={action} className="flex flex-wrap items-end gap-2">
+        <label className={label}>
+          Add a prerequisite for {refLabel}
+          <select name="prerequisite" required defaultValue="" className={input}>
+            <option value="" disabled>Choose…</option>
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>{o.label.slice(0, 90)}</option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" variant="secondary" disabled={pending}>Add</Button>
+      </form>
+      <Feedback state={state} />
+    </div>
+  );
+}
+
+function RemoveRoadmapDependency({ acquisitionId, dependencyId, label: text, conflict }: { acquisitionId: string; dependencyId: string; label: string; conflict: boolean }) {
+  const [state, action, pending] = useActionState<ActionState>(removeRoadmapDependencyAction.bind(null, acquisitionId, dependencyId), {});
+  return (
+    <form action={action} className="inline">
+      <button
+        type="submit"
+        disabled={pending}
+        aria-label={`Remove dependency on ${text}`}
+        title={conflict ? "Starts before this prerequisite ends" : undefined}
+        className={`rounded-full px-2.5 py-0.5 text-xs font-medium text-ink hover:bg-slate-200 ${conflict ? "bg-amber-100 ring-1 ring-warning" : "bg-slate-100"}`}
+      >
+        {text.slice(0, 60)} ✕
+      </button>
+      {state.error && <span role="alert" className="ml-2 text-xs text-critical">{state.error}</span>}
     </form>
   );
 }

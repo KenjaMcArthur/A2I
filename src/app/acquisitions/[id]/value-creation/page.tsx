@@ -10,12 +10,15 @@ import { EDITOR_ROLES } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
 import { WORKSTREAMS } from "@/modules/assessment/library";
 import { getGrowth, type GrowthView } from "@/modules/growth/queries";
+import { getRoadmap, getThesisCoverage, type Roadmap, type ThesisCoverage } from "@/modules/growth/roadmap";
 import { BASIS_LABEL, SCENARIO_LABEL } from "@/modules/growth/library";
 import { loadAcquisitionForPage } from "../data";
 import {
   AddOpportunity,
   ApproveEnvelope,
   ContingencyForm,
+  RoadmapDependencies,
+  RoadmapTiming,
   DecideOpportunity,
   EditOpportunity,
   OverlapDecision,
@@ -32,6 +35,7 @@ import {
 const TABS = [
   { key: "opportunities", label: "Opportunities" },
   { key: "prioritisation", label: "Prioritisation" },
+  { key: "roadmap", label: "Six-month roadmap" },
   { key: "economics", label: "Investment envelope" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
@@ -66,7 +70,7 @@ async function ValueCreation({ params, searchParams }: { params: Promise<{ id: s
   const tab: Tab = TABS.some((t) => t.key === requested) ? (requested as Tab) : "opportunities";
   const { acquisition } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
-  const g = await getGrowth(user.id, id);
+  const [g, roadmap, coverage] = await Promise.all([getGrowth(user.id, id), getRoadmap(user.id, id), getThesisCoverage(user.id, id)]);
   const canEdit = EDITOR_ROLES.includes(g.role);
   const isPd = g.role === "PORTFOLIO_DIRECTOR";
   const t = g.envelope.totals;
@@ -111,6 +115,7 @@ async function ValueCreation({ params, searchParams }: { params: Promise<{ id: s
 
         {tab === "opportunities" && <OpportunitiesTab g={g} id={id} canEdit={canEdit} isPd={isPd} />}
         {tab === "prioritisation" && <PrioritisationTab g={g} id={id} canEdit={canEdit} />}
+        {tab === "roadmap" && <RoadmapTab r={roadmap} c={coverage} id={id} canEdit={canEdit} />}
         {tab === "economics" && <EconomicsTab g={g} id={id} isPd={isPd} />}
       </PageBody>
     </>
@@ -421,6 +426,121 @@ function ImpactEffortChart({ g }: { g: GrowthView }) {
         );
       })}
     </svg>
+  );
+}
+
+// --- Six-month roadmap -------------------------------------------------------------------------------------
+
+const ROADMAP_DAYS = 180;
+const phaseTone = { QUICK_WIN: "good", SPANS: "teal", LATER: "neutral" } as const;
+
+function RoadmapTab({ r, c, id, canEdit }: { r: Roadmap; c: ThesisCoverage; id: string; canEdit: boolean }) {
+  const pct = (day: number) => (Math.min(ROADMAP_DAYS, Math.max(0, day)) / ROADMAP_DAYS) * 100;
+  return (
+    <>
+      <Card>
+        <SectionTitle
+          title="Thesis coverage"
+          description="Each approved objective should be addressed by a 100-day plan activity or an approved growth initiative. Checked by code."
+        />
+        {c.total === 0 ? (
+          <p className="text-sm text-ink-muted">No approved thesis objectives yet.</p>
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-ink" data-testid="thesis-coverage">{c.covered} of {c.total} objectives addressed.</p>
+            <ul className="divide-y divide-line">
+              {c.rows.map((row) => (
+                <li key={row.id} className="grid gap-1 py-2 text-sm">
+                  <p className="text-ink">
+                    {row.covered ? <CheckCircle2 className="mr-1 inline size-4 text-good" aria-hidden /> : <AlertTriangle className="mr-1 inline size-4 text-warning" aria-hidden />}
+                    <span className="font-medium">{row.title}</span>
+                    {!row.covered && <span className="ml-2"><Badge tone="warning">Not yet addressed</Badge></span>}
+                  </p>
+                  {row.activities.length > 0 && <p className="text-ink-muted">100-day plan: {row.activities.join("; ")}</p>}
+                  {row.initiatives.length > 0 && <p className="text-ink-muted">Growth initiatives: {row.initiatives.join("; ")}</p>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
+
+      {r.items.length === 0 ? (
+        <Card>
+          <p className="text-[15px] text-ink-muted">No approved initiatives yet. Approved opportunities appear here on Days 1 to 180.</p>
+        </Card>
+      ) : (
+        <>
+          <Card>
+            <SectionTitle
+              title="Roadmap, Days 1 to 180"
+              description="Each approved initiative runs from Day 1 for its implementation months unless a person sets other days. Quick wins finish within the first 100 days."
+            />
+            {r.conflicts > 0 && (
+              <p className="mb-3 text-sm text-ink"><AlertTriangle className="mr-1 inline size-4 text-warning" aria-hidden />{r.conflicts} timing conflict{r.conflicts === 1 ? "" : "s"}: an initiative starts before something it depends on ends.</p>
+            )}
+            <div className="overflow-x-auto">
+              <div className="min-w-[720px]">
+                <div className="flex gap-3 text-xs text-ink-muted" aria-hidden>
+                  <div className="w-64 shrink-0" />
+                  <div className="relative h-6 flex-1">
+                    <div className="absolute top-0 h-full border-l border-line pl-1" style={{ left: 0, width: `${pct(100)}%` }}>Days 1 to 100</div>
+                    <div className="absolute top-0 h-full border-l border-line pl-1" style={{ left: `${pct(100)}%`, width: `${100 - pct(100)}%` }}>Days 101 to 180</div>
+                  </div>
+                </div>
+                <ul aria-label="Roadmap timeline" className="space-y-1">
+                  {r.items.map((i) => (
+                    <li key={i.id} className="flex items-center gap-3">
+                      <div className="w-64 shrink-0 truncate text-sm text-ink" title={i.title}>
+                        <span className="font-mono text-xs text-ink-muted">{i.ref}</span> {i.title}
+                      </div>
+                      <div className="relative h-5 flex-1 rounded bg-surface">
+                        <div className="absolute top-0 h-full border-l-2 border-ink/30" style={{ left: `${pct(100)}%` }} aria-hidden />
+                        <div
+                          className={cn("absolute top-0.5 h-4 rounded", i.phase === "QUICK_WIN" ? "bg-teal-600" : "bg-accent-blue", i.needs.some((n) => n.conflict) && "ring-2 ring-warning")}
+                          style={{ left: `${pct(i.startDay)}%`, width: `${Math.max(0.6, pct(i.endDay + 1) - pct(i.startDay))}%` }}
+                          title={`${i.ref}: Day ${i.startDay + 1} to Day ${i.endDay + 1}`}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
+            <SectionTitle title="Initiatives" description="Set when each initiative runs and what it depends on. Loops are refused; starting before a prerequisite ends is allowed but flagged." />
+            <ul className="divide-y divide-line">
+              {r.items.map((i) => (
+                <li key={i.id} className="grid gap-3 py-3" data-testid={`roadmap-${i.ref}`}>
+                  <div className="flex flex-wrap items-center gap-2 text-[15px] text-ink">
+                    <span className="font-mono text-xs text-ink-muted">{i.ref}</span>
+                    <span className="font-medium">{i.title}</span>
+                    <Badge tone={phaseTone[i.phase]}>{i.phaseLabel}</Badge>
+                    <span className="text-sm text-ink-muted">Day {i.startDay + 1} to Day {i.endDay + 1}{i.timingSet ? " (set by a person)" : " (default)"}</span>
+                  </div>
+                  {canEdit ? (
+                    <>
+                      <RoadmapTiming acquisitionId={id} id={i.id} refLabel={i.ref} fromDay={i.startDay + 1} toDay={i.endDay + 1} timingSet={i.timingSet} />
+                      <RoadmapDependencies
+                        acquisitionId={id}
+                        id={i.id}
+                        refLabel={i.ref}
+                        needs={i.needs.map((n) => ({ id: n.id, label: n.label, conflict: n.conflict }))}
+                        options={r.prerequisiteOptions.filter((o) => o.value !== `initiative:${i.id}`)}
+                      />
+                    </>
+                  ) : (
+                    <p className="text-sm text-ink-muted">Depends on: {i.needs.length ? i.needs.map((n) => n.label).join("; ") : "nothing"}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </>
+      )}
+    </>
   );
 }
 

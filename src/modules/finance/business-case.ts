@@ -174,3 +174,15 @@ export function investmentEnvelope(e: EnvelopeInputs) {
     formula: "total investment = (plan one-off costs + growth one-off costs) × (1 + contingency %)",
   };
 }
+
+/** One-off costs added up per group (for example per workstream), largest first; ties by name. */
+export function costByGroup(items: { group: string; cost: number }[]): { group: string; total: number; count: number }[] {
+  const totals = new Map<string, { total: number; count: number }>();
+  for (const i of items) {
+    requireFinite(`cost for ${i.group}`, i.cost);
+    if (i.cost < 0) throw new RangeError("Costs can't be negative.");
+    const t = totals.get(i.group) ?? { total: 0, count: 0 };
+    totals.set(i.group, { total: t.total + i.cost, count: t.count + 1 });
+  }
+  return [...totals.entries()].map(([group, t]) => ({ group, ...t })).sort((a, b) => b.total - a.total || a.group.localeCompare(b.group));
+}

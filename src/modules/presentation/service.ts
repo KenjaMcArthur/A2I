@@ -10,17 +10,22 @@ import { getObligations } from "@/modules/planning/obligations";
 import { getReadiness } from "@/modules/planning/readiness";
 import { getGates } from "@/modules/planning/gates";
 import { buildIntegrationSlides } from "./integration-slides";
+import { getGrowth } from "@/modules/growth/queries";
+import { getRoadmap } from "@/modules/growth/roadmap";
+import { buildValueSlides } from "./value-slides";
 
 
 /** Slide content for the Presentation Studio preview and the export (approved records only), in slide order. */
 export async function getDeckPreview(actorId: string, acquisitionId: string) {
-  const [profile, assessment, integration, obligations, readiness, gates] = await Promise.all([
+  const [profile, assessment, integration, obligations, readiness, gates, growth, roadmap] = await Promise.all([
     getProfile(actorId, acquisitionId),
     getAssessment(actorId, acquisitionId),
     getIntegration(actorId, acquisitionId),
     getObligations(actorId, acquisitionId),
     getReadiness(actorId, acquisitionId),
     getGates(actorId, acquisitionId),
+    getGrowth(actorId, acquisitionId),
+    getRoadmap(actorId, acquisitionId),
   ]);
   const integrationSlides = buildIntegrationSlides({
     completion: integration.completion,
@@ -31,7 +36,15 @@ export async function getDeckPreview(actorId: string, acquisitionId: string) {
     readiness: readiness.items,
     planApproval: gates.lastApproval,
   });
-  return [...buildDeckContent(profile), ...buildAssessmentSlides(assessment), ...integrationSlides].sort((a, b) => a.number - b.number);
+  const valueSlides = buildValueSlides({
+    activities: integration.plan,
+    opportunities: growth.opportunities,
+    ranking: growth.ranking,
+    roadmap: roadmap.items,
+    envelope: { contingencyPct: growth.envelope.contingencyPct, totals: growth.envelope.totals, approval: growth.envelope.approval },
+    margin: growth.margin,
+  });
+  return [...buildDeckContent(profile), ...buildAssessmentSlides(assessment), ...integrationSlides, ...valueSlides].sort((a, b) => a.number - b.number);
 }
 
 /** Build the PowerPoint file. Any member may export; every export is recorded in the audit log. */
