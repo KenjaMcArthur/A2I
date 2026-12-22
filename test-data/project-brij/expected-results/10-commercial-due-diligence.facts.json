@@ -1,0 +1,29 @@
+{
+  "document": "10-commercial-due-diligence.pdf",
+  "facts": [
+    {
+      "field": "grr_pct",
+      "value": 89,
+      "period": "FY2026",
+      "page": 1
+    },
+    {
+      "field": "nrr_pct",
+      "value": 101,
+      "period": "FY2026",
+      "page": 1
+    },
+    {
+      "field": "logo_churn_pct",
+      "value": 7.3,
+      "period": "FY2026",
+      "page": 1
+    },
+    {
+      "field": "top5_customer_concentration_pct",
+      "value": 21.3,
+      "period": "30 June 2026",
+      "page": 1
+    }
+  ]
+}

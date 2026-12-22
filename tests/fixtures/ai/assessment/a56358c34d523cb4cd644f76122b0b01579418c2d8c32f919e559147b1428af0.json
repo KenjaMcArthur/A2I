@@ -1,0 +1,179 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/03-investment-thesis.docx. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [
+      {
+        "kind": "RATIONALE",
+        "title": "Essential software with dependable revenue",
+        "detail": "Food retailers use the software for every sale, so it is hard to replace.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Tarnbrook supplies software that independent food retailers use for every sale, which makes it hard to replace and gives it dependable recurring revenue."
+          }
+        ]
+      },
+      {
+        "kind": "RATIONALE",
+        "title": "Allergen labelling is a legal duty",
+        "detail": "LarderLabel solves a problem that customers cannot ignore.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Allergen labelling is a legal duty for food retailers, so LarderLabel solves a problem that customers cannot ignore."
+          }
+        ]
+      },
+      {
+        "kind": "RATIONALE",
+        "title": "Permanent, independent ownership",
+        "detail": "Tarnbrook runs independently; only reporting, security and governance align with the group.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "We intend to own Tarnbrook permanently and let it run independently, aligning only financial reporting, security standards and governance with the group."
+          }
+        ]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Keep existing customers",
+        "detail": "Keep existing customers through the ownership change.",
+        "successMeasure": "Gross revenue retention of at least 92% in FY2028",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Objective 1: keep existing customers through the ownership change. Success measure: gross revenue retention of at least 92% in FY2028."
+          }
+        ]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Finish the move to Larder Cloud",
+        "detail": "Move the remaining Larder Classic customers to Larder Cloud.",
+        "successMeasure": "At least 95% of customers on Larder Cloud by December 2028",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Objective 2: finish moving customers from Larder Classic to Larder Cloud. Success measure: at least 95% of customers on Larder Cloud by December 2028."
+          }
+        ]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Grow revenue from existing customers",
+        "detail": "Grow through LarderLabel and fairer pricing.",
+        "successMeasure": "Net revenue retention of 106% in FY2029",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Objective 3: grow revenue from existing customers through LarderLabel and fairer pricing. Success measure: net revenue retention of 106% in FY2029."
+          }
+        ]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Build leadership beyond the founders",
+        "detail": "Build a team that can run Tarnbrook without its founders.",
+        "successMeasure": "Named successors for the CEO and CTO within 12 months of completion",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Objective 4: build a leadership team that can run Tarnbrook without its founders. Success measure: named successors for the CEO and CTO within 12 months of completion."
+          }
+        ]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Bring monthly reporting up to standard",
+        "detail": "Meet the group's reporting standard.",
+        "successMeasure": "Monthly accounts within 8 working days, within six months of completion",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Objective 5: bring monthly reporting up to group standard. Success measure: monthly accounts within 8 working days of month end, within six months of completion."
+          }
+        ]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Secure the card payment commission",
+        "detail": "Protect commission income through the change of ownership.",
+        "successMeasure": "A signed agreement with the payment provider before completion",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Objective 6: secure the card payment commission. Success measure: a signed agreement with the payment provider before completion."
+          }
+        ]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "Adjusted EBITDA of £1,394,000 is sustainable",
+        "detail": "The Sellers' adjusted figure is a fair measure of profit.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Assumption 1: FY2026 adjusted EBITDA of £1,394,000 is a fair measure of sustainable profit."
+          }
+        ]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "Both founders stay for 24 months",
+        "detail": "Both founders remain for at least 24 months after completion.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Assumption 2: both founders will stay for at least 24 months after completion."
+          }
+        ]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "Classic migration takes 18 months",
+        "detail": "Remaining customers can move without extra staff.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Assumption 3: the remaining Classic customers can move to Larder Cloud within 18 months without extra staff."
+          }
+        ]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "Tarnbrook owns its intellectual property",
+        "detail": "Tarnbrook owns all intellectual property in its products.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Assumption 4: Tarnbrook owns all intellectual property in its products."
+          }
+        ]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "Net revenue retention is 104%",
+        "detail": "Revenue from existing customers is growing.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Assumption 5: revenue from existing customers is growing, with net revenue retention of 104%."
+          }
+        ]
+      }
+    ],
+    "findings": [],
+    "risks": [],
+    "maturity": []
+  }
+}

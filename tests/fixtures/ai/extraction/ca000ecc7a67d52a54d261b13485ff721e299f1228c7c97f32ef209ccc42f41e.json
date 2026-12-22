@@ -1,0 +1,59 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/10-commercial-due-diligence.pdf. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "grr_pct",
+        "valueText": "89%",
+        "valueNumber": 89,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 1,
+        "quote": "Gross revenue retention for FY2026 was 89% and net revenue retention was 101%",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "nrr_pct",
+        "valueText": "101%",
+        "valueNumber": 101,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 1,
+        "quote": "Gross revenue retention for FY2026 was 89% and net revenue retention was 101%",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "logo_churn_pct",
+        "valueText": "7.3%",
+        "valueNumber": 7.3,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 1,
+        "quote": "which is customer churn of 7.3%",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "top5_customer_concentration_pct",
+        "valueText": "21.3%",
+        "valueNumber": 21.3,
+        "unit": "%",
+        "period": "30 June 2026",
+        "page": 1,
+        "quote": "The five largest customers represent 21.3% of annual recurring revenue at 30 June 2026.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "Customer satisfaction",
+        "note": "The company does not measure it.",
+        "page": null
+      }
+    ]
+  }
+}

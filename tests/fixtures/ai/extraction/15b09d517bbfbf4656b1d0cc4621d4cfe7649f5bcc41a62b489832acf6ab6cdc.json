@@ -1,0 +1,26 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/19-hr-overview.docx. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "employee_count",
+        "valueText": "74 people",
+        "valueNumber": 74,
+        "unit": "people",
+        "period": null,
+        "page": 2,
+        "quote": "Tarnbrook employed 74 people at 30 November 2026.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "Pay review",
+        "note": "The January 2027 pay review has not been budgeted.",
+        "page": null
+      }
+    ]
+  }
+}

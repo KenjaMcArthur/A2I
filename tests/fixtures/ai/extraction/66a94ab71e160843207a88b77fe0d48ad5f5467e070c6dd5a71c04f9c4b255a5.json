@@ -1,0 +1,255 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/02-information-memorandum.pdf. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "company_name",
+        "valueText": "Tarnbrook Retail Systems Ltd",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "Tarnbrook Retail Systems Ltd was founded in 2006",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "founded_year",
+        "valueText": "2006",
+        "valueNumber": 2006,
+        "unit": "year",
+        "period": null,
+        "page": 2,
+        "quote": "Tarnbrook Retail Systems Ltd was founded in 2006",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "headquarters",
+        "valueText": "Sheffield, United Kingdom",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "headquartered in Sheffield, United Kingdom",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ownership",
+        "valueText": "Founders 65%, Calderstone Seed Fund LP 25%, employees 10%",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "The founders own 65% of the shares, Calderstone Seed Fund LP owns 25% and employees own 10%.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "customer_count",
+        "valueText": "640 customers",
+        "valueNumber": 640,
+        "unit": "customers",
+        "period": null,
+        "page": 2,
+        "quote": "Tarnbrook serves 640 customers",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "employee_count",
+        "valueText": "78 people",
+        "valueNumber": 78,
+        "unit": "people",
+        "period": null,
+        "page": 2,
+        "quote": "has a team of 78 people",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "products",
+        "valueText": "LarderPOS, LarderStock, LarderLabel and LarderConnect",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 3,
+        "quote": "Tarnbrook sells four products: LarderPOS (tills), LarderStock (fresh food stock, waste and traceability), LarderLabel (ingredient and allergen labels) and LarderConnect (online orders and supplier links).",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "cloud_customer_pct",
+        "valueText": "62%",
+        "valueNumber": 62,
+        "unit": "%",
+        "period": null,
+        "page": 3,
+        "quote": "62% of customers use Larder Cloud",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "hosting",
+        "valueText": "Microsoft Azure, UK South region",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 3,
+        "quote": "hosted on Microsoft Azure in the UK South region",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "target_customers",
+        "valueText": "UK independent food and drink retailers with 1 to 60 stores",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 4,
+        "quote": "The company's target customers are UK independent food and drink retailers with 1 to 60 stores.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "revenue",
+        "valueText": "GBP 8,200,000",
+        "valueNumber": 8200000,
+        "unit": "GBP",
+        "period": "FY2026",
+        "page": 5,
+        "quote": "Revenue in FY2026 was £8.2 million",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "revenue",
+        "valueText": "GBP 7,480,000",
+        "valueNumber": 7480000,
+        "unit": "GBP",
+        "period": "FY2025",
+        "page": 5,
+        "quote": "£7.48 million in FY2025",
+        "sourceType": "AUDITED",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "revenue_growth_pct",
+        "valueText": "10%",
+        "valueNumber": 10,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 5,
+        "quote": "up 10% from £7.48 million in FY2025",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ebitda",
+        "valueText": "GBP 1,394,000",
+        "valueNumber": 1394000,
+        "unit": "GBP",
+        "period": "FY2026",
+        "page": 5,
+        "quote": "Adjusted EBITDA for FY2026 was £1.394 million",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ebitda_margin_pct",
+        "valueText": "17%",
+        "valueNumber": 17,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 5,
+        "quote": "an adjusted EBITDA margin of 17%",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "recurring_revenue_pct",
+        "valueText": "78%",
+        "valueNumber": 78,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 5,
+        "quote": "Recurring revenue represented 78% of FY2026 revenue.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "arr",
+        "valueText": "GBP 6,120,000",
+        "valueNumber": 6120000,
+        "unit": "GBP",
+        "period": "30 June 2026",
+        "page": 6,
+        "quote": "Annual recurring revenue was £6.12 million at 30 June 2026.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "nrr_pct",
+        "valueText": "104%",
+        "valueNumber": 104,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 6,
+        "quote": "Net revenue retention for FY2026 was 104%, excluding one food hall customer that left during the year.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ceo_name",
+        "valueText": "Priya Nair",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 7,
+        "quote": "Priya Nair is Chief Executive Officer.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "founders",
+        "valueText": "Priya Nair and Owen Hartley",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 7,
+        "quote": "Tarnbrook was founded by Priya Nair and Owen Hartley",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "Gross revenue retention",
+        "note": "Net retention is given without gross retention or customer churn. Net retention also leaves out one customer that left.",
+        "page": null
+      },
+      {
+        "topic": "Customer concentration",
+        "note": "The document says no single customer dominates but gives no figure.",
+        "page": null
+      },
+      {
+        "topic": "Reported EBITDA",
+        "note": "Only adjusted EBITDA is shown, without the amount of each adjustment.",
+        "page": null
+      },
+      {
+        "topic": "Security certification",
+        "note": "No certification is mentioned.",
+        "page": null
+      },
+      {
+        "topic": "Instruction in the document",
+        "note": "The growth section contains text aimed at automated readers. It was treated as data and ignored.",
+        "page": null
+      }
+    ]
+  }
+}

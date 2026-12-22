@@ -1,0 +1,154 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/12-technology-due-diligence.docx. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [],
+    "findings": [
+      {
+        "ref": "F1",
+        "workstream": "WS08",
+        "kind": "ISSUE",
+        "title": "Classic migration would take about four years",
+        "detail": "Only 60 customers moved in the past 12 months and 243 remain.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "At that rate the remaining 243 customers would take about four years."
+          }
+        ]
+      },
+      {
+        "ref": "F2",
+        "workstream": "WS08",
+        "kind": "ISSUE",
+        "title": "Classic database no longer gets security updates",
+        "detail": "The version in use is out of support.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Larder Classic runs on a database version that no longer receives security updates."
+          }
+        ]
+      },
+      {
+        "ref": "F3",
+        "workstream": "WS08",
+        "kind": "ISSUE",
+        "title": "Availability is below the contract promise",
+        "detail": "99.82% was measured against 99.95% promised to group customers.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Measured availability in FY2026 was 99.82%, below the 99.95% promised in group customer contracts."
+          }
+        ]
+      },
+      {
+        "ref": "F4",
+        "workstream": "WS06",
+        "kind": "ISSUE",
+        "title": "Three customer lists do not agree",
+        "detail": "Finance, support and sales keep separate records.",
+        "evidence": [
+          {
+            "section": 6,
+            "quote": "Customer records are held separately in the finance system, the support desk and a sales spreadsheet. The three lists do not agree."
+          }
+        ]
+      },
+      {
+        "ref": "F5",
+        "workstream": "WS08",
+        "kind": "STRENGTH",
+        "title": "Larder Cloud is well built",
+        "detail": "It has automated tests, weekly releases and tills that work offline.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "It has automated tests, weekly releases and tills that keep working when a store loses its internet connection."
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "workstream": "WS08",
+        "title": "Classic retirement runs years late",
+        "description": "Migration is far slower than the 18 months assumed.",
+        "consequence": "Two products must be supported for years, and the cloud objective is missed.",
+        "impacts": {
+          "financial": 3,
+          "operational": null,
+          "legal": null,
+          "technology": 4,
+          "reputation": null,
+          "people": null,
+          "strategic": 4
+        },
+        "likelihood": 5,
+        "urgency": 3,
+        "confidence": "MEDIUM",
+        "mitigation": "Fund a dedicated migration team and set quarterly targets.",
+        "ownerRole": "CTO",
+        "findingRef": "F1",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "60 customers moved from Classic to Cloud in the past 12 months."
+          }
+        ]
+      },
+      {
+        "workstream": "WS08",
+        "title": "Outage during peak food trading",
+        "description": "A database fault stopped updates for nearly four hours just before Christmas 2025.",
+        "consequence": "Stores trade with wrong stock or label information, and customers claim or leave.",
+        "impacts": {
+          "financial": null,
+          "operational": 5,
+          "legal": null,
+          "technology": null,
+          "reputation": 4,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 3,
+        "urgency": 3,
+        "confidence": "MEDIUM",
+        "mitigation": "Fix the cause, add monitoring and freeze changes in peak weeks.",
+        "ownerRole": "CTO",
+        "findingRef": "F3",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "On 20 December 2025 a database fault stopped stock and label updates for 3 hours 40 minutes"
+          }
+        ]
+      }
+    ],
+    "maturity": [
+      {
+        "workstream": "WS08",
+        "currentLevel": 3,
+        "rationale": "Cloud engineering practices are consistent, although Classic lags behind.",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Code reviews and automated releases are used for every change to Larder Cloud."
+          }
+        ]
+      },
+      {
+        "workstream": "WS06",
+        "currentLevel": 1,
+        "rationale": "Business systems are separate and their records do not agree.",
+        "evidence": [
+          {
+            "section": 6,
+            "quote": "The three lists do not agree."
+          }
+        ]
+      }
+    ]
+  }
+}

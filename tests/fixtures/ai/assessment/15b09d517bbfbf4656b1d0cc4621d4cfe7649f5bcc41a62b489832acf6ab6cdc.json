@@ -1,0 +1,90 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/19-hr-overview.docx. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [],
+    "findings": [
+      {
+        "ref": "F1",
+        "workstream": "WS04",
+        "kind": "ISSUE",
+        "title": "One in five engineers left in a year",
+        "detail": "Pay and uncertainty about the product plan are the main reasons.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "14% across the Company and 21% in product and engineering."
+          }
+        ]
+      },
+      {
+        "ref": "F2",
+        "workstream": "WS04",
+        "kind": "GAP",
+        "title": "Key employees have no retention agreements",
+        "detail": "Senior engineers can leave with one month's notice.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "There are no retention agreements for key employees."
+          }
+        ]
+      },
+      {
+        "ref": "F3",
+        "workstream": "WS04",
+        "kind": "STRENGTH",
+        "title": "Employment records are complete",
+        "detail": "All contracts are signed and right to work checks are done.",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Every employee has a signed contract, and right to work checks are complete."
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "workstream": "WS04",
+        "title": "More engineers leave during the sale",
+        "description": "Turnover is already high, and there are no retention agreements.",
+        "consequence": "The deposit return scheme and migration work slip.",
+        "impacts": {
+          "financial": null,
+          "operational": 3,
+          "legal": null,
+          "technology": null,
+          "reputation": null,
+          "people": 4,
+          "strategic": null
+        },
+        "likelihood": 3,
+        "urgency": 4,
+        "confidence": "MEDIUM",
+        "mitigation": "Agree retention terms for key engineers before the sale is announced.",
+        "ownerRole": "HR lead",
+        "findingRef": "F1",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Exit interviews name pay and uncertainty about the product plan as the main reasons engineers leave."
+          }
+        ]
+      }
+    ],
+    "maturity": [
+      {
+        "workstream": "WS04",
+        "currentLevel": 3,
+        "rationale": "Contracts, records and benefits are in order; retention is the weak point.",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Every employee has a signed contract, and right to work checks are complete."
+          }
+        ]
+      }
+    ]
+  }
+}

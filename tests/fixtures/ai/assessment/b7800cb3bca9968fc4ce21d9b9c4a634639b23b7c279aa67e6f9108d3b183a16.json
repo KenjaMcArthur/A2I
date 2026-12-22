@@ -1,0 +1,210 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/11-legal-due-diligence.docx. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [],
+    "findings": [
+      {
+        "ref": "F1",
+        "workstream": "WS09",
+        "kind": "ISSUE",
+        "title": "No signed transfer of the allergen engine",
+        "detail": "An independent contractor wrote the engine in 2018.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "We found no signed document transferring the intellectual property to the Company."
+          }
+        ]
+      },
+      {
+        "ref": "F2",
+        "workstream": "WS14",
+        "kind": "ISSUE",
+        "title": "Payment provider may leave after a change of control",
+        "detail": "The agreement produced £492,000 of revenue in FY2026.",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Castellan Payments Ltd may end its commission agreement on 60 days' notice after a change of control."
+          }
+        ]
+      },
+      {
+        "ref": "F3",
+        "workstream": "WS01",
+        "kind": "ISSUE",
+        "title": "Two group customers must consent to the sale",
+        "detail": "Together they represent £539,000 of annual recurring revenue.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Penhallow Convenience Group and Oakmere Food Halls may each terminate if control of the Company changes without their written consent."
+          }
+        ]
+      },
+      {
+        "ref": "F4",
+        "workstream": "WS15",
+        "kind": "ISSUE",
+        "title": "Liability to Greenholt is above insurance cover",
+        "detail": "The cap is £5 million and the cover is £2 million.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "The Company's liability to Greenholt Farm Shops is capped at £5 million, but its professional indemnity cover is limited to £2 million."
+          }
+        ]
+      },
+      {
+        "ref": "F5",
+        "workstream": "WS01",
+        "kind": "ISSUE",
+        "title": "Exclusivity ends eight weeks before signing",
+        "detail": "Exclusivity ends on 1 January 2027 and signing is planned for 26 February 2027.",
+        "evidence": [
+          {
+            "section": 7,
+            "quote": "Exclusivity under the letter of intent ends on 1 January 2027, but signing is not planned until 26 February 2027."
+          }
+        ]
+      },
+      {
+        "ref": "F6",
+        "workstream": "WS09",
+        "kind": "STRENGTH",
+        "title": "Trade marks are registered to the company",
+        "detail": "Tarnbrook and Larder are both registered.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "The Tarnbrook and Larder trade marks are registered in the United Kingdom in the Company's name."
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "workstream": "WS09",
+        "title": "Tarnbrook may not own the allergen engine",
+        "description": "The contractor who wrote it may still own it.",
+        "consequence": "The product customers value most could be challenged or need rebuilding.",
+        "impacts": {
+          "financial": 4,
+          "operational": null,
+          "legal": 5,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": 5
+        },
+        "likelihood": 3,
+        "urgency": 5,
+        "confidence": "MEDIUM",
+        "mitigation": "Obtain a signed assignment before completion.",
+        "ownerRole": "Legal lead",
+        "findingRef": "F1",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "The allergen engine in LarderLabel was written in 2018 by an independent contractor, Rowan Tate."
+          }
+        ]
+      },
+      {
+        "workstream": "WS14",
+        "title": "Card payment commission is lost",
+        "description": "The provider can end the agreement after the sale.",
+        "consequence": "Loss of £492,000 of revenue that has almost no direct cost.",
+        "impacts": {
+          "financial": 5,
+          "operational": null,
+          "legal": null,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": 4
+        },
+        "likelihood": 3,
+        "urgency": 5,
+        "confidence": "MEDIUM",
+        "mitigation": "Make written confirmation from the provider a condition of completion.",
+        "ownerRole": "M&A lead",
+        "findingRef": "F2",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "The agreement produced £492,000 of revenue in FY2026."
+          }
+        ]
+      },
+      {
+        "workstream": "WS01",
+        "title": "Group customers refuse consent to the sale",
+        "description": "Two customers can terminate if they have not agreed to the change of control.",
+        "consequence": "Up to £539,000 of annual recurring revenue is at risk.",
+        "impacts": {
+          "financial": 4,
+          "operational": null,
+          "legal": null,
+          "technology": null,
+          "reputation": 3,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 2,
+        "urgency": 5,
+        "confidence": "MEDIUM",
+        "mitigation": "Agree an approach with the CEO and ask for consent between signing and completion.",
+        "ownerRole": "Commercial lead",
+        "findingRef": "F3",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Together they represent £539,000 of annual recurring revenue."
+          }
+        ]
+      },
+      {
+        "workstream": "WS15",
+        "title": "A large claim exceeds insurance cover",
+        "description": "Contract liability is higher than the insurance limit.",
+        "consequence": "The company pays the difference itself.",
+        "impacts": {
+          "financial": 4,
+          "operational": null,
+          "legal": 3,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 2,
+        "urgency": 3,
+        "confidence": "MEDIUM",
+        "mitigation": "Raise the cover or lower the cap when the contract renews.",
+        "ownerRole": "Finance lead",
+        "findingRef": "F4",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "its professional indemnity cover is limited to £2 million."
+          }
+        ]
+      }
+    ],
+    "maturity": [
+      {
+        "workstream": "WS09",
+        "currentLevel": 2,
+        "rationale": "Trade marks are protected, but ownership of a key component is not documented.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "We found no signed document transferring the intellectual property to the Company."
+          }
+        ]
+      }
+    ]
+  }
+}

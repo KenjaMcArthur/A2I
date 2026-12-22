@@ -1,0 +1,17 @@
+{
+  "document": "09-financial-due-diligence.docx",
+  "facts": [
+    {
+      "field": "ebitda",
+      "value": 1258000,
+      "period": "FY2026",
+      "page": 3
+    },
+    {
+      "field": "recurring_revenue_pct",
+      "value": 72,
+      "period": "FY2026",
+      "page": 4
+    }
+  ]
+}

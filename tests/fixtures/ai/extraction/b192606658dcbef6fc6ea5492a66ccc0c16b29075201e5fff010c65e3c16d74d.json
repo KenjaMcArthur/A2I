@@ -1,0 +1,26 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/18-cyber-and-continuity-assessment.pdf. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "security_certification",
+        "valueText": "None current: Cyber Essentials Plus expired on 14 October 2026",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 1,
+        "quote": "The Company's Cyber Essentials Plus certificate expired on 14 October 2026 and no renewal has been booked.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "Label error cover",
+        "note": "The insurance schedule does not say whether food labelling errors are covered.",
+        "page": null
+      }
+    ]
+  }
+}

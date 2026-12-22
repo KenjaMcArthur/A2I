@@ -1,0 +1,226 @@
+{
+  "document": "15-product-roadmap-and-growth-workshop.docx",
+  "grossMarginPct": 64,
+  "opportunities": [
+    {
+      "typeKey": "GRW-CROSS-SELL",
+      "title": "Sell LarderLabel to existing till customers",
+      "benefitType": "REVENUE",
+      "target": "Customers without LarderLabel",
+      "quote": "Management expects 12% of them, or 49 customers, to buy it at £1,200 a year each, adding £58,800 of annual revenue.",
+      "cases": {
+        "DOWNSIDE": {
+          "inputs": {
+            "oneOffCost": 24000,
+            "implementationMonths": 2,
+            "recurringCostPerYear": 15000,
+            "annualBenefit": 30000,
+            "benefitStartMonth": 3,
+            "rampMonths": 6
+          },
+          "annualEbitdaBenefit": 19200,
+          "paybackMonth": null,
+          "roi3YearPct": -24.2,
+          "sixMonthBenefit": 2667,
+          "runRateEbitda": 4200
+        },
+        "BASE": {
+          "inputs": {
+            "oneOffCost": 24000,
+            "implementationMonths": 2,
+            "recurringCostPerYear": 15000,
+            "annualBenefit": 58800,
+            "benefitStartMonth": 3,
+            "rampMonths": 6
+          },
+          "annualEbitdaBenefit": 37632,
+          "paybackMonth": 19,
+          "roi3YearPct": 48.5,
+          "sixMonthBenefit": 5227,
+          "runRateEbitda": 22632
+        },
+        "UPSIDE": {
+          "inputs": {
+            "oneOffCost": 24000,
+            "implementationMonths": 2,
+            "recurringCostPerYear": 15000,
+            "annualBenefit": 88800,
+            "benefitStartMonth": 3,
+            "rampMonths": 6
+          },
+          "annualEbitdaBenefit": 56832,
+          "paybackMonth": 13,
+          "roi3YearPct": 124.3,
+          "sixMonthBenefit": 7893,
+          "runRateEbitda": 41832
+        }
+      }
+    },
+    {
+      "typeKey": "GRW-PRICING",
+      "title": "Bring older Classic contracts up to list price",
+      "benefitType": "REVENUE",
+      "target": "Classic customers",
+      "quote": "A 4% increase at renewal would add £60,000 a year.",
+      "cases": {
+        "DOWNSIDE": {
+          "inputs": {
+            "oneOffCost": 12000,
+            "implementationMonths": 2,
+            "recurringCostPerYear": 0,
+            "annualBenefit": 30000,
+            "benefitStartMonth": 4,
+            "rampMonths": 12
+          },
+          "annualEbitdaBenefit": 19200,
+          "paybackMonth": 16,
+          "roi3YearPct": 266.7,
+          "sixMonthBenefit": 800,
+          "runRateEbitda": 19200
+        },
+        "BASE": {
+          "inputs": {
+            "oneOffCost": 12000,
+            "implementationMonths": 2,
+            "recurringCostPerYear": 0,
+            "annualBenefit": 60000,
+            "benefitStartMonth": 4,
+            "rampMonths": 12
+          },
+          "annualEbitdaBenefit": 38400,
+          "paybackMonth": 12,
+          "roi3YearPct": 633.3,
+          "sixMonthBenefit": 1600,
+          "runRateEbitda": 38400
+        },
+        "UPSIDE": {
+          "inputs": {
+            "oneOffCost": 12000,
+            "implementationMonths": 2,
+            "recurringCostPerYear": 0,
+            "annualBenefit": 90000,
+            "benefitStartMonth": 4,
+            "rampMonths": 12
+          },
+          "annualEbitdaBenefit": 57600,
+          "paybackMonth": 11,
+          "roi3YearPct": 1000,
+          "sixMonthBenefit": 2400,
+          "runRateEbitda": 57600
+        }
+      }
+    },
+    {
+      "typeKey": "GRW-MODERNISE",
+      "title": "Create a dedicated migration team",
+      "benefitType": "REVENUE",
+      "target": "Classic customers",
+      "quote": "A dedicated migration team would protect about £90,000 a year of Classic revenue that would otherwise be lost.",
+      "cases": {
+        "DOWNSIDE": {
+          "inputs": {
+            "oneOffCost": 110000,
+            "implementationMonths": 6,
+            "recurringCostPerYear": 40000,
+            "annualBenefit": 45000,
+            "benefitStartMonth": 4,
+            "rampMonths": 12
+          },
+          "annualEbitdaBenefit": 28800,
+          "paybackMonth": null,
+          "roi3YearPct": -70,
+          "sixMonthBenefit": 1200,
+          "runRateEbitda": -11200
+        },
+        "BASE": {
+          "inputs": {
+            "oneOffCost": 110000,
+            "implementationMonths": 6,
+            "recurringCostPerYear": 40000,
+            "annualBenefit": 90000,
+            "benefitStartMonth": 4,
+            "rampMonths": 12
+          },
+          "annualEbitdaBenefit": 57600,
+          "paybackMonth": null,
+          "roi3YearPct": -40,
+          "sixMonthBenefit": 2400,
+          "runRateEbitda": 17600
+        },
+        "UPSIDE": {
+          "inputs": {
+            "oneOffCost": 110000,
+            "implementationMonths": 6,
+            "recurringCostPerYear": 40000,
+            "annualBenefit": 130000,
+            "benefitStartMonth": 4,
+            "rampMonths": 12
+          },
+          "annualEbitdaBenefit": 83200,
+          "paybackMonth": null,
+          "roi3YearPct": -13.3,
+          "sixMonthBenefit": 3467,
+          "runRateEbitda": 43200
+        }
+      }
+    },
+    {
+      "typeKey": "GRW-COST",
+      "title": "Buy hardware through the group",
+      "benefitType": "COST_SAVING",
+      "target": "Hardware purchases",
+      "quote": "Buying through the group could save 5%, or £36,000 a year.",
+      "cases": {
+        "DOWNSIDE": {
+          "inputs": {
+            "oneOffCost": 10000,
+            "implementationMonths": 1,
+            "recurringCostPerYear": 0,
+            "annualBenefit": 21600,
+            "benefitStartMonth": 3,
+            "rampMonths": 0
+          },
+          "annualEbitdaBenefit": 21600,
+          "paybackMonth": 8,
+          "roi3YearPct": 512,
+          "sixMonthBenefit": 7200,
+          "runRateEbitda": 21600
+        },
+        "BASE": {
+          "inputs": {
+            "oneOffCost": 10000,
+            "implementationMonths": 1,
+            "recurringCostPerYear": 0,
+            "annualBenefit": 36000,
+            "benefitStartMonth": 3,
+            "rampMonths": 0
+          },
+          "annualEbitdaBenefit": 36000,
+          "paybackMonth": 6,
+          "roi3YearPct": 920,
+          "sixMonthBenefit": 12000,
+          "runRateEbitda": 36000
+        },
+        "UPSIDE": {
+          "inputs": {
+            "oneOffCost": 10000,
+            "implementationMonths": 1,
+            "recurringCostPerYear": 0,
+            "annualBenefit": 57600,
+            "benefitStartMonth": 3,
+            "rampMonths": 0
+          },
+          "annualEbitdaBenefit": 57600,
+          "paybackMonth": 5,
+          "roi3YearPct": 1532,
+          "sixMonthBenefit": 19200,
+          "runRateEbitda": 57600
+        }
+      }
+    }
+  ],
+  "overlap": [
+    "Bring older Classic contracts up to list price",
+    "Create a dedicated migration team"
+  ]
+}

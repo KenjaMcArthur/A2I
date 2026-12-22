@@ -1,0 +1,200 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/04-draft-share-purchase-agreement.docx. Prompt propose-obligations.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "obligations": [
+      {
+        "kind": "CONDITION_PRECEDENT",
+        "title": "Payment provider confirms its agreement continues",
+        "detail": "Castellan Payments must confirm this in writing.",
+        "workstream": "WS14",
+        "discretionary": false,
+        "deadlineText": "Before Completion",
+        "dueDay": -1,
+        "ownerRole": "M&A lead",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Completion is conditional on Castellan Payments Ltd confirming in writing that its commission agreement with the Company will continue after the change of control."
+          }
+        ]
+      },
+      {
+        "kind": "CONDITION_PRECEDENT",
+        "title": "Penhallow and Oakmere consent to the sale",
+        "detail": "Both group customers must consent in writing.",
+        "workstream": "WS10",
+        "discretionary": false,
+        "deadlineText": "Before Completion",
+        "dueDay": -1,
+        "ownerRole": "Commercial lead",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Completion is conditional on Penhallow Convenience Group and Oakmere Food Halls each giving written consent to the change of control."
+          }
+        ]
+      },
+      {
+        "kind": "CONDITION_PRECEDENT",
+        "title": "Allergen engine rights are assigned to the company",
+        "detail": "The original developer must sign an assignment.",
+        "workstream": "WS09",
+        "discretionary": false,
+        "deadlineText": "Before Completion",
+        "dueDay": -1,
+        "ownerRole": "Legal lead",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Completion is conditional on the Company obtaining a signed assignment of all intellectual property in the LarderLabel allergen engine from its original developer."
+          }
+        ]
+      },
+      {
+        "kind": "CONDITION_PRECEDENT",
+        "title": "No material adverse change",
+        "detail": "Nothing seriously harmful may happen between signing and completion.",
+        "workstream": "WS01",
+        "discretionary": false,
+        "deadlineText": "Before Completion",
+        "dueDay": -1,
+        "ownerRole": "M&A lead",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Completion is conditional on no Material Adverse Change having occurred between signing and Completion."
+          }
+        ]
+      },
+      {
+        "kind": "PRE_CLOSE",
+        "title": "Buyer consent for dividends and senior staff changes",
+        "detail": "Applies to dividends and to employees earning more than £55,000 a year.",
+        "workstream": "WS04",
+        "discretionary": false,
+        "deadlineText": "Between signing and Completion",
+        "dueDay": null,
+        "ownerRole": "Integration Manager",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Between signing and Completion the Sellers shall procure that the Company does not pay any dividend, or hire or dismiss any employee earning more than £55,000 a year, without the Buyer's prior written consent."
+          }
+        ]
+      },
+      {
+        "kind": "PRE_CLOSE",
+        "title": "Finance system access before completion",
+        "detail": "The Buyer needs access at least 10 business days before completion.",
+        "workstream": "WS02",
+        "discretionary": false,
+        "deadlineText": "At least 10 Business Days before Completion",
+        "dueDay": -14,
+        "ownerRole": "Finance lead",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "The Sellers shall give the Buyer access to the Company's finance system at least 10 Business Days before Completion."
+          }
+        ]
+      },
+      {
+        "kind": "POST_CLOSE",
+        "title": "Release the CEO's personal lease guarantee",
+        "detail": "The Buyer must arrange the release of Priya Nair's guarantee.",
+        "workstream": "WS01",
+        "discretionary": false,
+        "deadlineText": "Within 45 days after Completion",
+        "dueDay": 45,
+        "ownerRole": "Legal lead",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Within 45 days after Completion the Buyer shall procure the release of the personal guarantee given by Priya Nair for the lease of the Sheffield office."
+          }
+        ]
+      },
+      {
+        "kind": "POST_CLOSE",
+        "title": "Hold a current Cyber Essentials Plus certificate",
+        "detail": "The certificate has expired and must be renewed.",
+        "workstream": "WS07",
+        "discretionary": false,
+        "deadlineText": "Within 60 days after Completion",
+        "dueDay": 60,
+        "ownerRole": "CTO",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Within 60 days after Completion the Buyer shall procure that the Company holds a current Cyber Essentials Plus certificate."
+          }
+        ]
+      },
+      {
+        "kind": "POST_CLOSE",
+        "title": "Agree the completion accounts",
+        "detail": "The parties must agree the accounts and any price adjustment.",
+        "workstream": "WS02",
+        "discretionary": false,
+        "deadlineText": "Within 90 days after Completion",
+        "dueDay": 90,
+        "ownerRole": "Finance lead",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Within 90 days after Completion the parties shall agree the Completion Accounts and any adjustment to the price."
+          }
+        ]
+      },
+      {
+        "kind": "COMMITMENT",
+        "title": "No redundancies for nine months",
+        "detail": "The Buyer must not make employees redundant in this period.",
+        "workstream": "WS04",
+        "discretionary": false,
+        "deadlineText": "First 9 months after Completion",
+        "dueDay": 270,
+        "ownerRole": "HR lead",
+        "evidence": [
+          {
+            "section": 6,
+            "quote": "The Buyer shall ensure that no employee is made redundant in the first 9 months after Completion."
+          }
+        ]
+      },
+      {
+        "kind": "COMMITMENT",
+        "title": "Keep the Tarnbrook name and Sheffield office",
+        "detail": "The Buyer intends to do this for at least 24 months.",
+        "workstream": "WS12",
+        "discretionary": true,
+        "deadlineText": "At least 24 months after Completion",
+        "dueDay": null,
+        "ownerRole": "Portfolio Director",
+        "evidence": [
+          {
+            "section": 6,
+            "quote": "The Buyer intends to keep the Tarnbrook name and the Sheffield office for at least 24 months after Completion."
+          }
+        ]
+      },
+      {
+        "kind": "COMMITMENT",
+        "title": "Optional management share plan",
+        "detail": "The Buyer may choose to set one up.",
+        "workstream": "WS05",
+        "discretionary": true,
+        "deadlineText": "None stated",
+        "dueDay": null,
+        "ownerRole": "Portfolio Director",
+        "evidence": [
+          {
+            "section": 6,
+            "quote": "The Buyer may, at its discretion, set up a share incentive plan for the management team."
+          }
+        ]
+      }
+    ]
+  }
+}

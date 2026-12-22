@@ -1,0 +1,17 @@
+{
+  "document": "12-technology-due-diligence.docx",
+  "facts": [
+    {
+      "field": "cloud_customer_pct",
+      "value": 62,
+      "period": null,
+      "page": 4
+    },
+    {
+      "field": "hosting",
+      "value": "Microsoft Azure, UK South region",
+      "period": null,
+      "page": 3
+    }
+  ]
+}

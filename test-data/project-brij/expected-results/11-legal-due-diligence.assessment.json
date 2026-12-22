@@ -1,0 +1,34 @@
+{
+  "document": "11-legal-due-diligence.docx",
+  "thesisItems": 0,
+  "findings": 6,
+  "risks": [
+    {
+      "title": "Card payment commission is lost",
+      "score": 15,
+      "band": "HIGH",
+      "escalate": true
+    },
+    {
+      "title": "Tarnbrook may not own the allergen engine",
+      "score": 15,
+      "band": "HIGH",
+      "escalate": true
+    },
+    {
+      "title": "Group customers refuse consent to the sale",
+      "score": 8,
+      "band": "MEDIUM",
+      "escalate": true
+    },
+    {
+      "title": "A large claim exceeds insurance cover",
+      "score": 8,
+      "band": "MEDIUM",
+      "escalate": false
+    }
+  ],
+  "maturity": {
+    "WS09": 2
+  }
+}

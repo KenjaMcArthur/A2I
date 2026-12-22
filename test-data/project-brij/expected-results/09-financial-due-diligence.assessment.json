@@ -1,0 +1,28 @@
+{
+  "document": "09-financial-due-diligence.docx",
+  "thesisItems": 0,
+  "findings": 6,
+  "risks": [
+    {
+      "title": "Price is based on overstated EBITDA",
+      "score": 20,
+      "band": "HIGH",
+      "escalate": true
+    },
+    {
+      "title": "FY2027 profit falls short of budget",
+      "score": 12,
+      "band": "MEDIUM",
+      "escalate": false
+    },
+    {
+      "title": "Late accounts hide problems from the group",
+      "score": 12,
+      "band": "MEDIUM",
+      "escalate": false
+    }
+  ],
+  "maturity": {
+    "WS02": 2
+  }
+}
