@@ -7,6 +7,7 @@ import type { ActionState } from "@/modules/assessment/actions";
 import { GrowthError } from "./errors";
 import { approveEnvelope, setContingency } from "./economics";
 import { SCENARIOS } from "./library";
+import { addRoadmapDependency, removeRoadmapDependency, setRoadmapTiming } from "./roadmap";
 import { createOpportunity, decideOpportunity, setOverlapDecision, setRankOverride, updateOpportunity, type CaseInput, type OpportunityInput } from "./opportunities";
 
 /**
@@ -119,4 +120,34 @@ export async function approveEnvelopeAction(acquisitionId: string, _prev: Action
     await approveEnvelope(user.id, acquisitionId, text(form, "note"));
     return "Investment envelope approved.";
   });
+}
+
+/** Roadmap timing from the page: "Day 1" to "Day 180" as people say it; stored as days from completion (Day 1 = 0). */
+export async function roadmapTimingAction(acquisitionId: string, id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  const reset = text(form, "reset") === "yes";
+  const from = num(form, "fromDay");
+  const to = num(form, "toDay");
+  return handle(async () => {
+    if (reset) await setRoadmapTiming(user.id, acquisitionId, id, null, null);
+    else {
+      if (!Number.isInteger(from) || !Number.isInteger(to)) throw new GrowthError("Enter the first and last day as whole numbers.");
+      if (to < from) throw new GrowthError("The last day can't be before the first day.");
+      await setRoadmapTiming(user.id, acquisitionId, id, from - 1, to - from + 1);
+    }
+    return "Roadmap timing saved.";
+  });
+}
+
+export async function addRoadmapDependencyAction(acquisitionId: string, id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(async () => {
+    const r = await addRoadmapDependency(user.id, acquisitionId, id, text(form, "prerequisite"));
+    return r.conflict ? `Dependency added. Note: this initiative starts on Day ${r.startsOn + 1}, before its prerequisite ends (Day ${r.prerequisiteEnds + 1}).` : "Dependency added.";
+  });
+}
+
+export async function removeRoadmapDependencyAction(acquisitionId: string, dependencyId: string): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(() => removeRoadmapDependency(user.id, acquisitionId, dependencyId));
 }

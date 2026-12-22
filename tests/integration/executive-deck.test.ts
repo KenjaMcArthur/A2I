@@ -56,7 +56,7 @@ async function slideXml(file: Buffer) {
 describe("executive deck (slides 2, 5, 6 from the company profile)", () => {
   it("with nothing approved, every slide is draft and shows no figures", async () => {
     const slides = await getDeckPreview(users.im.id, acquisitionId);
-    expect(slides.map((s) => s.number)).toEqual([2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17]);
+    expect(slides.map((s) => s.number)).toEqual([2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17, 19, 20, 21, 22, 23, 24]);
     expect(slides.every((s) => s.isDraft)).toBe(true);
     expect(slides[0].title).toBe("Company overview");
     const shown = slides.flatMap((s) => [...s.values.map((v) => v.display), ...(s.table?.rows.filter((r) => r.approved).flatMap((r) => r.cells) ?? [])]);
@@ -84,8 +84,8 @@ describe("executive deck (slides 2, 5, 6 from the company profile)", () => {
     const { file, fileName } = await exportDeck(users.im.id, acquisitionId);
     expect(fileName).toBe("Project-Atlas-executive-deck.pptx");
 
-    const xml = await slideXml(file); // files are in slide order: 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17
-    expect(xml).toHaveLength(13);
+    const xml = await slideXml(file); // files are in slide order: 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17, 19 to 24
+    expect(xml).toHaveLength(19);
     const [s2, , , s5, s6] = xml;
     expect(s2).toContain(DRAFT);
     expect(s5).toContain("£5,200,000");

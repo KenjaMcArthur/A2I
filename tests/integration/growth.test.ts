@@ -8,6 +8,8 @@ import { GrowthError } from "@/modules/growth/errors";
 import { approveEnvelope, approvedGrossMargin, envelopeApprovalStatus, setContingency } from "@/modules/growth/economics";
 import { createOpportunity, decideOpportunity, setOverlapDecision, updateOpportunity, type OpportunityInput } from "@/modules/growth/opportunities";
 import { getGrowth } from "@/modules/growth/queries";
+import { addRoadmapDependency, getRoadmap, getThesisCoverage, removeRoadmapDependency, setRoadmapTiming } from "@/modules/growth/roadmap";
+import { getDeckPreview } from "@/modules/presentation/service";
 import type { CaseInputs } from "@/modules/finance";
 import { changeCompletionDate } from "@/modules/planning/stages";
 import { generateActivities } from "@/modules/planning/plan";
@@ -90,19 +92,21 @@ describe("opportunities and business cases (FR-11, FR-12)", () => {
   });
 });
 
-describe("overlaps and the investment envelope (FR-25)", () => {
-  async function planAndOpportunities() {
-    await approveMargin();
-    await changeCompletionDate(users.im.id, acquisitionId, new Date("2027-03-31"), "Expected");
-    await generateActivities(users.im.id, acquisitionId);
-    const ids = [];
-    for (const i of [1, 2, 3]) {
-      const o = await createOpportunity(users.im.id, acquisitionId, input(i));
-      await decideOpportunity(users.pd.id, acquisitionId, o.id, "APPROVED");
-      ids.push(o.id);
-    }
-    return ids;
+/** A generated plan, an approved margin and the pricing, retention and automation opportunities, all approved. */
+async function planAndOpportunities() {
+  await approveMargin();
+  await changeCompletionDate(users.im.id, acquisitionId, new Date("2027-03-31"), "Expected");
+  await generateActivities(users.im.id, acquisitionId);
+  const ids = [];
+  for (const i of [1, 2, 3]) {
+    const o = await createOpportunity(users.im.id, acquisitionId, input(i));
+    await decideOpportunity(users.pd.id, acquisitionId, o.id, "APPROVED");
+    ids.push(o.id);
   }
+  return ids;
+}
+
+describe("overlaps and the investment envelope (FR-25)", () => {
 
   it("flags benefits claimed twice and won't approve the envelope until a person decides", async () => {
     const [pricing, retention] = await planAndOpportunities();
@@ -138,5 +142,94 @@ describe("overlaps and the investment envelope (FR-25)", () => {
     await updateOpportunity(users.im.id, acquisitionId, automation, input(3, { title: "Automate reporting (revised)" }));
     expect((await envelopeApprovalStatus(acquisitionId))?.current).toBe(false);
     expect(await db.auditEvent.count({ where: { acquisitionId, action: { in: ["envelope.approved", "envelope.contingency_set"] } } })).toBe(2);
+  });
+});
+
+describe("six-month roadmap, thesis coverage and slides 19 to 24 (FR-11, FR-18)", () => {
+  it("places approved initiatives on Days 1 to 180 from their business case, and people can change the days", async () => {
+    const [pricing, , automation] = await planAndOpportunities();
+    let r = await getRoadmap(users.im.id, acquisitionId);
+    const p = r.items.find((i) => i.id === pricing)!;
+    expect([p.startDay, p.endDay, p.phase, p.timingSet]).toEqual([0, 29, "QUICK_WIN", false]); // 1 implementation month
+    expect(r.items.find((i) => i.id === automation)!.endDay).toBe(89); // 3 months
+
+    await setRoadmapTiming(users.im.id, acquisitionId, automation, 120, 40);
+    r = await getRoadmap(users.im.id, acquisitionId);
+    const a = r.items.find((i) => i.id === automation)!;
+    expect([a.startDay, a.endDay, a.phase, a.timingSet]).toEqual([120, 159, "LATER", true]);
+    await expect(setRoadmapTiming(users.im.id, acquisitionId, automation, 170, 20)).rejects.toThrow(/ends on Day 180/);
+    await expect(setRoadmapTiming(users.outsider.id, acquisitionId, automation, 0, 10)).rejects.toThrow(AccessDeniedError);
+    await setRoadmapTiming(users.im.id, acquisitionId, automation, null, null);
+    expect((await getRoadmap(users.im.id, acquisitionId)).items.find((i) => i.id === automation)!.timingSet).toBe(false);
+    expect(await db.auditEvent.count({ where: { acquisitionId, action: "roadmap.timing_set" } })).toBe(2);
+  });
+
+  it("links initiatives to plan activities and each other, refuses loops and flags timing conflicts", async () => {
+    const [pricing, retention, automation] = await planAndOpportunities();
+    // The plan activity that finishes last (the 100-day review).
+    const acts = await db.activity.findMany({ where: { acquisitionId, removed: false } });
+    const last = acts.sort((a, b) => b.startDay + b.durationDays - (a.startDay + a.durationDays))[0];
+    // Pricing starts on Day 1, before that activity finishes: allowed, but flagged.
+    const first = await addRoadmapDependency(users.im.id, acquisitionId, pricing, `activity:${last.id}`);
+    expect(first.conflict).toBe(true);
+    await addRoadmapDependency(users.im.id, acquisitionId, retention, `initiative:${pricing}`);
+    await addRoadmapDependency(users.im.id, acquisitionId, automation, `initiative:${retention}`);
+    await expect(addRoadmapDependency(users.im.id, acquisitionId, pricing, `initiative:${automation}`)).rejects.toThrow(/loop/);
+    await expect(addRoadmapDependency(users.im.id, acquisitionId, pricing, `initiative:${pricing}`)).rejects.toThrow(/itself/);
+    await expect(addRoadmapDependency(users.im.id, acquisitionId, retention, `initiative:${pricing}`)).rejects.toThrow(/already exists/);
+
+    const r = await getRoadmap(users.im.id, acquisitionId);
+    expect(r.items.find((i) => i.id === pricing)!.needs[0]).toMatchObject({ kind: "activity", conflict: true });
+    expect(r.conflicts).toBeGreaterThanOrEqual(1);
+
+    // Moving pricing after it clears that conflict.
+    await setRoadmapTiming(users.im.id, acquisitionId, pricing, last.startDay + last.durationDays, 30);
+    expect((await getRoadmap(users.im.id, acquisitionId)).items.find((i) => i.id === pricing)!.needs[0].conflict).toBe(false);
+    await removeRoadmapDependency(users.im.id, acquisitionId, r.items.find((i) => i.id === pricing)!.needs[0].id);
+    expect((await getRoadmap(users.im.id, acquisitionId)).items.find((i) => i.id === pricing)!.needs).toHaveLength(0);
+  });
+
+  it("shows which approved objectives a plan activity or an approved initiative addresses", async () => {
+    const other = await db.thesisItem.create({ data: { acquisitionId, kind: "OBJECTIVE", title: "Modernise the platform", detail: "d", status: "APPROVED" } });
+    let c = await getThesisCoverage(users.im.id, acquisitionId);
+    expect([c.covered, c.total]).toEqual([0, 2]);
+    const o = await createOpportunity(users.im.id, acquisitionId, input(3, { thesisItemId: other.id }));
+    expect((await getThesisCoverage(users.im.id, acquisitionId)).covered).toBe(0); // proposed only
+    await decideOpportunity(users.pd.id, acquisitionId, o.id, "APPROVED");
+    c = await getThesisCoverage(users.im.id, acquisitionId);
+    expect(c.rows.find((r) => r.id === other.id)).toMatchObject({ covered: true, initiatives: [expect.stringContaining("Automate monthly reporting")] });
+    expect(c.rows.find((r) => r.id === thesisId)!.covered).toBe(false);
+    await generateActivities(users.im.id, acquisitionId);
+    expect((await getThesisCoverage(users.im.id, acquisitionId)).covered).toBe(2);
+  });
+
+  it("slides 19 to 24 read approved records only and stay draft until the current envelope is approved", async () => {
+    const [, retention] = await planAndOpportunities();
+    await setOverlapDecision(users.im.id, acquisitionId, retention, false, "Counted in pricing");
+    const valueSlides = async () => (await getDeckPreview(users.im.id, acquisitionId)).filter((s) => s.number >= 19 && s.number <= 24);
+    let slides = await valueSlides();
+    expect(slides.map((s) => s.number)).toEqual([19, 20, 21, 22, 23, 24]);
+    expect(slides.every((s) => s.isDraft)).toBe(true);
+
+    await approveEnvelope(users.pd.id, acquisitionId, "");
+    slides = await valueSlides();
+    expect(slides.every((s) => !s.isDraft)).toBe(true);
+    const t = (await getGrowth(users.im.id, acquisitionId)).envelope.totals!;
+    const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
+    expect(slides.find((s) => s.number === 24)!.title).toBe(`${gbp(t.totalInvestment)} total investment for ${gbp(t.runRateEbitda)} a year in run-rate EBITDA`);
+    expect(slides.find((s) => s.number === 20)!.title).toContain("3 approved opportunities");
+    expect(slides.find((s) => s.number === 20)!.table!.rows.find((r) => r.cells[0].includes("Keep small legacy"))!.cells[4]).toBe("Counted elsewhere");
+    const scenarios = slides.find((s) => s.number === 23)!;
+    expect(scenarios.table!.rows.find((r) => r.cells[0].includes("Automate monthly reporting"))!.cells[2]).toBe("Month 27 · ROI 28.2%");
+    const roadmap = slides.find((s) => s.number === 22)!;
+    expect(roadmap.gantt!.rows).toHaveLength(3);
+    expect(roadmap.title).toBe("3 quick wins in the first 100 days and 0 initiatives running to Day 180");
+    expect(slides.find((s) => s.number === 19)!.title).toContain(`100-day plan budget: ${gbp(t.planOneOff)} one-off`);
+
+    // A new proposal keeps slide 20 in draft; a change to what the envelope covers puts every slide back to draft.
+    await createOpportunity(users.im.id, acquisitionId, input(0));
+    expect((await valueSlides()).find((s) => s.number === 20)!.isDraft).toBe(true);
+    await setContingency(users.pd.id, acquisitionId, 20);
+    expect((await valueSlides()).every((s) => s.isDraft)).toBe(true);
   });
 });

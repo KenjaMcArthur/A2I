@@ -1,6 +1,6 @@
 {
-  "version": "executive-deck.v3",
-  "description": "Slide specifications for the executive PowerPoint. Each slide reads approved facts only. A title template is filled only when every field it names is approved; otherwise the fallback title is used and the slide is marked as draft. Assessment slides (3, 8, 9, 10) read approved thesis items, maturity ratings and risks, and accepted due diligence answers; their content rules are in src/modules/presentation/assessment-slides.ts. v3 (milestone 4): numbering aligned with the PRD's 27-slide outline (financial performance is now slide 5, commercial slide 6), and integration slides 4, 11, 12, 14, 16 and 17 read approved integration records; their rules are in src/modules/presentation/integration-slides.ts.",
+  "version": "executive-deck.v4",
+  "description": "Slide specifications for the executive PowerPoint. Each slide reads approved facts only. A title template is filled only when every field it names is approved; otherwise the fallback title is used and the slide is marked as draft. Assessment slides (3, 8, 9, 10) read approved thesis items, maturity ratings and risks, and accepted due diligence answers; their content rules are in src/modules/presentation/assessment-slides.ts. v3 (milestone 4): numbering aligned with the PRD's 27-slide outline (financial performance is now slide 5, commercial slide 6), and integration slides 4, 11, 12, 14, 16 and 17 read approved integration records; their rules are in src/modules/presentation/integration-slides.ts. v4 (milestone 5): value creation slides 19 to 24 read approved opportunities, their business cases, the six-month roadmap and the investment envelope; they stay draft until the Portfolio Director has approved the current envelope. Their rules are in src/modules/presentation/value-slides.ts.",
   "slides": [
     {
       "number": 2,
@@ -110,6 +110,38 @@
       "number": 17,
       "key": "workstream-priorities",
       "fallbackTitle": "Workstream priorities"
+    }
+  ],
+  "valueSlides": [
+    {
+      "number": 19,
+      "key": "operational-budget",
+      "fallbackTitle": "Integration budget"
+    },
+    {
+      "number": 20,
+      "key": "opportunities",
+      "fallbackTitle": "Growth and value opportunities"
+    },
+    {
+      "number": 21,
+      "key": "prioritised-initiatives",
+      "fallbackTitle": "Prioritised initiatives"
+    },
+    {
+      "number": 22,
+      "key": "six-month-roadmap",
+      "fallbackTitle": "Six-month roadmap"
+    },
+    {
+      "number": 23,
+      "key": "scenarios-and-returns",
+      "fallbackTitle": "Financial scenarios and returns"
+    },
+    {
+      "number": 24,
+      "key": "consolidated-investment",
+      "fallbackTitle": "Consolidated investment"
     }
   ]
 }

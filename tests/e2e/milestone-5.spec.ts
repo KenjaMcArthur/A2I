@@ -41,7 +41,7 @@ async function propose(page: Page, o: { type: string; title: string; target: str
   await page.getByRole("button", { name: "Propose opportunity" }).click();
 }
 
-test("growth opportunities, business cases, overlaps, the investment envelope and the cost and resource gate", async ({ page, browser }) => {
+test("growth opportunities, business cases, overlaps, the investment envelope, the cost and resource gate, the six-month roadmap and slides 19 to 24", async ({ page, browser }) => {
   test.setTimeout(240_000);
 
   // Setup: approved revenue and gross profit (for the margin), an approved thesis objective and a generated plan.
@@ -167,7 +167,32 @@ test("growth opportunities, business cases, overlaps, the investment envelope an
   await pd.goto(`${base}/integration?tab=approval`);
   await expect(pd.getByTestId("gate-6")).not.toContainText("investment envelope");
 
-  // 6. A change to what the envelope covers needs approval again.
+  // 6. Six-month roadmap: thesis coverage, timing and dependencies (loops refused).
+  await pd.goto(`${base}/value-creation?tab=roadmap`);
+  await expect(pd.getByTestId("thesis-coverage")).toHaveText("1 of 1 objectives addressed.");
+  const r1 = pd.getByTestId("roadmap-G-01");
+  await expect(r1).toContainText("Quick win (within the first 100 days)");
+  await r1.getByLabel("First day").fill("101");
+  await r1.getByLabel("Last day").fill("140");
+  await r1.getByRole("button", { name: "Save timing" }).click();
+  await expect(r1).toContainText("Days 101 to 180");
+  await expect(r1).toContainText("Day 101 to Day 140 (set by a person)");
+  const r3 = pd.getByTestId("roadmap-G-03");
+  await r3.getByLabel("Add a prerequisite for G-03").selectOption({ label: "Initiative: G-01 Automate monthly reporting" });
+  await r3.getByRole("button", { name: "Add" }).click();
+  await expect(r3.getByText(/before its prerequisite ends/)).toBeVisible(); // G-03 starts on Day 1: flagged, not refused
+  await r1.getByLabel("Add a prerequisite for G-01").selectOption({ label: "Initiative: G-03 Keep small legacy customers through the cloud move" });
+  await r1.getByRole("button", { name: "Add" }).click();
+  await expect(r1.getByText(/would create a loop/)).toBeVisible();
+
+  // 7. Slides 19 to 24 read the approved envelope, opportunities and roadmap.
+  await pd.goto(`${base}/presentation`);
+  await expect(pd.getByTestId("slide-24")).toContainText("total investment for");
+  await expect(pd.getByTestId("slide-24")).toContainText("£63,000");
+  await expect(pd.getByTestId("slide-22")).toContainText("2 quick wins in the first 100 days and 1 initiative running to Day 180");
+  await expect(pd.getByTestId("slide-23")).toContainText("Month 27 · ROI 28.2%");
+
+  // 8. A change to what the envelope covers needs approval again.
   await pd.goto(`${base}/value-creation?tab=economics`);
   await pd.getByLabel("Contingency on one-off costs (%)").fill("15");
   await pd.getByRole("button", { name: "Save contingency" }).click();

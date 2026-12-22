@@ -148,7 +148,7 @@ function ThesisTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boo
   if (a.thesis.length === 0) return <Card><Empty>No thesis items yet. Upload the investment thesis document, then propose from documents.</Empty></Card>;
   const groups = [
     { kind: "RATIONALE", title: "Rationale", description: "Why the acquirer is buying." },
-    { kind: "OBJECTIVE", title: "Objectives", description: "What the acquirer wants to achieve, and how success is measured. Plans that address each objective arrive in milestone 4, so every objective is flagged as not yet addressed." },
+    { kind: "OBJECTIVE", title: "Objectives", description: "What the acquirer wants to achieve, and how success is measured. Each objective shows whether the 100-day plan or an approved growth initiative addresses it." },
     { kind: "ASSUMPTION", title: "Key assumptions", description: "What must be true. Diligence findings can challenge them." },
   ] as const;
   return (
@@ -165,7 +165,9 @@ function ThesisTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boo
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-ink">{t.title}</span>
                     <Badge tone={statusTone[t.status]}>{statusLabel[t.status]}</Badge>
-                    {t.kind === "OBJECTIVE" && (t.inPlan ? <Badge tone="good">In the 100-day plan</Badge> : <Badge tone="warning">Not yet addressed by a plan</Badge>)}
+                    {t.kind === "OBJECTIVE" && t.inPlan && <Badge tone="good">In the 100-day plan</Badge>}
+                    {t.kind === "OBJECTIVE" && t.inGrowth && <Badge tone="good">In the growth plan</Badge>}
+                    {t.kind === "OBJECTIVE" && !t.inPlan && !t.inGrowth && <Badge tone="warning">Not yet addressed by a plan</Badge>}
                   </div>
                   <p className="mt-1 text-sm text-ink-muted">{t.detail}</p>
                   {t.successMeasure && <p className="mt-1 text-sm text-ink"><span className="font-medium">Success measure:</span> {t.successMeasure}</p>}

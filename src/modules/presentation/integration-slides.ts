@@ -1,4 +1,4 @@
-import specsJson from "../../../library/slides/executive-deck.v3.json";
+import specsJson from "../../../library/slides/executive-deck.v4.json";
 import { workstreamName } from "@/modules/assessment/library";
 import { dayToDate } from "@/modules/planning/dependencies";
 import { PHASES, TOM_APPROACHES } from "@/modules/planning/library";
@@ -43,6 +43,10 @@ export type GanttContent = {
   phases: { label: string; from: number; to: number }[];
   rows: { ref: string; title: string; workstream: string; startDay: number; endDay: number; priority: string }[];
   hidden: number;
+  /** Legend under the chart; the 100-day plan's priority legend when absent. */
+  legend?: string;
+  /** What the empty chart says is missing ("Activities" when absent). */
+  emptyLabel?: string;
 };
 
 export const GANTT_MAX_ROWS = 16;

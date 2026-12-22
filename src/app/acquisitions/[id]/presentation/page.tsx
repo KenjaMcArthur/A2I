@@ -157,7 +157,7 @@ function GanttPreview({ gantt }: { gantt: GanttContent }) {
             </span>
           ))}
         </div>
-        {gantt.rows.length === 0 && <p className="col-span-2 py-4 text-warning italic">Activities: {DRAFT}</p>}
+        {gantt.rows.length === 0 && <p className="col-span-2 py-4 text-warning italic">{gantt.emptyLabel ?? "Activities"}: {DRAFT}</p>}
         {gantt.rows.map((r) => (
           <div key={r.ref} className="contents">
             <div className="truncate border-t border-line py-1.5 text-ink" title={r.title}>
@@ -171,7 +171,9 @@ function GanttPreview({ gantt }: { gantt: GanttContent }) {
         ))}
       </div>
       <p className="mt-3 text-xs text-ink-subtle">
-        Red = critical, amber = high, teal = normal priority. Dashed line = Day 1 (completion).{gantt.hidden ? ` ${gantt.hidden} lower-priority activities not drawn.` : ""}
+        {gantt.legend
+          ? `${gantt.legend}${gantt.hidden ? ` ${gantt.hidden} more not drawn.` : ""}`
+          : `Red = critical, amber = high, teal = normal priority. Dashed line = Day 1 (completion).${gantt.hidden ? ` ${gantt.hidden} lower-priority activities not drawn.` : ""}`}
       </p>
     </div>
   );
