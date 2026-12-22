@@ -1,5 +1,9 @@
 # Changelog
 
+## Drag and drop on the Documents page (22 Dec 2026)
+
+- Files can be dragged from File Explorer onto the drop area. They fill the file box as if chosen there; press Upload to send them. Each file is still checked on its own.
+
 ## Upload several documents at once (22 Dec 2026)
 
 - The Documents page accepts several files in one go. They are sent one at a time, so each keeps the 20 MB limit and every check; refused files are listed with the reason and don't stop the rest. With several files, each document is named after its file.
