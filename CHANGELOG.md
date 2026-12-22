@@ -1,5 +1,9 @@
 # Changelog
 
+## One-click start on Windows (22 Dec 2026)
+
+- `scripts/windows/start-a2ik.cmd` starts Docker and the database, updates from GitHub when safe, applies migrations, starts the app and opens the browser. `create-desktop-shortcut.cmd` adds a "Start A2IK" desktop shortcut.
+
 ## Upload several documents at once (22 Dec 2026)
 
 - The Documents page accepts several files in one go. They are sent one at a time, so each keeps the 20 MB limit and every check; refused files are listed with the reason and don't stop the rest. With several files, each document is named after its file.

@@ -26,6 +26,13 @@ permanent-capital software investors.
 - Value Creation (milestone 5 part 1): growth opportunities written by the team from a starter library, each with downside, base and upside business cases (payback, three-year ROI, six-month benefit) worked out by tested code, priority scoring, overlap checks, and an investment envelope approved by the Portfolio Director. Approval gate 6 (cost and resource) checks it. Part 2 adds the six-month roadmap with dependencies on the 100-day plan, thesis coverage, and slides 19 to 24.
 - Automated tests: unit, integration (against a real test database) and end-to-end browser tests.
 
+## Start A2IK on Windows with one double-click
+
+Double-click **Start A2IK** on your desktop (or `scripts\windows\start-a2ik.cmd`). It starts Docker Desktop and the
+database, downloads the latest version when you are on `main` with no unsaved changes, installs packages, applies
+database migrations, starts the app and opens http://localhost:3000. Close its window to stop the app.
+To create the desktop shortcut, double-click `scripts\windows\create-desktop-shortcut.cmd` once.
+
 ## Try the milestone 1 walkthrough
 
 A2IK currently runs on **recorded AI answers** (decision D-11): free, no API calls. Make sure `.env` has
