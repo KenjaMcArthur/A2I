@@ -35,9 +35,9 @@ test("sign in, create Project Atlas, and an outsider cannot see it", async ({ pa
   await expect(timeline).toContainText("Letter of intent");
   const atlasUrl = page.url();
 
-  // 4. Workspace navigation appears, with planned sections clearly marked.
+  // 4. Workspace navigation works (every section is built from milestone 5).
   await page.getByRole("link", { name: "Value Creation" }).click();
-  await expect(page.getByText("Planned for milestone 5")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Value Creation", level: 1 })).toBeVisible();
 
   // 5. Ask A2IK opens and closes as a side panel.
   await page.getByRole("button", { name: /Ask A2IK/ }).click();

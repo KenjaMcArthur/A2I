@@ -6,7 +6,7 @@ import { PHASES, RULES, phaseForDay, type Phase, type Priority, type Rule } from
  * The planning engine (PRD section 5, FR-10). A pure function: approved records in, draft activities out.
  * No AI and no database here, so the same inputs always give the same plan, and it is easy to test.
  *
- * Each rule in library/integration/activity-rules.v1.json says what triggers it. Every draft activity keeps
+ * Each rule in library/integration/activity-rules.v2.json says what triggers it. Every draft activity keeps
  * the rule and the record it came from (ruleKey, sourceType, sourceId), so a person can see why it exists.
  * Callers pass APPROVED records only; this function does not check statuses.
  */
@@ -69,6 +69,8 @@ export type DraftActivity = {
   mandatory: boolean;
   ownerRole: string;
   successCriteria: string;
+  effortDays: number;
+  costGbp: number;
 };
 
 /** Replace {name} placeholders. A missing value becomes empty text; doubled spaces are tidied up. */
@@ -111,6 +113,8 @@ function draft(r: Rule, sourceType: SourceType, sourceId: string, workstream: st
     mandatory: r.mandatory,
     ownerRole: fillTemplate(r.ownerRole, values) || "Integration Manager",
     successCriteria: fillTemplate(r.successCriteria, values),
+    effortDays: r.effortDays,
+    costGbp: r.costGbp,
   };
 }
 

@@ -9,10 +9,81 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
-| M5 Growth and economics | Six-month plan, scenarios, returns | Proposed |
+| M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026). Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 5 part 1 report
+
+**Objective.** Growth opportunities with business cases (FR-11, FR-12 as scoped in the M5 plan), prioritisation, overlap
+checks, the consolidated investment envelope (FR-25) and the cost and resource gate. Kenja approved the plan as
+recommended (21 Dec 2026): starter library plus team-written opportunities, simple payback and ROI (no NPV or IRR), two
+parts with a check-in after part 1. Plan: [A2IK milestone 5 plan](https://claude.ai/artifact/DtkH6hiwF7mMRuoDphhQLE).
+
+**Implementation plan followed.** Finance functions with hand-worked tests → synthetic growth workshop note and answer
+key → schema → growth module (opportunities, scoring, economics) with unit and integration tests → activity effort and
+cost estimates and gate 6 → Value Creation page → browser test → docs.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Business case arithmetic in `src/modules/finance/business-case.ts`: 36-month cash profile with ramp-up, payback month, three-year ROI, first-six-month benefit, run-rate EBITDA, revenue to EBITDA at gross margin, ±20% sensitivity, investment envelope | Verified | 12 unit tests against hand-worked figures and the answer key |
+| Starter library of 8 opportunity types (`library/growth/opportunity-types.v1.json`) | Verified | unit tests, e2e |
+| Synthetic, fictional growth workshop note (`08-growth-workshop-notes.docx`) and answer key (4 opportunities, one deliberate overlap) | Verified | integration tests against the answer key |
+| Opportunities written by the team: linked to an approved thesis item or finding, downside ≤ base ≤ upside, each scenario labelled management estimate, assumption or illustrative, optional quote checked against the document | Verified | integration tests, e2e |
+| Only the Portfolio Director approves or rejects; a change to an approved opportunity sends it back for approval; all audited | Verified | integration tests, e2e |
+| Revenue benefits become EBITDA only at an approved gross margin; without one they show as not calculable | Verified | integration tests, e2e |
+| Priority score (2 × value + speed + alignment + (6 − effort) + (6 − risk)), ranking with person-pinned ranks and a reason, value-against-effort chart | Verified | unit tests, e2e |
+| Overlap check: same benefit type and same customer group or cost line; a person leaves a benefit out or records why it is separate; nothing is counted twice | Verified | unit and integration tests, e2e |
+| Investment envelope: plan one-off costs, approved opportunities' base cases, contingency set by the Portfolio Director; approval refused while anything is outstanding; any change needs approval again | Verified | integration tests, e2e |
+| Activity rules v2 carry illustrative effort (person-days) and cost per generated activity | Verified | unit tests |
+| New gate 6 "Cost and resource assessed" (every activity estimated, envelope approved and current); now 8 gates | Verified | unit and integration tests, e2e |
+
+**Files.** New: `src/modules/finance/business-case.ts`; `src/modules/growth/{library,errors,scoring,opportunities,economics,queries,actions}.ts`;
+`library/growth/opportunity-types.v1.json`; `scripts/generate-atlas-growth.ts`, the workshop note and answer key;
+`src/app/acquisitions/[id]/value-creation/{page,controls}.tsx`; migration `20261221141405_growth_and_economics`;
+tests `tests/unit/{business-case,growth}.test.ts`, `tests/integration/growth.test.ts`, `tests/e2e/milestone-5.spec.ts`.
+Changed: activity rules (v1 → v2), plan engine, gates, Integration page text, navigation, test database reset lists,
+closing and planning tests, milestone 0 browser test.
+
+**Technical explanation.** People type the estimates; the page never does sums itself. Each figure comes from a tested
+function that also returns its formula, shown when you hover over the number. The cash profile adds up month by month
+without rounding and rounds once at the end, so totals match the hand-worked answer key to the pound. The envelope
+approval stores a fingerprint (hash) of everything it covers; if an activity cost, an approved opportunity, an overlap
+decision, the margin or the contingency changes, the fingerprint no longer matches and the Portfolio Director must approve
+again. Long forms keep what was typed when the server refuses them.
+
+**Dependencies added.** None.
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, `pnpm db:generate`, then `pnpm dev`. Approve
+revenue and gross profit for FY2025 (financial pack), approve a thesis item, upload
+`test-data/project-atlas/synthetic-documents/08-growth-workshop-notes.docx`, generate the plan, then open Value Creation.
+
+**Tests performed** (21 Dec 2026, development container): lint and type check clean; 187 unit and integration tests
+passed (20 files); 7 of 7 browser tests passed; screenshots checked by eye.
+22 Dec 2026, Kenja's PC: migration applied; `pnpm check` 187 of 187 passed, `pnpm test:e2e` 7 of 7 passed.
+
+**Acceptance criteria (part 1, from the plan)**
+
+| Criterion | Status |
+| --- | --- |
+| Financial results only from tested `src/modules/finance` functions | Verified |
+| Every initiative linked to an approved record; every figure labelled with its basis | Verified |
+| Overlaps flagged; nothing double counted | Verified |
+| Only the Portfolio Director approves the envelope; any change needs approval again; audited | Verified |
+| Cost and resource gate checked by code | Verified |
+| `pnpm check` and e2e pass in the container | Verified |
+| `pnpm check` and e2e pass on Kenja's PC | Verified (22 Dec 2026: 187 of 187, e2e 7 of 7) |
+
+**Known limitations.** Scores, weights, effort and cost estimates are illustrative defaults (D-12). Payback and ROI are
+simple, undiscounted measures over 36 months (Kenja's choice); no NPV or IRR. Benefits are assumed to start at a month and
+ramp in a straight line. Only one gross margin is used (the latest year with both figures approved). Opportunities are
+written by people; no AI proposes them (AI is off, D-11). The six-month roadmap, thesis coverage and slides 19 to 24 are
+part 2.
+
+**Next.** Kenja checks part 1 on the PC and merges the pull request, then part 2.
 
 ## Milestone 4 part 2 report
 

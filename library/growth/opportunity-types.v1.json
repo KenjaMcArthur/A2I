@@ -1,0 +1,14 @@
+{
+  "version": "opportunity-types.v1",
+  "note": "Original A2IK starter list of growth and value creation initiative types for a permanent-capital software holding company (PRD FR-11: pricing, retention, sales, modernisation, cross-sell, automation, cost and capital allocation). People choose a type, then write the opportunity and its business case. Not taken from any proprietary playbook.",
+  "types": [
+    { "key": "GRW-PRICING", "category": "PRICING", "title": "Pricing and packaging", "benefitType": "REVENUE", "workstream": "WS10", "description": "Align list prices, indexation and packaging with the value customers get, usually at renewal.", "measure": "Average revenue per customer; churn at renewal no worse than before" },
+    { "key": "GRW-RETENTION", "category": "RETENTION", "title": "Customer retention", "benefitType": "REVENUE", "workstream": "WS11", "description": "Reduce avoidable churn through customer success, health scoring and renewal discipline.", "measure": "Gross revenue retention; logo churn" },
+    { "key": "GRW-SALES", "category": "SALES", "title": "New customer sales", "benefitType": "REVENUE", "workstream": "WS10", "description": "Grow new business through focus segments, partners or a better sales process.", "measure": "New ARR booked per quarter; win rate" },
+    { "key": "GRW-CROSS-SELL", "category": "CROSS_SELL", "title": "Cross-sell and upsell", "benefitType": "REVENUE", "workstream": "WS10", "description": "Sell existing modules to customers who don't have them yet.", "measure": "Net revenue retention; module take-up" },
+    { "key": "GRW-MODERNISE", "category": "MODERNISATION", "title": "Product modernisation", "benefitType": "REVENUE", "workstream": "WS08", "description": "Move customers to a modern platform, or retire legacy products, to protect and grow revenue.", "measure": "Share of customers on the modern platform" },
+    { "key": "GRW-AUTOMATE", "category": "AUTOMATION", "title": "Process automation", "benefitType": "COST_SAVING", "workstream": "WS13", "description": "Automate manual work in finance, support or operations.", "measure": "Hours saved per month; cost per transaction" },
+    { "key": "GRW-COST", "category": "COST", "title": "Cost efficiency", "benefitType": "COST_SAVING", "workstream": "WS02", "description": "Use group purchasing, shared services or supplier consolidation where cheaper.", "measure": "Annual cost saved against the baseline" },
+    { "key": "GRW-CAPITAL", "category": "CAPITAL", "title": "Capital allocation", "benefitType": "REVENUE", "workstream": "WS16", "description": "Invest in a product, market or add-on acquisition that needs group capital.", "measure": "Return on capital invested" }
+  ]
+}

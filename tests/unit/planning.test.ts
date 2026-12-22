@@ -231,16 +231,17 @@ describe("approval gates", () => {
     seriousRisks: [{ title: "R1", accepted: false, hasActivity: true }],
     required: [{ kind: "Objective", title: "O1", hasActivity: true }],
     flaggedActivities: [],
-    activities: [{ ref: "A-001", ownerRole: "IM", successCriteria: "Done" }],
+    activities: [{ ref: "A-001", ownerRole: "IM", successCriteria: "Done", effortDays: 5 }],
+    envelopeApproval: { current: true },
     completionSet: true,
     conflicts: 0,
     dateChangeWaiting: false,
     approvalCurrent: false,
   };
 
-  it("has seven gates; only the approval fails when everything else is in place", () => {
+  it("has eight gates; only the approval fails when everything else is in place", () => {
     const gates = evaluateGates(passing);
-    expect(gates.map((g) => g.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(gates.map((g) => g.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(gates.filter((g) => !g.passed).map((g) => g.key)).toEqual(["pd-approval"]);
     expect(evaluateGates({ ...passing, approvalCurrent: true }).every((g) => g.passed)).toBe(true);
   });
@@ -251,7 +252,8 @@ describe("approval gates", () => {
       ddCriticalOpen: ["WS07-01"],
       seriousRisks: [{ title: "R1", accepted: false, hasActivity: false }, { title: "R2", accepted: true, hasActivity: false }],
       required: [{ kind: "Mandate", title: "Group reporting", hasActivity: false }],
-      activities: [{ ref: "A-001", ownerRole: " ", successCriteria: "" }],
+      activities: [{ ref: "A-001", ownerRole: " ", successCriteria: "", effortDays: null }],
+      envelopeApproval: null,
       conflicts: 2,
     });
     const byKey = Object.fromEntries(gates.map((g) => [g.key, g.problems]));
@@ -261,5 +263,9 @@ describe("approval gates", () => {
     expect(byKey.owners).toEqual(["Activities without an owner: A-001"]);
     expect(byKey.dates).toEqual(["2 activities start before a prerequisite finishes."]);
     expect(byKey["success-criteria"]).toEqual(["Activities without success criteria: A-001"]);
+    expect(byKey["cost-resource"]).toEqual(["Activities without an effort estimate: A-001", "The Portfolio Director hasn't approved the investment envelope (Value Creation)."]);
+    expect(evaluateGates({ ...passing, envelopeApproval: { current: false } }).find((g) => g.key === "cost-resource")!.problems).toEqual([
+      "The investment envelope has changed since the Portfolio Director approved it.",
+    ]);
   });
 });

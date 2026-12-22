@@ -1,5 +1,14 @@
 # Changelog
 
+## Milestone 5 part 1: growth opportunities and economics (21 Dec 2026)
+
+- Business case arithmetic: payback, three-year ROI, six-month benefit, run-rate EBITDA, sensitivity and the investment envelope, tested against hand-worked figures.
+- Starter library of 8 opportunity types; synthetic Atlas growth workshop note with an answer key.
+- Opportunities with downside, base and upside cases, each figure labelled with its basis; Portfolio Director approval.
+- Priority scoring with pinned ranks, a value-against-effort chart, and overlap checks so nothing is counted twice.
+- Investment envelope with contingency, approved by the Portfolio Director; new approval gate 6 (cost and resource).
+- Value Creation page. Tests: 187 unit and integration, 7 end-to-end.
+
 ## Milestone 4 part 2: closing and sign-off (21 Dec 2026)
 
 - Synthetic draft SPA extract; obligations proposed with code-checked quotes and validated by a person; validated ones become plan activities.

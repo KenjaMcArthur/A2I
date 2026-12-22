@@ -1,0 +1,46 @@
+{
+  "document": "08-growth-workshop-notes.docx",
+  "note": "Answer key for the synthetic growth workshop note (milestone 5). Base-case results were worked by hand. Revenue benefits become EBITDA at the approved FY2025 gross margin of 73.0% (3,796,000 / 5,200,000).",
+  "grossMarginPct": 73,
+  "opportunities": [
+    {
+      "section": 2, "typeKey": "GRW-CROSS-SELL", "title": "Sell HR modules to payroll-only customers", "benefitType": "REVENUE", "target": "Payroll-only customers",
+      "quote": "Management expects 15% of them to take the HR module in the first year at £2,400 a year each",
+      "cases": {
+        "DOWNSIDE": { "oneOffCost": 30000, "implementationMonths": 2, "recurringCostPerYear": 18000, "annualBenefit": 40320, "benefitStartMonth": 3, "rampMonths": 6 },
+        "BASE": { "oneOffCost": 30000, "implementationMonths": 2, "recurringCostPerYear": 18000, "annualBenefit": 75600, "benefitStartMonth": 3, "rampMonths": 6 },
+        "UPSIDE": { "oneOffCost": 30000, "implementationMonths": 2, "recurringCostPerYear": 18000, "annualBenefit": 100800, "benefitStartMonth": 3, "rampMonths": 6 }
+      },
+      "baseResults": { "annualEbitdaBenefit": 55188, "paybackMonth": 16, "sixMonthBenefit": 7665 }
+    },
+    {
+      "section": 3, "typeKey": "GRW-PRICING", "title": "Align legacy contract prices at renewal", "benefitType": "REVENUE", "target": "Legacy customers",
+      "quote": "A 5% increase at renewal would add £60,000 a year.",
+      "cases": {
+        "DOWNSIDE": { "oneOffCost": 8000, "implementationMonths": 1, "recurringCostPerYear": 0, "annualBenefit": 36000, "benefitStartMonth": 4, "rampMonths": 12 },
+        "BASE": { "oneOffCost": 8000, "implementationMonths": 1, "recurringCostPerYear": 0, "annualBenefit": 60000, "benefitStartMonth": 4, "rampMonths": 12 },
+        "UPSIDE": { "oneOffCost": 8000, "implementationMonths": 1, "recurringCostPerYear": 0, "annualBenefit": 72000, "benefitStartMonth": 4, "rampMonths": 12 }
+      }
+    },
+    {
+      "section": 4, "typeKey": "GRW-RETENTION", "title": "Keep small legacy customers through the cloud move", "benefitType": "REVENUE", "target": "Legacy customers",
+      "quote": "A migration success programme would protect about £50,000 a year of revenue that would otherwise be lost.",
+      "cases": {
+        "DOWNSIDE": { "oneOffCost": 20000, "implementationMonths": 3, "recurringCostPerYear": 15000, "annualBenefit": 25000, "benefitStartMonth": 2, "rampMonths": 3 },
+        "BASE": { "oneOffCost": 20000, "implementationMonths": 3, "recurringCostPerYear": 15000, "annualBenefit": 50000, "benefitStartMonth": 2, "rampMonths": 3 },
+        "UPSIDE": { "oneOffCost": 20000, "implementationMonths": 3, "recurringCostPerYear": 15000, "annualBenefit": 70000, "benefitStartMonth": 2, "rampMonths": 3 }
+      }
+    },
+    {
+      "section": 5, "typeKey": "GRW-AUTOMATE", "title": "Automate monthly reporting", "benefitType": "COST_SAVING", "target": "Finance contractor",
+      "quote": "Automating the reporting pack would remove £24,000 a year of contractor cost.",
+      "cases": {
+        "DOWNSIDE": { "oneOffCost": 35000, "implementationMonths": 3, "recurringCostPerYear": 6000, "annualBenefit": 18000, "benefitStartMonth": 4, "rampMonths": 0 },
+        "BASE": { "oneOffCost": 35000, "implementationMonths": 3, "recurringCostPerYear": 6000, "annualBenefit": 24000, "benefitStartMonth": 4, "rampMonths": 0 },
+        "UPSIDE": { "oneOffCost": 35000, "implementationMonths": 3, "recurringCostPerYear": 6000, "annualBenefit": 30000, "benefitStartMonth": 4, "rampMonths": 0 }
+      },
+      "baseResults": { "paybackMonth": 27, "roi3YearPct": 28.2, "sixMonthBenefit": 6000, "runRateEbitda": 18000 }
+    }
+  ],
+  "overlaps": [["Align legacy contract prices at renewal", "Keep small legacy customers through the cloud move"]]
+}
