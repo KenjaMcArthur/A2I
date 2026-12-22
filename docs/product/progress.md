@@ -9,7 +9,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
-| M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026); Kenja's PC check pending. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) proposed |
+| M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026). Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) proposed |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
@@ -63,6 +63,7 @@ revenue and gross profit for FY2025 (financial pack), approve a thesis item, upl
 
 **Tests performed** (21 Dec 2026, development container): lint and type check clean; 187 unit and integration tests
 passed (20 files); 7 of 7 browser tests passed; screenshots checked by eye.
+22 Dec 2026, Kenja's PC: migration applied; `pnpm check` 187 of 187 passed, `pnpm test:e2e` 7 of 7 passed.
 
 **Acceptance criteria (part 1, from the plan)**
 
@@ -74,7 +75,7 @@ passed (20 files); 7 of 7 browser tests passed; screenshots checked by eye.
 | Only the Portfolio Director approves the envelope; any change needs approval again; audited | Verified |
 | Cost and resource gate checked by code | Verified |
 | `pnpm check` and e2e pass in the container | Verified |
-| `pnpm check` and e2e pass on Kenja's PC | Pending |
+| `pnpm check` and e2e pass on Kenja's PC | Verified (22 Dec 2026: 187 of 187, e2e 7 of 7) |
 
 **Known limitations.** Scores, weights, effort and cost estimates are illustrative defaults (D-12). Payback and ROI are
 simple, undiscounted measures over 36 months (Kenja's choice); no NPV or IRR. Benefits are assumed to start at a month and
