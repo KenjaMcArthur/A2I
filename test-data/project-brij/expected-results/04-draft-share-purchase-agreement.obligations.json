@@ -1,0 +1,77 @@
+{
+  "document": "04-draft-share-purchase-agreement.docx",
+  "obligations": [
+    {
+      "title": "Payment provider confirms its agreement continues",
+      "kind": "CONDITION_PRECEDENT",
+      "dueDay": -1,
+      "discretionary": false
+    },
+    {
+      "title": "Penhallow and Oakmere consent to the sale",
+      "kind": "CONDITION_PRECEDENT",
+      "dueDay": -1,
+      "discretionary": false
+    },
+    {
+      "title": "Allergen engine rights are assigned to the company",
+      "kind": "CONDITION_PRECEDENT",
+      "dueDay": -1,
+      "discretionary": false
+    },
+    {
+      "title": "No material adverse change",
+      "kind": "CONDITION_PRECEDENT",
+      "dueDay": -1,
+      "discretionary": false
+    },
+    {
+      "title": "Buyer consent for dividends and senior staff changes",
+      "kind": "PRE_CLOSE",
+      "dueDay": null,
+      "discretionary": false
+    },
+    {
+      "title": "Finance system access before completion",
+      "kind": "PRE_CLOSE",
+      "dueDay": -14,
+      "discretionary": false
+    },
+    {
+      "title": "Release the CEO's personal lease guarantee",
+      "kind": "POST_CLOSE",
+      "dueDay": 45,
+      "discretionary": false
+    },
+    {
+      "title": "Hold a current Cyber Essentials Plus certificate",
+      "kind": "POST_CLOSE",
+      "dueDay": 60,
+      "discretionary": false
+    },
+    {
+      "title": "Agree the completion accounts",
+      "kind": "POST_CLOSE",
+      "dueDay": 90,
+      "discretionary": false
+    },
+    {
+      "title": "No redundancies for nine months",
+      "kind": "COMMITMENT",
+      "dueDay": 270,
+      "discretionary": false
+    },
+    {
+      "title": "Keep the Tarnbrook name and Sheffield office",
+      "kind": "COMMITMENT",
+      "dueDay": null,
+      "discretionary": true
+    },
+    {
+      "title": "Optional management share plan",
+      "kind": "COMMITMENT",
+      "dueDay": null,
+      "discretionary": true
+    }
+  ]
+}

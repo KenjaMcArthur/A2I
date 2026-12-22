@@ -1,0 +1,29 @@
+{
+  "document": "18-cyber-and-continuity-assessment.pdf",
+  "thesisItems": 0,
+  "findings": 6,
+  "risks": [
+    {
+      "title": "Attack through unpatched Larder Classic",
+      "score": 12,
+      "band": "MEDIUM",
+      "escalate": false
+    },
+    {
+      "title": "A shopper is harmed by a wrong allergen label",
+      "score": 10,
+      "band": "MEDIUM",
+      "escalate": true
+    },
+    {
+      "title": "Data cannot be restored after a failure",
+      "score": 10,
+      "band": "MEDIUM",
+      "escalate": false
+    }
+  ],
+  "maturity": {
+    "WS07": 2,
+    "WS15": 1
+  }
+}

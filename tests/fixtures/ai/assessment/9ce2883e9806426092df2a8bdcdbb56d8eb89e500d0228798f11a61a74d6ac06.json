@@ -1,0 +1,90 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/14-management-interviews.docx. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [],
+    "findings": [
+      {
+        "ref": "F1",
+        "workstream": "WS05",
+        "kind": "ISSUE",
+        "title": "CTO expects to leave after nine months",
+        "detail": "The thesis assumes both founders stay for 24 months. The Buyer had not been told.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "I expect to leave about nine months after completion. I have told Priya, but it has not been discussed with the buyer."
+          }
+        ]
+      },
+      {
+        "ref": "F2",
+        "workstream": "WS05",
+        "kind": "ISSUE",
+        "title": "Nobody can take over the synchronisation engine today",
+        "detail": "A handover would take at least six months.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "nobody could today. Samira Holt could learn it, but we would need at least six months working side by side."
+          }
+        ]
+      },
+      {
+        "ref": "F3",
+        "workstream": "WS05",
+        "kind": "STRENGTH",
+        "title": "CEO is willing to stay for two years",
+        "detail": "This supports a planned handover of customer relationships.",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "I am happy to stay for two years, and longer if the role still suits the business."
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "workstream": "WS05",
+        "title": "CTO leaves before knowledge is passed on",
+        "description": "The CTO expects to leave after nine months and no one else understands the synchronisation engine.",
+        "consequence": "Faults in tills, stock or labels could not be fixed quickly.",
+        "impacts": {
+          "financial": null,
+          "operational": 4,
+          "legal": null,
+          "technology": 5,
+          "reputation": null,
+          "people": 5,
+          "strategic": null
+        },
+        "likelihood": 4,
+        "urgency": 5,
+        "confidence": "MEDIUM",
+        "mitigation": "Agree a transition plan before signing and start the handover on Day 1.",
+        "ownerRole": "Integration Manager",
+        "findingRef": "F1",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "I expect to leave about nine months after completion."
+          }
+        ]
+      }
+    ],
+    "maturity": [
+      {
+        "workstream": "WS05",
+        "currentLevel": 1,
+        "rationale": "Critical relationships and knowledge sit with the two founders.",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "I speak to all ten of them myself, and they would call me before anyone else."
+          }
+        ]
+      }
+    ]
+  }
+}

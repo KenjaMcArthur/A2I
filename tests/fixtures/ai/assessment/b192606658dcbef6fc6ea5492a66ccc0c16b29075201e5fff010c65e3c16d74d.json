@@ -1,0 +1,194 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/18-cyber-and-continuity-assessment.pdf. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [],
+    "findings": [
+      {
+        "ref": "F1",
+        "workstream": "WS07",
+        "kind": "ISSUE",
+        "title": "Cyber Essentials Plus has expired",
+        "detail": "Management said that it was held, but it expired on 14 October 2026.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "The Company's Cyber Essentials Plus certificate expired on 14 October 2026 and no renewal has been booked."
+          }
+        ]
+      },
+      {
+        "ref": "F2",
+        "workstream": "WS07",
+        "kind": "ISSUE",
+        "title": "Three high-severity test findings remain open",
+        "detail": "All three affect Larder Classic.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "All three affect Larder Classic and remain open."
+          }
+        ]
+      },
+      {
+        "ref": "F3",
+        "workstream": "WS07",
+        "kind": "ISSUE",
+        "title": "Card security self-assessment is overdue",
+        "detail": "The last one was completed in 2024.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "The last payment card security self-assessment (PCI DSS) was completed in 2024."
+          }
+        ]
+      },
+      {
+        "ref": "F4",
+        "workstream": "WS13",
+        "kind": "ISSUE",
+        "title": "11 stores printed out-of-date ingredient labels",
+        "detail": "Two recipes had changed to include sesame. No root cause was recorded.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "On 11 and 12 March 2026 a synchronisation fault caused 11 stores to print out-of-date ingredient labels."
+          }
+        ]
+      },
+      {
+        "ref": "F5",
+        "workstream": "WS15",
+        "kind": "GAP",
+        "title": "Full restore not tested since February 2025",
+        "detail": "Backups run nightly, but recovery is unproven.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "a full restore has not been tested since February 2025."
+          }
+        ]
+      },
+      {
+        "ref": "F6",
+        "workstream": "WS07",
+        "kind": "STRENGTH",
+        "title": "Administrator access and data are well protected",
+        "detail": "Administrators use multi-factor authentication, and data is encrypted.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "All administrator accounts use multi-factor authentication, and customer data is encrypted in storage and in transit."
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "workstream": "WS13",
+        "title": "A shopper is harmed by a wrong allergen label",
+        "description": "A synchronisation fault has already caused stores to print out-of-date labels.",
+        "consequence": "Serious harm to a shopper, legal claims and loss of trust.",
+        "impacts": {
+          "financial": 4,
+          "operational": null,
+          "legal": 5,
+          "technology": null,
+          "reputation": 5,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 2,
+        "urgency": 5,
+        "confidence": "MEDIUM",
+        "mitigation": "Find the root cause, add a label mismatch alert and confirm insurance cover.",
+        "ownerRole": "CTO",
+        "findingRef": "F4",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Two recipes had changed to include sesame."
+          }
+        ]
+      },
+      {
+        "workstream": "WS07",
+        "title": "Attack through unpatched Larder Classic",
+        "description": "High-severity weaknesses have been open for a year.",
+        "consequence": "Customer data is exposed or stores cannot trade.",
+        "impacts": {
+          "financial": null,
+          "operational": null,
+          "legal": 4,
+          "technology": 4,
+          "reputation": 4,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 3,
+        "urgency": 4,
+        "confidence": "MEDIUM",
+        "mitigation": "Fix or isolate the affected parts within 30 days.",
+        "ownerRole": "CTO",
+        "findingRef": "F2",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "An external penetration test in November 2025 reported three high-severity findings."
+          }
+        ]
+      },
+      {
+        "workstream": "WS15",
+        "title": "Data cannot be restored after a failure",
+        "description": "Recovery has not been tested and there is no written plan.",
+        "consequence": "Long interruption for stores and permanent loss of data.",
+        "impacts": {
+          "financial": null,
+          "operational": 5,
+          "legal": null,
+          "technology": null,
+          "reputation": 4,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 2,
+        "urgency": 3,
+        "confidence": "MEDIUM",
+        "mitigation": "Run a full restore test and write a continuity plan.",
+        "ownerRole": "Operations Director",
+        "findingRef": "F5",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "There is no written business continuity plan."
+          }
+        ]
+      }
+    ],
+    "maturity": [
+      {
+        "workstream": "WS07",
+        "currentLevel": 2,
+        "rationale": "Technical controls are sound, but certification and testing have slipped.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Certification, payment card compliance and recovery testing have been allowed to slip."
+          }
+        ]
+      },
+      {
+        "workstream": "WS15",
+        "currentLevel": 1,
+        "rationale": "Recovery depends on one person, and there is no written plan.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Staff rely on Owen Hartley to direct recovery."
+          }
+        ]
+      }
+    ]
+  }
+}

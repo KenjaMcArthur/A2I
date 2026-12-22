@@ -1,0 +1,42 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/09-financial-due-diligence.docx. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "ebitda",
+        "valueText": "GBP 1,258,000",
+        "valueNumber": 1258000,
+        "unit": "GBP",
+        "period": "FY2026",
+        "page": 3,
+        "quote": "Our diligence-adjusted EBITDA for FY2026 is £1,258,000",
+        "sourceType": "ESTIMATE",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "recurring_revenue_pct",
+        "valueText": "72%",
+        "valueNumber": 72,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 4,
+        "quote": "Contracted recurring revenue was 72% of FY2026 revenue.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "FY2026 audit",
+        "note": "FY2026 is based on management accounts; the audit is not complete.",
+        "page": null
+      },
+      {
+        "topic": "FY2027 forecast",
+        "note": "Trading is behind budget and there is no revised forecast.",
+        "page": null
+      }
+    ]
+  }
+}

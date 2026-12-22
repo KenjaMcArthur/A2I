@@ -1,0 +1,125 @@
+{
+  "document": "02-information-memorandum.pdf",
+  "facts": [
+    {
+      "field": "company_name",
+      "value": "Tarnbrook Retail Systems Ltd",
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "founded_year",
+      "value": 2006,
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "headquarters",
+      "value": "Sheffield, United Kingdom",
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "ownership",
+      "value": "Founders 65%, Calderstone Seed Fund LP 25%, employees 10%",
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "customer_count",
+      "value": 640,
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "employee_count",
+      "value": 78,
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "products",
+      "value": "LarderPOS, LarderStock, LarderLabel and LarderConnect",
+      "period": null,
+      "page": 3
+    },
+    {
+      "field": "cloud_customer_pct",
+      "value": 62,
+      "period": null,
+      "page": 3
+    },
+    {
+      "field": "hosting",
+      "value": "Microsoft Azure, UK South region",
+      "period": null,
+      "page": 3
+    },
+    {
+      "field": "target_customers",
+      "value": "UK independent food and drink retailers with 1 to 60 stores",
+      "period": null,
+      "page": 4
+    },
+    {
+      "field": "revenue",
+      "value": 8200000,
+      "period": "FY2026",
+      "page": 5
+    },
+    {
+      "field": "revenue",
+      "value": 7480000,
+      "period": "FY2025",
+      "page": 5
+    },
+    {
+      "field": "revenue_growth_pct",
+      "value": 10,
+      "period": "FY2026",
+      "page": 5
+    },
+    {
+      "field": "ebitda",
+      "value": 1394000,
+      "period": "FY2026",
+      "page": 5
+    },
+    {
+      "field": "ebitda_margin_pct",
+      "value": 17,
+      "period": "FY2026",
+      "page": 5
+    },
+    {
+      "field": "recurring_revenue_pct",
+      "value": 78,
+      "period": "FY2026",
+      "page": 5
+    },
+    {
+      "field": "arr",
+      "value": 6120000,
+      "period": "30 June 2026",
+      "page": 6
+    },
+    {
+      "field": "nrr_pct",
+      "value": 104,
+      "period": "FY2026",
+      "page": 6
+    },
+    {
+      "field": "ceo_name",
+      "value": "Priya Nair",
+      "period": null,
+      "page": 7
+    },
+    {
+      "field": "founders",
+      "value": "Priya Nair and Owen Hartley",
+      "period": null,
+      "page": 7
+    }
+  ]
+}

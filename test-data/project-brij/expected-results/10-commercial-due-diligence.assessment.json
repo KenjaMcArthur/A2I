@@ -1,0 +1,23 @@
+{
+  "document": "10-commercial-due-diligence.pdf",
+  "thesisItems": 0,
+  "findings": 6,
+  "risks": [
+    {
+      "title": "Customers move to low-cost till providers",
+      "score": 16,
+      "band": "HIGH",
+      "escalate": true
+    },
+    {
+      "title": "Greenholt Farm Shops does not renew",
+      "score": 12,
+      "band": "MEDIUM",
+      "escalate": false
+    }
+  ],
+  "maturity": {
+    "WS10": 2,
+    "WS11": 1
+  }
+}

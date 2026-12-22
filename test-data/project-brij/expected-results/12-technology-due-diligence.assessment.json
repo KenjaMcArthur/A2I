@@ -1,0 +1,23 @@
+{
+  "document": "12-technology-due-diligence.docx",
+  "thesisItems": 0,
+  "findings": 5,
+  "risks": [
+    {
+      "title": "Classic retirement runs years late",
+      "score": 20,
+      "band": "HIGH",
+      "escalate": true
+    },
+    {
+      "title": "Outage during peak food trading",
+      "score": 15,
+      "band": "HIGH",
+      "escalate": true
+    }
+  ],
+  "maturity": {
+    "WS08": 3,
+    "WS06": 1
+  }
+}

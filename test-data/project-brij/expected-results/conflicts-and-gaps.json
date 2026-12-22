@@ -1,0 +1,54 @@
+{
+  "conflicts": [
+    {
+      "field": "employee_count",
+      "label": "Employees",
+      "values": "78 (02) or 74 (19)",
+      "answer": "74 employees. 78 includes four contractors, as the CEO confirms in 14."
+    },
+    {
+      "field": "revenue_growth_pct",
+      "label": "Revenue growth, FY2026",
+      "values": "10% (02) or 9.6% (05)",
+      "answer": "9.6%. The Information Memorandum rounds up."
+    },
+    {
+      "field": "ebitda",
+      "label": "EBITDA, FY2026",
+      "values": "£1,394,000 (02), £1,148,000 (05) or £1,258,000 (09)",
+      "answer": "£1,148,000 is reported. £1,258,000 is the adjusted figure diligence supports."
+    },
+    {
+      "field": "ebitda_margin_pct",
+      "label": "EBITDA margin, FY2026",
+      "values": "17% (02) or 14% (05)",
+      "answer": "14% on reported EBITDA."
+    },
+    {
+      "field": "recurring_revenue_pct",
+      "label": "Recurring revenue share, FY2026",
+      "values": "78% (02) or 72% (05 and 09)",
+      "answer": "72%. Card payment commission is not contracted."
+    },
+    {
+      "field": "nrr_pct",
+      "label": "Net revenue retention, FY2026",
+      "values": "104% (02) or 101% (05 and 10)",
+      "answer": "101%. The 104% leaves out the food hall customer that left."
+    },
+    {
+      "field": "security_certification",
+      "label": "Security certification",
+      "values": "Held (14) or expired (18)",
+      "answer": "Expired on 14 October 2026."
+    }
+  ],
+  "missingFromInformationMemorandumAlone": [
+    "gross_profit",
+    "grr_pct",
+    "logo_churn_pct",
+    "top5_customer_concentration_pct",
+    "security_certification"
+  ],
+  "missingAfterEveryDocument": []
+}

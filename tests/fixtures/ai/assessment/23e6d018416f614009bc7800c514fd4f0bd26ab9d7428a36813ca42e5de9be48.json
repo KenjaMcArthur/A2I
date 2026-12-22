@@ -1,0 +1,183 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/09-financial-due-diligence.docx. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [],
+    "findings": [
+      {
+        "ref": "F1",
+        "workstream": "WS02",
+        "kind": "ISSUE",
+        "title": "Sellers' EBITDA is £136,000 above the supported figure",
+        "detail": "Diligence supports £1,258,000 against £1,394,000 presented by the Sellers.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Our diligence-adjusted EBITDA for FY2026 is £1,258,000, which is £136,000 below the Sellers' figure."
+          }
+        ]
+      },
+      {
+        "ref": "F2",
+        "workstream": "WS02",
+        "kind": "GAP",
+        "title": "FY2026 accounts are not audited",
+        "detail": "The figures are management accounts.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "FY2026 is based on management accounts. The statutory audit has not been completed."
+          }
+        ]
+      },
+      {
+        "ref": "F3",
+        "workstream": "WS02",
+        "kind": "ISSUE",
+        "title": "Recurring revenue is 72%, not 78%",
+        "detail": "The Information Memorandum counts card payment commission, which is not contracted.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Contracted recurring revenue was 72% of FY2026 revenue."
+          }
+        ]
+      },
+      {
+        "ref": "F4",
+        "workstream": "WS02",
+        "kind": "ISSUE",
+        "title": "FY2027 trading is behind budget",
+        "detail": "Both revenue and EBITDA are below budget after five months, and there is no revised forecast.",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "revenue was £3,590,000 against a budget of £3,700,000, and EBITDA was £452,000 against a budget of £560,000."
+          }
+        ]
+      },
+      {
+        "ref": "F5",
+        "workstream": "WS02",
+        "kind": "ISSUE",
+        "title": "Month end takes 18 working days",
+        "detail": "Reporting relies on spreadsheets and one person.",
+        "evidence": [
+          {
+            "section": 7,
+            "quote": "Monthly accounts are prepared in spreadsheets and take 18 working days. The finance manager is the only person who can produce them."
+          }
+        ]
+      },
+      {
+        "ref": "F6",
+        "workstream": "WS02",
+        "kind": "STRENGTH",
+        "title": "Basic financial controls work",
+        "detail": "Reconciliations were complete and up to date.",
+        "evidence": [
+          {
+            "section": 7,
+            "quote": "Bank reconciliations and sales ledger controls were complete and up to date in every month we tested."
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "workstream": "WS02",
+        "title": "Price is based on overstated EBITDA",
+        "description": "The price assumes adjusted EBITDA that diligence does not support.",
+        "consequence": "The Buyer overpays and returns fall short.",
+        "impacts": {
+          "financial": 5,
+          "operational": null,
+          "legal": null,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": 4
+        },
+        "likelihood": 4,
+        "urgency": 5,
+        "confidence": "MEDIUM",
+        "mitigation": "Agree a supported EBITDA figure and revisit the price before signing.",
+        "ownerRole": "M&A lead",
+        "findingRef": "F1",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "We support £1,258,000."
+          }
+        ]
+      },
+      {
+        "workstream": "WS02",
+        "title": "FY2027 profit falls short of budget",
+        "description": "EBITDA is already behind budget and there is no new forecast.",
+        "consequence": "Lower cash and profit in the first year of ownership.",
+        "impacts": {
+          "financial": 3,
+          "operational": null,
+          "legal": null,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 4,
+        "urgency": 4,
+        "confidence": "MEDIUM",
+        "mitigation": "Ask for a revised forecast and review it monthly until completion.",
+        "ownerRole": "Finance lead",
+        "findingRef": "F4",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Management has not prepared a revised forecast for FY2027."
+          }
+        ]
+      },
+      {
+        "workstream": "WS02",
+        "title": "Late accounts hide problems from the group",
+        "description": "Monthly accounts take 18 working days and depend on one person.",
+        "consequence": "The group sees problems late.",
+        "impacts": {
+          "financial": 2,
+          "operational": 3,
+          "legal": null,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 4,
+        "urgency": 3,
+        "confidence": "MEDIUM",
+        "mitigation": "Introduce the group reporting format and train a second person.",
+        "ownerRole": "Finance lead",
+        "findingRef": "F5",
+        "evidence": [
+          {
+            "section": 7,
+            "quote": "Monthly accounts are prepared in spreadsheets and take 18 working days."
+          }
+        ]
+      }
+    ],
+    "maturity": [
+      {
+        "workstream": "WS02",
+        "currentLevel": 2,
+        "rationale": "Controls work, but reporting is manual and depends on one person.",
+        "evidence": [
+          {
+            "section": 7,
+            "quote": "Monthly accounts are prepared in spreadsheets and take 18 working days."
+          }
+        ]
+      }
+    ]
+  }
+}

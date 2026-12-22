@@ -1,0 +1,17 @@
+{
+  "document": "14-management-interviews.docx",
+  "facts": [
+    {
+      "field": "security_certification",
+      "value": "Cyber Essentials Plus held; no ISO/IEC 27001",
+      "period": null,
+      "page": 5
+    },
+    {
+      "field": "key_person_dependency",
+      "value": "CEO personally manages the ten largest customers; only the CTO understands the synchronisation engine",
+      "period": null,
+      "page": 2
+    }
+  ]
+}

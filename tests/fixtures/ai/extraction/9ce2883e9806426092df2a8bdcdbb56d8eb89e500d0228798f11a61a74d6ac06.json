@@ -1,0 +1,37 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/14-management-interviews.docx. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "security_certification",
+        "valueText": "Cyber Essentials Plus held; no ISO/IEC 27001",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 5,
+        "quote": "yes, we hold Cyber Essentials Plus. We do not have ISO/IEC 27001.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "key_person_dependency",
+        "valueText": "CEO personally manages the ten largest customers; only the CTO understands the synchronisation engine",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "I do. I speak to all ten of them myself, and they would call me before anyone else.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "Certificate evidence",
+        "note": "The certificate itself was not provided. Check its expiry date.",
+        "page": null
+      }
+    ]
+  }
+}

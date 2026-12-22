@@ -1,0 +1,37 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/12-technology-due-diligence.docx. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "cloud_customer_pct",
+        "valueText": "62%",
+        "valueNumber": 62,
+        "unit": "%",
+        "period": null,
+        "page": 4,
+        "quote": "397 of 640 customers (62%) used Larder Cloud",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "hosting",
+        "valueText": "Microsoft Azure, UK South region",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 3,
+        "quote": "Larder Cloud is hosted on Microsoft Azure in the UK South region.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "Migration plan",
+        "note": "Recent progress suggests about four years, not the 18 months in the Information Memorandum.",
+        "page": null
+      }
+    ]
+  }
+}

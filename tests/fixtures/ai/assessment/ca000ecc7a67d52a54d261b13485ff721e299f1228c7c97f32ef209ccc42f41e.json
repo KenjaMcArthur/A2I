@@ -1,0 +1,167 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/10-commercial-due-diligence.pdf. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [],
+    "findings": [
+      {
+        "ref": "F1",
+        "workstream": "WS11",
+        "kind": "ISSUE",
+        "title": "Retention is weaker than presented",
+        "detail": "Net retention is 101% once the lost food hall customer is included, and gross retention is 89%.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Gross revenue retention for FY2026 was 89% and net revenue retention was 101%"
+          }
+        ]
+      },
+      {
+        "ref": "F2",
+        "workstream": "WS11",
+        "kind": "ISSUE",
+        "title": "Largest contract ends in June 2027",
+        "detail": "Greenholt Farm Shops is worth £412,000 a year and renewal talks have not started.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Its contract ends on 30 June 2027 and renewal talks have not started."
+          }
+        ]
+      },
+      {
+        "ref": "F3",
+        "workstream": "WS11",
+        "kind": "GAP",
+        "title": "Customer satisfaction is not measured",
+        "detail": "There is no data to test what customers said in interviews.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "The Company does not measure customer satisfaction"
+          }
+        ]
+      },
+      {
+        "ref": "F4",
+        "workstream": "WS10",
+        "kind": "ISSUE",
+        "title": "Low-cost till providers are approaching customers",
+        "detail": "Five of 12 customers interviewed had been approached, and two were considering a move.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Five said that they had been approached by low-cost till providers in the past year."
+          }
+        ]
+      },
+      {
+        "ref": "F5",
+        "workstream": "WS10",
+        "kind": "STRENGTH",
+        "title": "LarderLabel is the main reason customers stay",
+        "detail": "Nine of the 12 customers interviewed said so.",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Nine described LarderLabel as the main reason they stay with Tarnbrook."
+          }
+        ]
+      },
+      {
+        "ref": "F6",
+        "workstream": "WS05",
+        "kind": "ISSUE",
+        "title": "CEO manages the ten largest accounts",
+        "detail": "There is no customer success team to share these relationships.",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Priya Nair personally manages the ten largest accounts."
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "workstream": "WS10",
+        "title": "Customers move to low-cost till providers",
+        "description": "Competitors are approaching customers, and 12 left for a competitor in FY2026.",
+        "consequence": "Recurring revenue falls and retention misses the thesis target.",
+        "impacts": {
+          "financial": 4,
+          "operational": null,
+          "legal": null,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": 4
+        },
+        "likelihood": 4,
+        "urgency": 3,
+        "confidence": "MEDIUM",
+        "mitigation": "Give at-risk customers a named contact and lead with LarderLabel.",
+        "ownerRole": "Commercial lead",
+        "findingRef": "F4",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Two of the five were considering a move."
+          }
+        ]
+      },
+      {
+        "workstream": "WS11",
+        "title": "Greenholt Farm Shops does not renew",
+        "description": "The largest contract ends three months after the target completion date.",
+        "consequence": "Loss of £412,000 of annual recurring revenue.",
+        "impacts": {
+          "financial": 4,
+          "operational": null,
+          "legal": null,
+          "technology": null,
+          "reputation": 3,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 3,
+        "urgency": 4,
+        "confidence": "MEDIUM",
+        "mitigation": "Start renewal talks before signing.",
+        "ownerRole": "CEO",
+        "findingRef": "F2",
+        "evidence": [
+          {
+            "section": 1,
+            "quote": "Greenholt Farm Shops is the largest customer at £412,000 a year."
+          }
+        ]
+      }
+    ],
+    "maturity": [
+      {
+        "workstream": "WS10",
+        "currentLevel": 2,
+        "rationale": "Sales work is recorded in a spreadsheet and win rates are not known.",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Sales opportunities are recorded in a spreadsheet, and there is no reliable record of win rates."
+          }
+        ]
+      },
+      {
+        "workstream": "WS11",
+        "currentLevel": 1,
+        "rationale": "There is no customer success team, and key accounts depend on one person.",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "There is no customer success team."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "document": "19-hr-overview.docx",
+  "thesisItems": 0,
+  "findings": 3,
+  "risks": [
+    {
+      "title": "More engineers leave during the sale",
+      "score": 12,
+      "band": "MEDIUM",
+      "escalate": false
+    }
+  ],
+  "maturity": {
+    "WS04": 3
+  }
+}

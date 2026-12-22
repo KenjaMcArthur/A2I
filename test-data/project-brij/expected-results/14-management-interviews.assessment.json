@@ -1,0 +1,16 @@
+{
+  "document": "14-management-interviews.docx",
+  "thesisItems": 0,
+  "findings": 3,
+  "risks": [
+    {
+      "title": "CTO leaves before knowledge is passed on",
+      "score": 20,
+      "band": "HIGH",
+      "escalate": true
+    }
+  ],
+  "maturity": {
+    "WS05": 1
+  }
+}
