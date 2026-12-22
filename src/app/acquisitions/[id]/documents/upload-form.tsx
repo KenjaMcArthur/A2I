@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Upload } from "lucide-react";
 import { uploadDocumentAction } from "@/modules/documents/actions";
 import { Button } from "@/components/ui/button";
@@ -14,12 +14,33 @@ type Result = { file: string; error?: string; message?: string };
  * Upload one or several documents. Several files are sent one at a time, so each keeps the 20 MB limit and goes
  * through every server check (type, size, duplicates) on its own; one refused file doesn't stop the others.
  * With one file the title box is used; with several, each document is named after its file.
+ * Files can also be dragged onto the drop area: they are put into the file box, exactly as if chosen with
+ * "Choose files", and the person still presses Upload (so they can check the selection or add a title first).
  */
 export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
   const [count, setCount] = useState(0);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [results, setResults] = useState<Result[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const pending = progress !== null;
+
+  function dragOver(e: DragEvent<HTMLDivElement>) {
+    if (!e.dataTransfer.types.includes("Files")) return;
+    e.preventDefault(); // allows the drop
+    e.dataTransfer.dropEffect = "copy";
+    setDragging(true);
+  }
+
+  function drop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault(); // stops the browser opening the file itself
+    setDragging(false);
+    const input = fileInput.current;
+    if (!input || pending || e.dataTransfer.files.length === 0) return;
+    input.files = e.dataTransfer.files;
+    setCount(input.files.length);
+    setResults([]);
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,11 +89,23 @@ export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
           className={inputClass}
         />
       </div>
-      <div>
+      <div
+        onDragOver={dragOver}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+        }}
+        onDrop={drop}
+        data-testid="drop-area"
+        className={`rounded-lg border-2 border-dashed p-3 transition-colors ${dragging ? "border-teal-600 bg-teal-50" : "border-line"}`}
+      >
         <label htmlFor="file" className="block text-sm font-medium text-ink">
           PDF, Word or Excel files (up to 20 MB each; choose several at once if you like)
         </label>
+        <p className="mt-0.5 text-xs text-ink-muted">
+          {dragging ? "Drop the files to add them" : count > 0 ? `${count} ${count === 1 ? "file" : "files"} ready: press Upload` : "Or drag and drop files here"}
+        </p>
         <input
+          ref={fileInput}
           id="file"
           name="file"
           type="file"

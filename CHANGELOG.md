@@ -1,5 +1,9 @@
 # Changelog
 
+## Drag and drop on the Documents page (22 Dec 2026)
+
+- Files can be dragged from File Explorer onto the drop area. They fill the file box as if chosen there; press Upload to send them. Each file is still checked on its own.
+
 ## One-click start on Windows (22 Dec 2026)
 
 - `scripts/windows/start-a2ik.cmd` starts Docker and the database, updates from GitHub when safe, applies migrations, starts the app and opens the browser. `create-desktop-shortcut.cmd` adds a "Start A2IK" desktop shortcut.
