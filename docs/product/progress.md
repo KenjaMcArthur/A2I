@@ -9,10 +9,66 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M2 Finance and first slides | Deterministic numbers and a three-slide deck | Verified in the development container and on Kenja's PC (18 Dec 2026) |
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
-| M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026). Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) proposed |
+| M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
 | M6 Collaboration and governance | Multi-person review | Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 5 part 2 report
+
+**Objective.** Finish milestone 5: the six-month roadmap (FR-11) linked to the 100-day plan, thesis coverage (rest of
+FR-18) and value creation slides 19 to 24. Kenja chose to start part 2 after merging part 1 (22 Dec 2026). Plan:
+[A2IK milestone 5 plan](https://claude.ai/artifact/DtkH6hiwF7mMRuoDphhQLE).
+
+**Implementation plan followed.** Timing rules (pure, unit tested) → schema → roadmap service with dependencies and
+thesis coverage → Roadmap tab → slides 19 to 24 and deck v4 → integration and browser tests → docs.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Approved initiatives on Days 1 to 180: by default from Day 1 for the business case's implementation months; a person can set other days (kept inside Day 180) or go back to the default; audited | Verified | unit and integration tests, e2e |
+| Quick wins (finished within the first 100 days), initiatives spanning both, and Days 101 to 180 told apart by code | Verified | unit tests |
+| Roadmap dependencies on 100-day plan activities or other initiatives; loops refused with the milestone 4 check; starting before a prerequisite ends is allowed but flagged | Verified | integration tests, e2e |
+| Thesis coverage: each approved objective shows the plan activities and approved initiatives that address it; Business Analysis and slide 3 count both | Verified | integration tests, e2e |
+| Slides 19 Operational budget, 20 Opportunities, 21 Prioritised initiatives, 22 Six-month roadmap (editable Gantt), 23 Financial scenarios and returns, 24 Consolidated investment | Verified | integration tests, e2e; PowerPoint opened in LibreOffice and checked by eye |
+| Slides 19 to 24 use approved records only and stay draft until the Portfolio Director has approved the current envelope; slide 20 also while an opportunity awaits a decision | Verified | integration tests |
+
+**Files.** New: `src/modules/growth/{timing,roadmap}.ts`; `src/modules/presentation/value-slides.ts`;
+`library/slides/executive-deck.v4.json` (was v3); migration `*_six_month_roadmap`; `tests/unit/roadmap.test.ts`.
+Changed: finance (`costByGroup`), growth actions, Value Creation page and controls (Six-month roadmap tab), assessment
+queries, Business Analysis page, slide 3 footnote, Gantt legend on slides and preview, presentation service, tests.
+
+**Technical explanation.** Roadmap days use the same counting as the 100-day plan (day 0 is Day 1), so plan activities
+and initiatives can depend on each other directly. A new table records "this initiative can't start until that
+activity or initiative has finished"; activities never depend on initiatives, so the existing loop check over
+initiative links is enough. The slides are built by plain functions from the same records as the page; every money
+figure comes from the finance engine, and the budget by workstream uses a new tested function.
+
+**Dependencies added.** None.
+
+**Run.** `git pull`, `pnpm install`, `pnpm exec prisma migrate deploy`, `pnpm db:generate`, then `pnpm dev`. On Value
+Creation, open the Six-month roadmap tab; the slides are in Presentation Studio once the envelope is approved.
+
+**Tests performed** (22 Dec 2026, development container): lint and type check clean; 195 unit and integration tests
+passed (21 files); 7 of 7 browser tests passed; screenshots and the exported PowerPoint checked by eye.
+22 Dec 2026, Kenja's PC: migration applied; `pnpm check` 195 of 195 passed, `pnpm test:e2e` 7 of 7 passed.
+
+**Acceptance criteria (part 2, from the plan)**
+
+| Criterion | Status |
+| --- | --- |
+| Roadmap dependencies on 100-day plan activities refuse loops and flag timing conflicts | Verified |
+| Every initiative links to an approved objective, finding or strength; objectives with no activity or initiative are flagged | Verified |
+| Slides 19 to 24 use approved records only and are marked draft otherwise | Verified |
+| `pnpm check` and e2e pass in the container | Verified |
+| `pnpm check` and e2e pass on Kenja's PC | Verified (22 Dec 2026: 195 of 195, e2e 7 of 7) |
+
+**Known limitations.** Six-month progress means planning and approval, not tracking delivery (PRD). The roadmap Gantt
+shows at most 16 initiatives. Roadmap timing is separate from the business case months, which still drive the
+figures; a person keeps them consistent. Estimates and weights remain illustrative (D-12). No AI (D-11).
+
+**Next.** Kenja checks part 2 on the PC and merges; then milestone 6 (collaboration and governance), after a plan.
 
 ## Milestone 5 part 1 report
 

@@ -125,7 +125,7 @@ function tableSlide(slide: PptxGenJS.Slide, content: SlideContent) {
 }
 
 /**
- * Slide 16: the 100-day roadmap as a Gantt built from native shapes (rectangles and text), so every bar,
+ * Slides 16 and 22: the 100-day plan and the six-month roadmap as a Gantt built from native shapes (rectangles and text), so every bar,
  * label and date can be moved or edited in PowerPoint. Critical activities are red, high are amber, others teal.
  */
 function ganttSlide(slide: PptxGenJS.Slide, content: SlideContent) {
@@ -162,8 +162,10 @@ function ganttSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   const day1 = x(0);
   slide.addShape("line", { x: day1, y: top, w: 0, h: headH + rowH * g.rows.length, line: { color: NAVY, width: 1.5, dashType: "dash" } });
 
-  const legend = `Red = critical, amber = high, teal = normal priority. Dashed line = Day 1 (completion).${g.hidden ? ` ${g.hidden} lower-priority activities not drawn.` : ""}`;
-  if (g.rows.length === 0) slide.addText(`Activities: ${DRAFT}`, { x: left, y: 3.4, w: width, h: 0.5, fontFace: FONT, fontSize: 14, italic: true, color: WARNING, align: "center" });
+  const legend = g.legend
+    ? `${g.legend}${g.hidden ? ` ${g.hidden} more not drawn.` : ""}`
+    : `Red = critical, amber = high, teal = normal priority. Dashed line = Day 1 (completion).${g.hidden ? ` ${g.hidden} lower-priority activities not drawn.` : ""}`;
+  if (g.rows.length === 0) slide.addText(`${g.emptyLabel ?? "Activities"}: ${DRAFT}`, { x: left, y: 3.4, w: width, h: 0.5, fontFace: FONT, fontSize: 14, italic: true, color: WARNING, align: "center" });
   slide.addText(legend, { x: 0.5, y: 6.6, w: 12.3, h: 0.4, fontFace: FONT, fontSize: 9, italic: true, color: MUTED });
 }
 

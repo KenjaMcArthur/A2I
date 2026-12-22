@@ -1,5 +1,12 @@
 # Changelog
 
+## Milestone 5 part 2: six-month roadmap and value slides (22 Dec 2026)
+
+- Six-month roadmap: approved initiatives on Days 1 to 180, quick wins marked, dependencies on plan activities or other initiatives with loop refusal and conflict flags.
+- Thesis coverage: each approved objective shows the plan activities and initiatives that address it.
+- Deck v4: slides 19 (budget), 20 (opportunities), 21 (prioritised initiatives), 22 (six-month roadmap Gantt), 23 (scenarios and returns) and 24 (consolidated investment).
+- Tests: 195 unit and integration, 7 end-to-end.
+
 ## Milestone 5 part 1: growth opportunities and economics (21 Dec 2026)
 
 - Business case arithmetic: payback, three-year ROI, six-month benefit, run-rate EBITDA, sensitivity and the investment envelope, tested against hand-worked figures.
