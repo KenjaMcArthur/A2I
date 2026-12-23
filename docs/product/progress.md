@@ -55,7 +55,7 @@ branding settings are not built; who sees what still follows document permission
 ## Milestone 7 part 1 report
 
 **Objective.** Complete the PRD's 27-slide executive deck. Kenja asked (23 Dec 2026) for building to continue without
-waiting for approvals; the plan is recorded as D-20 to D-23 for Kenja to confirm.
+waiting for approvals; the plan is recorded as D-20 to D-23, which Kenja confirmed the same day.
 
 **What was built**
 
