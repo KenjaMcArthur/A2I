@@ -56,10 +56,11 @@ async function slideXml(file: Buffer) {
 describe("executive deck (slides 2, 5, 6 from the company profile)", () => {
   it("with nothing approved, every slide is draft and shows no figures", async () => {
     const slides = await getDeckPreview(users.im.id, acquisitionId);
-    expect(slides.map((s) => s.number)).toEqual([2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17, 19, 20, 21, 22, 23, 24]);
+    expect(slides.map((s) => s.number)).toEqual(Array.from({ length: 27 }, (_, i) => i + 1)); // the full PRD deck
     expect(slides.every((s) => s.isDraft)).toBe(true);
-    expect(slides[0].title).toBe("Company overview");
-    const shown = slides.flatMap((s) => [...s.values.map((v) => v.display), ...(s.table?.rows.filter((r) => r.approved).flatMap((r) => r.cells) ?? [])]);
+    expect(slides.find((s) => s.number === 2)!.title).toBe("Company overview");
+    // Slide 27 lists open records (critical DD questions, Day 1 items) by status, not figures, so it is left out here.
+    const shown = slides.filter((s) => s.number !== 27).flatMap((s) => [...s.values.map((v) => v.display), ...(s.table?.rows.filter((r) => r.approved).flatMap((r) => r.cells) ?? [])]);
     expect(shown.filter((d) => d !== DRAFT && d !== "n/a")).toEqual([]);
   });
 
@@ -84,9 +85,9 @@ describe("executive deck (slides 2, 5, 6 from the company profile)", () => {
     const { file, fileName } = await exportDeck(users.im.id, acquisitionId);
     expect(fileName).toBe("Project-Atlas-executive-deck.pptx");
 
-    const xml = await slideXml(file); // files are in slide order: 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17, 19 to 24
-    expect(xml).toHaveLength(19);
-    const [s2, , , s5, s6] = xml;
+    const xml = await slideXml(file); // files are in slide order: 1 to 27
+    expect(xml).toHaveLength(27);
+    const [, s2, , , s5, s6] = xml;
     expect(s2).toContain(DRAFT);
     expect(s5).toContain("£5,200,000");
     expect(s5).toContain("<c:chart"); // a native chart reference (editable in PowerPoint)
@@ -95,7 +96,7 @@ describe("executive deck (slides 2, 5, 6 from the company profile)", () => {
     expect(s5).not.toContain("9,800,000");
 
     const zip = await JSZip.loadAsync(file);
-    const notes = await zip.files[Object.keys(zip.files).find((n) => /notesSlide4\.xml$/.test(n))!].async("string");
+    const notes = await zip.files[Object.keys(zip.files).find((n) => /notesSlide5\.xml$/.test(n))!].async("string");
     expect(notes).toContain("P&amp;L!A10:D10");
 
     expect(await db.auditEvent.count({ where: { acquisitionId, action: "deck.exported" } })).toBe(1);

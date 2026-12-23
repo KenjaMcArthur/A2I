@@ -191,6 +191,10 @@ test("growth opportunities, business cases, overlaps, the investment envelope, t
   await expect(pd.getByTestId("slide-24")).toContainText("£63,000");
   await expect(pd.getByTestId("slide-22")).toContainText("2 quick wins in the first 100 days and 1 initiative running to Day 180");
   await expect(pd.getByTestId("slide-23")).toContainText("Month 27 · ROI 28.2%");
+  // Milestone 7: slide 25 lists the approvals, and slide 1 summarises the deck.
+  await expect(pd.getByTestId("slide-25")).toContainText(/Investment envelope\s*Approved on/);
+  await expect(pd.getByTestId("slide-1")).toContainText("slides fully approved");
+  await expect(pd.getByText("Executive deck: 27 slides")).toBeVisible();
 
   // 8. A change to what the envelope covers needs approval again.
   await pd.goto(`${base}/value-creation?tab=economics`);

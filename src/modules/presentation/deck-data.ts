@@ -1,4 +1,4 @@
-import specsJson from "../../../library/slides/executive-deck.v4.json";
+import specsJson from "../../../library/slides/executive-deck.v5.json";
 import type { Profile } from "@/modules/knowledge-base/profile";
 import { formatNumber } from "@/modules/knowledge-base/values";
 import { getField } from "@/modules/profile-fields/catalogue";

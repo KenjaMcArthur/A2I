@@ -237,7 +237,7 @@ describe("assessment slides 3, 8, 9 and 10", () => {
     const { file } = await exportDeck(users.im.id, acquisitionId);
     const JSZip = (await import("jszip")).default;
     const zip = await JSZip.loadAsync(file);
-    const s9 = await zip.files["ppt/slides/slide7.xml"].async("string");
+    const s9 = await zip.files["ppt/slides/slide9.xml"].async("string");
     expect(s9).toContain("Loss of key customer relationships");
     expect(s9).toContain("illustrative");
   });

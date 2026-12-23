@@ -1,4 +1,4 @@
-import specsJson from "../../../library/slides/executive-deck.v4.json";
+import specsJson from "../../../library/slides/executive-deck.v5.json";
 import { costByGroup, type Calculation } from "@/modules/finance";
 import { workstreamName } from "@/modules/assessment/library";
 import { DRAFT, type SlideContent, type TableRow } from "./deck-data";

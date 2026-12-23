@@ -13,11 +13,13 @@ import { buildIntegrationSlides } from "./integration-slides";
 import { getGrowth } from "@/modules/growth/queries";
 import { getRoadmap } from "@/modules/growth/roadmap";
 import { buildValueSlides } from "./value-slides";
+import { buildClosingSlides, executiveSummarySlide } from "./closing-slides";
+import { getHandover } from "@/modules/planning/handover";
 
 
 /** Slide content for the Presentation Studio preview and the export (approved records only), in slide order. */
 export async function getDeckPreview(actorId: string, acquisitionId: string) {
-  const [profile, assessment, integration, obligations, readiness, gates, growth, roadmap] = await Promise.all([
+  const [profile, assessment, integration, obligations, readiness, gates, growth, roadmap, handover] = await Promise.all([
     getProfile(actorId, acquisitionId),
     getAssessment(actorId, acquisitionId),
     getIntegration(actorId, acquisitionId),
@@ -26,6 +28,7 @@ export async function getDeckPreview(actorId: string, acquisitionId: string) {
     getGates(actorId, acquisitionId),
     getGrowth(actorId, acquisitionId),
     getRoadmap(actorId, acquisitionId),
+    getHandover(actorId, acquisitionId),
   ]);
   const integrationSlides = buildIntegrationSlides({
     completion: integration.completion,
@@ -44,7 +47,24 @@ export async function getDeckPreview(actorId: string, acquisitionId: string) {
     envelope: { contingencyPct: growth.envelope.contingencyPct, totals: growth.envelope.totals, approval: growth.envelope.approval },
     margin: growth.margin,
   });
-  return [...buildDeckContent(profile), ...buildAssessmentSlides(assessment), ...integrationSlides, ...valueSlides].sort((a, b) => a.number - b.number);
+  const refs = new Map(integration.plan.map((a) => [a.ref, a.workstream]));
+  const closingSlides = buildClosingSlides({
+    completion: integration.completion,
+    findings: assessment.findings,
+    risks: assessment.risks,
+    thesis: assessment.thesis,
+    criticalDdOpen: assessment.questions.filter((q) => q.priority === "CRITICAL" && q.status === "OPEN").length,
+    activities: integration.plan.map((a) => ({ ...a, prerequisites: a.prerequisites.map((p) => ({ ref: p.ref, workstream: refs.get(p.ref) ?? a.workstream })) })),
+    readiness: readiness.items,
+    mandate: integration.mandate,
+    tom: integration.tomRows.map((t) => ({ approved: Boolean(t.approved), proposed: Boolean(t.proposed) })),
+    opportunities: growth.opportunities,
+    planApproval: gates.lastApproval,
+    envelopeApproval: growth.envelope.approval,
+    handoverAck: handover.acknowledgement,
+  });
+  const slides = [...buildDeckContent(profile), ...buildAssessmentSlides(assessment), ...integrationSlides, ...valueSlides, ...closingSlides];
+  return [executiveSummarySlide(slides), ...slides].sort((a, b) => a.number - b.number);
 }
 
 /** Build the PowerPoint file. Any member may export; every export is recorded in the audit log. */
