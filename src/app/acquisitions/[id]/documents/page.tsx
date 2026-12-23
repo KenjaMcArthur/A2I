@@ -13,6 +13,8 @@ import { loadAcquisitionForPage } from "../data";
 import { UploadForm } from "./upload-form";
 import { ExtractButton } from "./extract-button";
 import { ExtractAllButton } from "./extract-all-button";
+import { ConfidentialitySelect } from "./confidentiality-select";
+import { CONFIDENTIALITY_LABELS } from "@/security/stage-permissions";
 
 export default function DocumentsPage({ params }: PageProps<"/acquisitions/[id]/documents">) {
   return (
@@ -129,6 +131,11 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                           {count && count.toReview > 0 && <Badge tone="warning">{count.toReview} to review</Badge>}
                           {count && count.toReview === 0 && <Badge tone="good">All {count.total} reviewed</Badge>}
                         </div>
+                        {canEdit ? (
+                          <ConfidentialitySelect acquisitionId={id} documentId={doc.id} title={doc.title} value={doc.confidentiality} />
+                        ) : (
+                          <p className="mt-2 text-xs text-ink-muted">Who can see it: {CONFIDENTIALITY_LABELS[doc.confidentiality]}</p>
+                        )}
                         {run?.status === "FAILED" && run.error && (
                           <p className="mt-1 text-xs text-critical">Last run failed: {run.error}</p>
                         )}

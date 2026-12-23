@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
-import type { AcquisitionRole, Confidentiality } from "@/generated/prisma/enums";
-import { requireAcquisitionAccess } from "@/security/access";
+import type { Confidentiality } from "@/generated/prisma/enums";
+import { requireAcquisitionAccessWithLevels } from "@/security/access";
 import { getField } from "@/modules/profile-fields/catalogue";
 import { formatNumber } from "@/modules/knowledge-base/values";
 import { maturityLabel, workstreamName } from "@/modules/assessment/library";
@@ -26,15 +26,6 @@ export type CorpusItem = {
   href: string;
 };
 
-/** Which confidentiality levels each role may see. Missing and forbidden look the same to the user. */
-export const VISIBLE_CONFIDENTIALITY: Record<AcquisitionRole, Confidentiality[]> = {
-  INTEGRATION_MANAGER: ["RESTRICTED", "CONTROLLED", "SHARED"],
-  PORTFOLIO_DIRECTOR: ["RESTRICTED", "CONTROLLED", "SHARED"],
-  MA_TEAM: ["RESTRICTED", "CONTROLLED", "SHARED"],
-  FUNCTIONAL_LEAD: ["CONTROLLED", "SHARED"],
-  ACQUIRED_LEADERSHIP: ["SHARED"],
-  VIEWER: ["SHARED"],
-};
 
 const KIND_WORD = { RATIONALE: "Thesis rationale", OBJECTIVE: "Thesis objective", ASSUMPTION: "Thesis assumption" } as const;
 
@@ -42,8 +33,7 @@ type Cited = { quote: string; chunk: { locator: string; versionId: string; versi
 const citeInclude = { citations: { include: { chunk: { select: { locator: true, versionId: true, version: { select: { document: { select: { title: true, confidentiality: true } } } } } } } } } as const;
 
 export async function buildCorpus(actorId: string, acquisitionId: string): Promise<CorpusItem[]> {
-  const { role } = await requireAcquisitionAccess(actorId, acquisitionId);
-  const levels = VISIBLE_CONFIDENTIALITY[role];
+  const { levels } = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
   const controlled = levels.includes("CONTROLLED");
   const docHref = (versionId: string) => `/acquisitions/${acquisitionId}/documents/${versionId}`;
   // A record is visible only if every document it cites is visible.

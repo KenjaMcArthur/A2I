@@ -81,6 +81,9 @@ Step "Applying database updates"
 Run "Applying database updates" { pnpm exec prisma migrate deploy }
 Step "Refreshing the database client"
 Run "Refreshing the database client" { pnpm db:generate }
+# Adds any new demo users and clears demo sign-in lockouts; it never touches acquisitions.
+Step "Updating the demo users"
+Run "Updating the demo users" { pnpm db:seed }
 
 if ($Prepare) { Write-Host ""; Write-Host "Prepared: Docker, database, updates, packages and migrations are ready." -ForegroundColor Green; exit 0 }
 

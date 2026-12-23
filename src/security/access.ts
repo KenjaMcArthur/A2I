@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
-import type { AcquisitionRole } from "@/generated/prisma/enums";
+import type { AcquisitionRole, Confidentiality } from "@/generated/prisma/enums";
+import { NEEDS_RELEASE, stagesReached, visibleConfidentiality } from "./stage-permissions";
 
 /**
  * Acquisition-level access control.
@@ -29,8 +30,32 @@ export async function requireAcquisitionAccess(
     include: { acquisition: true },
   });
   if (!membership) throw new AccessDeniedError();
+  // Stage permissions (FR-27): some roles can only open the acquisition once a person has released their access.
+  if (NEEDS_RELEASE.includes(membership.role) && !membership.accessReleasedAt) throw new AccessDeniedError();
   if (allowedRoles && !allowedRoles.includes(membership.role)) throw new AccessDeniedError();
   return membership;
+}
+
+/**
+ * Access plus the document confidentiality levels this person may see now (role and deal stage, FR-27).
+ * Use it wherever documents, or records drawn from documents, are listed.
+ */
+export async function requireAcquisitionAccessWithLevels(userId: string, acquisitionId: string, allowedRoles?: AcquisitionRole[]) {
+  const membership = await requireAcquisitionAccess(userId, acquisitionId, allowedRoles);
+  const levels = await visibleLevels(acquisitionId, membership.role, membership.acquisition.stage);
+  return { ...membership, levels };
+}
+
+// Only functional leads depend on the stage, so the stage history is read only for them.
+async function visibleLevels(acquisitionId: string, role: AcquisitionRole, stage: Parameters<typeof stagesReached>[0]): Promise<Confidentiality[]> {
+  if (role !== "FUNCTIONAL_LEAD") return visibleConfidentiality(role, { spaSigned: false, completed: false });
+  const recorded = await db.stageEvent.findMany({ where: { acquisitionId }, select: { stage: true } });
+  return visibleConfidentiality(role, stagesReached(stage, recorded.map((r) => r.stage)));
+}
+
+/** A Prisma filter for facts (and other records with evidence) whose every source document is visible. */
+export function evidenceVisibleTo(levels: Confidentiality[]) {
+  return { evidence: { none: { chunk: { version: { document: { confidentiality: { notIn: levels } } } } } } };
 }
 
 /** Acquisitions the user is a member of, newest first. */
@@ -40,5 +65,7 @@ export async function listAcquisitionsForUser(userId: string) {
     include: { acquisition: true },
     orderBy: { acquisition: { createdAt: "desc" } },
   });
-  return memberships.map((m) => ({ ...m.acquisition, role: m.role }));
+  return memberships
+    .filter((m) => !NEEDS_RELEASE.includes(m.role) || m.accessReleasedAt)
+    .map((m) => ({ ...m.acquisition, role: m.role }));
 }

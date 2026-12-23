@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { requireAcquisitionAccess } from "@/security/access";
+import { requireAcquisitionAccessWithLevels, evidenceVisibleTo } from "@/security/access";
 import { PROFILE_FIELDS, type ProfileField } from "@/modules/profile-fields/catalogue";
 import { comparableValue, slotKey } from "./values";
 
@@ -11,9 +11,10 @@ import { comparableValue, slotKey } from "./values";
  *  - missing: required fields with no approved or proposed fact (deterministic, not AI)
  */
 export async function getProfile(actorId: string, acquisitionId: string) {
-  await requireAcquisitionAccess(actorId, acquisitionId);
+  const { levels } = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
   const facts = await db.fact.findMany({
-    where: { acquisitionId, status: { in: ["PROPOSED", "APPROVED"] } },
+    // Facts taken from documents this person can't see (FR-27) are left out.
+    where: { acquisitionId, status: { in: ["PROPOSED", "APPROVED"] }, ...evidenceVisibleTo(levels) },
     orderBy: [{ fieldKey: "asc" }, { period: "desc" }, { createdAt: "asc" }],
     include: {
       evidence: {

@@ -10,9 +10,43 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
-| M6 Collaboration and governance | Multi-person review | Proposed |
+| M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container (23 Dec 2026); PC check pending. Part 2 (comments, review requests, notifications, My actions) Proposed |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 6 part 1 report
+
+**Objective.** Let several people work on one acquisition safely: a team with roles, stage permissions (FR-27), a
+decision register and record history (FR-15). Kenja approved the
+[milestone 6 plan](https://claude.ai/artifact/4KSp1iJHEPgNPmAKV6LQPG) as recommended (23 Dec 2026, D-16 to D-19).
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Team page: add people from the organisation with a role, change a role, remove; audited; at least one Integration Manager always | Verified | integration test, e2e |
+| Acquired leadership can open an acquisition only after completion and a person's release; moving into that role closes access again | Verified | integration test, e2e |
+| Document visibility by role and stage: functional leads see controlled documents from SPA signing, never restricted; facts, profile, deck and Ask A2IK follow the documents | Verified | unit and integration tests, e2e |
+| Document confidentiality set on the Documents page by Integration Managers and Portfolio Directors; audited | Verified | integration test, e2e |
+| Decision register: approvals, rejections, risk acceptances, permission changes and other decisions, filter by kind and person, CSV download | Verified | unit and integration tests, e2e |
+| History for facts, risks, plan activities and growth initiatives, from the audit trail | Verified (facts in e2e; others share the same code) | integration test, e2e |
+| Three more demo users; the Start A2IK icon now runs `pnpm db:seed` so they appear | Implemented | seed run in e2e setup |
+
+**Files.** `src/security/stage-permissions.ts` (new rules), `src/security/access.ts` (release check, visible levels),
+`src/modules/team/*`, `src/modules/governance/register.ts`, pages `team`, `decisions` (with `csv` route) and
+`history/[type]/[entityId]`, Documents page confidentiality control, History links on fact, risk, activity and
+initiative rows, migration `stage_permissions_access_release`, seed, tests `tests/unit/stage-permissions.test.ts`,
+`tests/integration/team-governance.test.ts`, `tests/e2e/milestone-6a.spec.ts`.
+
+**Tests.** Container: `pnpm check` 211/211, `pnpm test:e2e` 12/12. The advisor test now records SPA signing before
+expecting a functional lead to see controlled records.
+
+**Known limitations.** Pages other than Documents, profile, deck and Ask A2IK (for example Business Analysis lists)
+still show records to every member regardless of document level; risks and findings already count as controlled in
+Ask A2IK. Removing someone doesn't sign them out of an open page until their next request. Comments and notifications
+come in part 2.
+
+**Next.** Part 2: comments with @mentions, review requests, in-app notifications and My actions.
 
 ## Milestone 5 part 2 report
 

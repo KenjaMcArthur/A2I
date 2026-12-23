@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
+import { EDITOR_ROLES, requireAcquisitionAccess, requireAcquisitionAccessWithLevels, evidenceVisibleTo } from "@/security/access";
 import { looksLikePdf, parsePdfPages } from "./parse";
 import { looksLikeXlsx, parseSpreadsheetRows, XLSX_MIME } from "./spreadsheet";
 import { DOCX_MIME, looksLikeDocx, parseWordSections } from "./word";
@@ -131,9 +131,10 @@ export function isSpreadsheet(version: { mimeType: string }) {
 
 /** Documents in an acquisition with their latest version and extraction status. */
 export async function listDocuments(actorId: string, acquisitionId: string) {
-  await requireAcquisitionAccess(actorId, acquisitionId);
+  const { levels } = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
   return db.document.findMany({
-    where: { acquisitionId },
+    // Documents above this person's level (role and deal stage, FR-27) are left out, as if they didn't exist.
+    where: { acquisitionId, confidentiality: { in: levels } },
     orderBy: { createdAt: "desc" },
     include: {
       versions: {
@@ -156,9 +157,9 @@ export type ReviewCount = { toReview: number; total: number };
  * (replaced by a later extraction) are left out there too.
  */
 export async function getReviewCounts(actorId: string, acquisitionId: string): Promise<Map<string, ReviewCount>> {
-  await requireAcquisitionAccess(actorId, acquisitionId);
+  const { levels } = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
   const facts = await db.fact.findMany({
-    where: { acquisitionId, status: { not: "SUPERSEDED" } },
+    where: { acquisitionId, status: { not: "SUPERSEDED" }, ...evidenceVisibleTo(levels) },
     select: { status: true, evidence: { select: { chunk: { select: { versionId: true } } } } },
   });
   const counts = new Map<string, ReviewCount>();
@@ -175,9 +176,9 @@ export async function getReviewCounts(actorId: string, acquisitionId: string): P
 
 /** One document version with its pages, checked against the acquisition the user is looking at. */
 export async function getVersionForReview(actorId: string, acquisitionId: string, versionId: string) {
-  await requireAcquisitionAccess(actorId, acquisitionId);
+  const { levels } = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
   return db.documentVersion.findFirst({
-    where: { id: versionId, acquisitionId },
+    where: { id: versionId, acquisitionId, document: { confidentiality: { in: levels } } },
     include: {
       document: true,
       chunks: { orderBy: { index: "asc" } },

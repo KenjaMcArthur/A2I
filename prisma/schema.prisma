@@ -108,6 +108,10 @@ model AcquisitionMember {
   user          User            @relation(fields: [userId], references: [id])
   role          AcquisitionRole
   createdAt     DateTime        @default(now())
+  /// Roles that need a person to release their access (acquired leadership, FR-27) can only open the
+  /// acquisition once this is set. It is set by a person after completion, never automatically.
+  accessReleasedAt   DateTime?
+  accessReleasedById String?
 
   @@unique([acquisitionId, userId])
 }

@@ -239,6 +239,9 @@ function FactRow({ fact, acquisitionId, canEdit, inConflict }: { fact: VersionFa
             {fact.period && <span className="ml-2 text-sm font-normal text-ink-muted">{fact.period}</span>}
           </div>
           {display !== fact.valueText && <div className="text-sm text-ink-muted">As stated: {fact.valueText}</div>}
+          <Link href={`/acquisitions/${acquisitionId}/history/fact/${fact.id}`} className="text-xs text-teal-700 underline">
+            History
+          </Link>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Badge tone={statusTone[fact.status]}>{FACT_STATUS_LABELS[fact.status]}</Badge>

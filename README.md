@@ -76,9 +76,12 @@ Tests use a separate database (`a2ik_test`) so they never touch your working dat
 
 ## Demo users
 
-Three fictional users, all with the password in `A2IK_DEMO_PASSWORD` (set in `.env`, applied by `pnpm db:seed`):
-`integration.manager@northbridge.example` (Alex Morgan), `portfolio.director@northbridge.example` (Sam Patel) and
-`outsider@northbridge.example` (Jordan Lee, no access to anything, useful for checking isolation).
+Six fictional users, all with the password in `A2IK_DEMO_PASSWORD` (set in `.env`, applied by `pnpm db:seed`, which
+the Start A2IK icon runs each time): `integration.manager@northbridge.example` (Alex Morgan),
+`portfolio.director@northbridge.example` (Sam Patel), `ma.team@northbridge.example` (Priya Shah),
+`functional.lead@northbridge.example` (Ben Okafor), `acquired.leadership@northbridge.example` (Rachel Hughes) and
+`outsider@northbridge.example` (Jordan Lee, useful for checking isolation). Whoever creates an acquisition becomes
+its Integration Manager and adds the others, with a role, on its **Team** page.
 Sign out under **Settings**.
 
 ## Where things live

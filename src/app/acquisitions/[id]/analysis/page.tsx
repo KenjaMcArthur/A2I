@@ -288,6 +288,7 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
                 <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Mitigation:</span> {r.mitigation}{r.ownerRole ? ` (owner: ${r.ownerRole})` : ""}</p>
                 {r.finding && <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">From finding:</span> {r.finding.title}</p>}
                 <Citations citations={r.citations} id={id} />
+                <Link href={`/acquisitions/${id}/history/risk/${r.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">History</Link>
                 {canEdit && r.status === "PROPOSED" && (
                   <RiskReview acquisitionId={id} id={r.id} title={r.title} verified={r.citations.every((c) => c.quoteVerified)} initial={{ likelihood: r.likelihood, urgency: r.urgency, impacts: r.impacts, mitigation: r.mitigation }} />
                 )}

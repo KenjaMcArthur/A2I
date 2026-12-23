@@ -275,6 +275,9 @@ function ActivityList({ v, id, canEdit, isPd }: { v: IntegrationView; id: string
                 <p key={c.prerequisiteId} className="text-warning">Starts {dayLabel(c.startsOn)}, but {c.prerequisiteRef} ends {dayLabel(c.prerequisiteEnds)}.</p>
               ))}
               {!canEdit && a.prerequisites.length > 0 && <p>Depends on: {a.prerequisites.map((p) => p.ref).join(", ")}</p>}
+              <p>
+                <Link href={`/acquisitions/${id}/history/activity/${a.id}`} className="text-teal-700 underline">History</Link>
+              </p>
             </div>
             {canEdit && (
               <ActivityControls
