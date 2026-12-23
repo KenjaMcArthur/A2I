@@ -133,8 +133,8 @@ describe("governance", () => {
     expect(csv.split("\r\n")[0]).toBe('"When (UTC)","Kind","Decision","Details","By"');
     expect(csv).toContain('"Fact approved"');
 
-    const history = await getRecordHistory(users.im.id, acquisitionId, "fact", fact.id);
-    expect(history?.rows.map((r) => r.label)).toEqual(["Fact proposed", "Fact approved"]);
+    const history = await getRecordHistory(acquisitionId, "fact", fact.id);
+    expect(history.map((r) => r.label)).toEqual(["Fact proposed", "Fact approved"]);
     await expect(getDecisionRegister(users.outsider.id, acquisitionId)).rejects.toBeInstanceOf(AccessDeniedError);
   });
 });

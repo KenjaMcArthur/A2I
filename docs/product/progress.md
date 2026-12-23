@@ -10,9 +10,48 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
-| M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container (23 Dec 2026); PC check pending. Part 2 (comments, review requests, notifications, My actions) Proposed |
+| M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (comments, review requests, notifications, My actions) verified in the development container (23 Dec 2026); PC check pending |
 | M7 Presentation Studio | Full executive deck and exports | Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 6 part 2 report
+
+**Objective.** Let the team discuss and check records inside A2IK: comments with @mentions, review requests with a
+due date, in-app notifications and a "My actions" list (FR-15 collaboration). Notifications stay inside the app (D-17).
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| One page per record ("Comments and history") for facts, risks, findings, obligations, plan activities and growth initiatives: review requests, comments and the audit history together | Verified (facts in e2e; the others share the same code) | integration test, e2e |
+| Comments with @mentions; only people who can see the record can be mentioned; audited (`comment.added`) | Verified | integration test, e2e |
+| Review requests to a team member with an optional date and note; only the assignee can mark them reviewed; both steps audited | Verified | integration test, e2e |
+| Notification bell in the sidebar with the unread count; notifications page with "Mark all as read"; opening one marks it read and goes to the record | Verified | integration test, e2e |
+| "My actions" on the Portfolio Overview: reviews asked of me, facts waiting for review (for people who can approve them), Portfolio Director approvals waiting | Verified | integration test, e2e |
+
+**Technical explanation.** Comments, review requests and notifications are three new tables. A comment or request
+points at a record by its type and id, so one design covers every record type; before anything is shown or saved the
+code checks that the person can see that record (the same document-level rules as part 1). Notifications are rows in
+the database that the bell counts; nothing is emailed. The bell sits in the sidebar, which stays on screen as you move
+between pages, so it asks the server for the count after each page change (a tiny `/notifications/count` address)
+instead of the page frame reading the database. The alternative, live push updates, needs extra infrastructure that
+D-17 ruled out. A notification link only ever leads to a page inside an acquisition, so a stored link can't send
+anyone elsewhere.
+
+**Files.** Migration `collaboration`; `src/modules/collaboration/*` (records, service, actions); the record page
+moved from `history/[type]/[entityId]` to `records/[type]/[entityId]` with `discussion.tsx`;
+`src/components/layout/notification-bell.tsx` (in the sidebar); `src/app/notifications/*` (page, count, open);
+"Comments and history" links on the record lists and the decision register; My actions on `src/app/page.tsx`; tests
+`tests/integration/collaboration.test.ts`, `tests/e2e/milestone-6b.spec.ts`.
+
+**Tests.** Container: `pnpm check` 213/213, `pnpm test:e2e` 13/13.
+
+**Known limitations.** The bell updates when you move to another page, not while you sit on one. Mentions are chosen
+from a tick list of the team rather than typed with "@". Comments can't be edited or deleted (they are part of the
+record's trail). Business Analysis, Integration and Value Creation lists still don't filter records by document level
+(part 1 limitation).
+
+**Next.** Milestone 7: Presentation Studio, the full executive deck and exports.
 
 ## Milestone 6 part 1 report
 
@@ -34,7 +73,7 @@ decision register and record history (FR-15). Kenja approved the
 
 **Files.** `src/security/stage-permissions.ts` (new rules), `src/security/access.ts` (release check, visible levels),
 `src/modules/team/*`, `src/modules/governance/register.ts`, pages `team`, `decisions` (with `csv` route) and
-`history/[type]/[entityId]`, Documents page confidentiality control, History links on fact, risk, activity and
+`history/[type]/[entityId]` (now `records/...`, part 2), Documents page confidentiality control, History links on fact, risk, activity and
 initiative rows, migration `stage_permissions_access_release`, seed, tests `tests/unit/stage-permissions.test.ts`,
 `tests/integration/team-governance.test.ts`, `tests/e2e/milestone-6a.spec.ts`.
 

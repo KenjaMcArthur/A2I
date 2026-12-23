@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { DEAL_STAGE_LABELS, ROLE_LABELS } from "@/lib/labels";
 import { EDITOR_ROLES, listAcquisitionsForUser } from "@/security/access";
+import { getMyActions } from "@/modules/collaboration/service";
 import { getCurrentUser } from "@/security/session";
 
 export const metadata = { title: "Portfolio Overview" };
@@ -20,11 +21,44 @@ export default function PortfolioPage({ searchParams }: PageProps<"/">) {
         subtitle="Acquisitions you can access, from letter of intent to approved integration and growth plans."
       />
       <PageBody>
+        <Suspense fallback={null}>
+          <MyActions />
+        </Suspense>
         <Suspense fallback={<Card>Loading acquisitions…</Card>}>
           <AcquisitionList searchParams={searchParams} />
         </Suspense>
       </PageBody>
     </>
+  );
+}
+
+const dueFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** Your own to-do list across acquisitions (FR-01 personal action centre). */
+async function MyActions() {
+  const user = await getCurrentUser();
+  const actions = await getMyActions(user.id);
+  return (
+    <Card>
+      <SectionTitle title="My actions" description={actions.length ? `${actions.length} waiting for you` : undefined} />
+      {actions.length === 0 ? (
+        <p className="text-[15px] text-ink-muted">Nothing is waiting for you.</p>
+      ) : (
+        <ul className="divide-y divide-line" aria-label="My actions">
+          {actions.map((a) => (
+            <li key={a.key}>
+              <Link href={a.href} className="flex items-center justify-between gap-4 py-3 hover:bg-surface/60">
+                <span className="text-[15px] text-ink">{a.text}</span>
+                <span className="shrink-0 text-sm text-ink-muted">
+                  {a.acquisition}
+                  {a.due && ` · by ${dueFormat.format(a.due)}`}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 

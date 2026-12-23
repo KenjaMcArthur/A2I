@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ACQUISITION_SECTIONS, PORTFOLIO_ITEM, SETTINGS_ITEM, type NavItem } from "./nav-items";
+import { NotificationBell } from "./notification-bell";
 
 function Brand() {
   return (
@@ -66,7 +67,8 @@ export function Sidebar() {
           </div>
         )}
       </div>
-      <div className="border-t border-white/10 px-3 py-4">
+      <div className="flex flex-col gap-1 border-t border-white/10 px-3 py-4">
+        <NotificationBell />
         <NavLink item={SETTINGS_ITEM} href="/settings" active={pathname.startsWith("/settings")} />
       </div>
     </nav>

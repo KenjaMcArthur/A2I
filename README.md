@@ -68,7 +68,7 @@ pnpm dev                      # open http://localhost:3000
 | `pnpm db:up` / `pnpm db:down` | Start / stop the database (your data is kept) |
 | `pnpm check` | Lint, type check, unit and integration tests |
 | `pnpm exec playwright install chromium` | One-time browser download for end-to-end tests |
-| `pnpm test:e2e` | Browser tests of the milestone 0 to 5 flows |
+| `pnpm test:e2e` | Browser tests of the milestone 0 to 6 flows |
 | `pnpm eval:atlas` | Measure extraction accuracy on the Atlas IM with the live API (costs money); `--record` saves the answer for tests |
 | `pnpm db:studio` | Browse the database in your browser |
 
@@ -82,7 +82,8 @@ the Start A2IK icon runs each time): `integration.manager@northbridge.example` (
 `functional.lead@northbridge.example` (Ben Okafor), `acquired.leadership@northbridge.example` (Rachel Hughes) and
 `outsider@northbridge.example` (Jordan Lee, useful for checking isolation). Whoever creates an acquisition becomes
 its Integration Manager and adds the others, with a role, on its **Team** page.
-Sign out under **Settings**.
+To try collaboration, comment on a fact and ask Ben Okafor to review it, then sign in as Ben: the bell in the sidebar
+and "My actions" on the Portfolio Overview show what is waiting. Sign out under **Settings**.
 
 ## Where things live
 
