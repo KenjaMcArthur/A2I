@@ -17,6 +17,10 @@ import { formatNumber, slotKey } from "@/modules/knowledge-base/values";
 import { FIELD_GROUPS, getField } from "@/modules/profile-fields/catalogue";
 import { loadAcquisitionForPage } from "../../data";
 import { FactActions } from "./fact-actions";
+import { BulkApprove, BulkTick } from "@/components/bulk-approve";
+import { approveFactsAction } from "@/modules/knowledge-base/actions";
+
+const BULK_FORM = "approve-ticked-facts";
 
 export default function ReviewPage({ params }: PageProps<"/acquisitions/[id]/documents/[versionId]">) {
   return (
@@ -133,6 +137,8 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
             <p className="text-[15px] text-ink-muted">This document hasn&apos;t been through extraction yet. Its contents are shown below.</p>
           </Card>
         )}
+
+        {canEdit && count("PROPOSED") > 0 && <BulkApprove formId={BULK_FORM} noun="facts" action={approveFactsAction.bind(null, id)} />}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="flex flex-col gap-6">
@@ -297,6 +303,12 @@ function FactRow({ fact, acquisitionId, canEdit, inConflict }: { fact: VersionFa
           {FACT_STATUS_LABELS[fact.status]} by {review.reviewer.name}
           {review.reason && `: ${review.reason}`}
         </p>
+      )}
+
+      {canEdit && fact.status === "PROPOSED" && verified && !inConflict && (
+        <div className="mt-3">
+          <BulkTick formId={BULK_FORM} id={fact.id} label={field?.label ?? fact.fieldKey} />
+        </div>
       )}
 
       {canEdit && fact.status === "PROPOSED" && (

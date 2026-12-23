@@ -55,8 +55,12 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </div>
           <p className="text-[15px] text-ink-muted">
-            The written summary arrives with the executive deck (milestone 2). It will be drafted only from approved,
-            sourced facts, like the company profile below.
+            The executive summary is slide 1 of the deck in{" "}
+            <Link href={`/acquisitions/${a.id}/presentation`} className="text-teal-700 underline">
+              Presentation Studio
+            </Link>
+            . It is written by code from approved records only, like the company profile below, and anything not yet approved
+            shows as draft.
           </p>
         </Card>
 

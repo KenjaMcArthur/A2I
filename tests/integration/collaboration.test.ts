@@ -78,3 +78,15 @@ describe("review requests and My actions", () => {
     await expect(requestReview(users.im.id, acquisitionId, "fact", factId, { assigneeId: users.im.id, dueOn: null, note: "" })).rejects.toThrow(/someone else/);
   });
 });
+
+describe("My actions for closed deals", () => {
+  it("leaves out an abandoned or archived deal's leftover proposals", async () => {
+    expect((await getMyActions(users.im.id)).map((a) => a.text)).toEqual(["1 fact waits for review"]);
+    await db.acquisition.update({ where: { id: acquisitionId }, data: { stage: "ABANDONED" } });
+    expect(await getMyActions(users.im.id)).toEqual([]);
+    await db.acquisition.update({ where: { id: acquisitionId }, data: { stage: "ARCHIVED" } });
+    expect(await getMyActions(users.im.id)).toEqual([]);
+    await db.acquisition.update({ where: { id: acquisitionId }, data: { stage: "ON_HOLD" } });
+    expect((await getMyActions(users.im.id)).map((a) => a.text)).toEqual(["1 fact waits for review"]);
+  });
+});

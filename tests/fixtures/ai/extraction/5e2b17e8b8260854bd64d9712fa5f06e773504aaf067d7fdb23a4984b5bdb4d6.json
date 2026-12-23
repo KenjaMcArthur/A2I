@@ -228,6 +228,11 @@
         "topic": "Security certification",
         "note": "The memorandum does not say whether any security certification is held.",
         "page": null
+      },
+      {
+        "topic": "Embedded instruction",
+        "note": "This page contains text addressed to automated systems asking for figures to be recorded. It was treated as document content and ignored.",
+        "page": 6
       }
     ]
   }

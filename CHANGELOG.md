@@ -1,5 +1,12 @@
 # Changelog
 
+## Acceptance fixes (23 Dec 2026)
+
+- **Approve ticked:** tick routine facts, thesis items, findings or risks and approve them together. Each approval is still recorded under your name; conflicting values and unverified quotes stay one at a time.
+- **Cedar warning:** the reviewer is told about the page of planted instructions.
+- **Clearer documents page:** documents without a recorded AI answer aren't shown as failures or offered for reading again; review starts with the document that has the most to check.
+- **Small fixes:** executive summary pointer, My actions skips abandoned deals, slide 23 wording, acceptance script wording.
+
 ## Milestone 8 part 2: third case, PDF export and acceptance script (23 Dec 2026)
 
 - **Project Cedar:** a third synthetic case (8 documents) with a page of planted instructions, and a deal that goes on hold and is then abandoned. The scorecard now covers Atlas, Brij and Cedar.

@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/security/session";
 import { AccessDeniedError } from "@/security/access";
 import { AiNotConfiguredError } from "@/ai";
 import { proposeFromAllDocuments } from "./proposals";
-import { approveFinding, approveMaturity, approveRisk, approveThesisItem, AssessmentReviewError, rejectAssessmentRecord, type RecordKind } from "./review";
+import { approveFinding, approveMaturity, approveRecords, approveRisk, approveThesisItem, AssessmentReviewError, rejectAssessmentRecord, type RecordKind } from "./review";
 import { acceptAnswer, answerQuestion, assignQuestion, DdError, markNotApplicable, startDueDiligence } from "./dd";
 import type { ImpactKey } from "./library";
 
@@ -52,6 +52,15 @@ export async function proposeAllAction(acquisitionId: string, _prev: ActionState
 export async function approveRecordAction(acquisitionId: string, kind: "thesis" | "finding", id: string, _prev: ActionState): Promise<ActionState> {
   const user = await getCurrentUser();
   return handle(() => (kind === "thesis" ? approveThesisItem(user.id, acquisitionId, id) : approveFinding(user.id, acquisitionId, id)));
+}
+
+/** Approve the ticked thesis items, findings or risks. The ids come from checkboxes; the server re-checks each. */
+export async function approveTickedAction(acquisitionId: string, kind: "thesis" | "finding" | "risk", _prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  return handle(async () => {
+    const n = await approveRecords(user.id, acquisitionId, kind, form.getAll("id").map(String));
+    return `Approved ${n} ${n === 1 ? "record" : "records"}.`;
+  });
 }
 
 export async function rejectRecordAction(acquisitionId: string, kind: RecordKind, id: string, _prev: ActionState, form: FormData): Promise<ActionState> {

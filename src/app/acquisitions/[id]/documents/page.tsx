@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { isNoRecordedAnswer } from "@/ai/types";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
@@ -34,10 +35,15 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
   const canEdit = EDITOR_ROLES.includes(role);
 
   // What to do next: read the documents that haven't been read, then review what was found.
-  const unread = documents.filter((d) => d.versions[0] && !d.versions[0].runs.some((r) => r.status === "SUCCEEDED"));
+  // A document with no recorded AI answer would only fail again, so it isn't offered for reading.
+  const noRecording = (d: (typeof documents)[number]) => isNoRecordedAnswer(d.versions[0]?.runs[0]?.status === "FAILED" ? d.versions[0].runs[0].error : null);
+  const unread = documents.filter((d) => d.versions[0] && !d.versions[0].runs.some((r) => r.status === "SUCCEEDED") && !noRecording(d));
+  const unreadable = documents.filter(noRecording).length;
+  // Start with the document that has the most to review (usually the Information Memorandum).
   const toReview = documents
     .map((d) => ({ title: d.title, versionId: d.versions[0]?.id, count: counts.get(d.versions[0]?.id ?? "")?.toReview ?? 0 }))
-    .filter((d) => d.count > 0);
+    .filter((d) => d.count > 0)
+    .sort((a, b) => b.count - a.count);
   const factsToReview = toReview.reduce((sum, d) => sum + d.count, 0);
 
   return (
@@ -80,6 +86,13 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                   </p>
                 )
               )}
+              {unreadable > 0 && (
+                <p className="text-sm text-ink-muted">
+                  {unreadable} {unreadable === 1 ? "document has" : "documents have"} no recorded AI answer for facts, so {unreadable === 1 ? "it stays" : "they stay"} in
+                  the library unread. Business Analysis and the obligations register can still use {unreadable === 1 ? "it" : "them"} where an answer was recorded for
+                  that step.
+                </p>
+              )}
               {unread.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <p className="text-[15px] text-ink-muted">
@@ -121,7 +134,9 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                         </div>
                         <div className="mt-2 flex flex-wrap gap-2">
                           <Badge tone="good">Parsed</Badge>
-                          {run ? (
+                          {run && run.status === "FAILED" && isNoRecordedAnswer(run.error) ? (
+                            <Badge>No recorded answer for facts</Badge>
+                          ) : run ? (
                             <Badge tone={run.status === "SUCCEEDED" ? "teal" : run.status === "FAILED" ? "critical" : "warning"}>
                               Extraction: {RUN_STATUS_LABELS[run.status]}
                             </Badge>
@@ -136,7 +151,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                         ) : (
                           <p className="mt-2 text-xs text-ink-muted">Who can see it: {CONFIDENTIALITY_LABELS[doc.confidentiality]}</p>
                         )}
-                        {run?.status === "FAILED" && run.error && (
+                        {run?.status === "FAILED" && run.error && !isNoRecordedAnswer(run.error) && (
                           <p className="mt-1 text-xs text-critical">Last run failed: {run.error}</p>
                         )}
                       </div>

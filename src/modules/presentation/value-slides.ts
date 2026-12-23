@@ -229,7 +229,7 @@ function scenariosSlide(i: ValueSlideInputs): SlideContent {
     number: s.number,
     key: s.key,
     layout: "table",
-    title: ready && t ? `Base case: ${money(t.sixMonthBenefit)} benefit in the first six months, ${money(t.annualBenefit)} a year at run-rate` : s.fallbackTitle,
+    title: ready && t ? `Base case: ${money(t.sixMonthBenefit)} benefit in the first six months, ${money(t.annualBenefit)} a year at run-rate before recurring costs` : s.fallbackTitle,
     isDraft: !ready,
     values: [],
     periods: [],

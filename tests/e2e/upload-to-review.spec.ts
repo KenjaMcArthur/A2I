@@ -29,19 +29,25 @@ test("a new acquisition opens on Documents; uploads are read straight away and l
   // 3. The page says what to do next, and each document shows how many facts wait for review.
   const next = page.locator("section").filter({ has: page.getByRole("heading", { name: "Next steps" }) });
   await expect(next).toContainText(/facts are waiting for your review in 2 documents/);
-  await expect(next).toContainText("1 document hasn't been read yet.");
+  // A document with no recorded AI answer isn't offered for reading again: it would only fail again.
+  await expect(next).toContainText("1 document has no recorded AI answer for facts");
+  await expect(next.getByRole("button", { name: "Read this document" })).toHaveCount(0);
   const im = page.getByRole("listitem").filter({ hasText: "02-information-memorandum.pdf" });
   await expect(im.getByText(/^\d+ to review$/)).toBeVisible();
 
-  // The document that couldn't be read can be tried again from here; it gives its reason again.
-  await next.getByRole("button", { name: "Read this document" }).click();
-  await expect(page.getByRole("list", { name: "Reading results" })).toContainText("06-dd-findings-notes: No recorded AI answer");
+  await expect(page.getByRole("listitem").filter({ hasText: "06-dd-findings-notes.docx" })).toContainText("No recorded answer for facts");
 
   // 4. Review the financial pack; while facts remain, the next document is named.
   await page.getByRole("listitem").filter({ hasText: "03-financial-pack.xlsx" }).getByRole("link", { name: /^Review \d+ facts?$/ }).click();
   await expect(page.getByText(/^After this one:/)).toContainText("02-information-memorandum");
 
-  // Approve every proposed fact (a test shortcut), then the page offers the next document.
+  // Tick the routine facts and approve them together; each is recorded under the reviewer's name.
+  const batch = page.getByRole("form", { name: "Approve ticked facts" });
+  await batch.getByRole("button", { name: "Tick all" }).click();
+  await batch.getByRole("button", { name: /^Approve \d+ ticked$/ }).click();
+  await expect(batch.getByRole("status")).toContainText(/^Approved \d+ facts?\.$/);
+
+  // Approve anything left one at a time (a test shortcut), then the page offers the next document.
   const approve = page.getByRole("button", { name: "Approve", exact: true });
   for (let left = await approve.count(); left > 0; left--) {
     await approve.first().click();

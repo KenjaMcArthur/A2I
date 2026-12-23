@@ -68,7 +68,7 @@ async function main() {
     if (facts) {
       const output = extractionOutputSchema.parse({
         facts: facts.facts.map((f) => ({ fieldKey: f.field, valueText: f.text, valueNumber: f.number ?? null, unit: f.unit ?? null, period: f.period ?? null, page: find(f.quote), quote: f.quote, sourceType: f.source ?? "MANAGEMENT", confidence: "HIGH" })),
-        gapsNoticed: facts.gaps.map(([topic, note]) => ({ topic, note, page: null })),
+        gapsNoticed: facts.gaps.map(([topic, note, onPageWith]) => ({ topic, note, page: onPageWith ? find(onPageWith) : null })),
       });
       saveRecording("extraction", doc.file, chunks, "extract-company-profile.v1", output);
       save(keys, doc.file.replace(/\.\w+$/, ".facts.json"), json({ document: doc.file, facts: output.facts.map((f) => ({ field: f.fieldKey, value: f.valueNumber ?? f.valueText, period: f.period, page: f.page })) }));

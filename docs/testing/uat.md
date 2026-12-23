@@ -29,8 +29,9 @@ For each step write **Pass**, **Fail** or **Unclear**, and a note if it isn't a 
 | 1.2 | Drag all 20 Brij documents onto Documents at once | All upload; A2IK starts reading them | | |
 | 1.3 | Open the Information Memorandum review | Each proposed fact shows the page and the exact quote | | |
 | 1.4 | Open the company profile | 7 fields show a conflict (fact sheet, "Contradictions") | | |
-| 1.5 | Resolve the EBITDA conflict by approving £1,148,000 reported | The profile shows it as approved, with its source | | |
+| 1.5 | Resolve the EBITDA conflict: approve £1,148,000 reported, then reject the other two values with a reason | The profile shows £1,148,000 as approved, with its source, and EBITDA no longer shows a conflict | | |
 | 1.6 | Approve one fact and reject another, with a reason | Both are recorded under Decisions, with your name | | |
+| 1.7 | In one document, tick the remaining facts and choose "Approve ticked" | They are all approved under your name; facts with conflicting values or an unverified quote have no tick box | | |
 
 Time for section 1: start ____ end ____ = ____ minutes.
 

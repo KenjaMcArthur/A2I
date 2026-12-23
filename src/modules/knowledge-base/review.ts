@@ -2,7 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { getField } from "@/modules/profile-fields/catalogue";
-import { slotKey } from "./values";
+import { comparableValue, slotKey } from "./values";
 
 /**
  * Human review of proposed facts. Only Integration Managers and Portfolio Directors can decide.
@@ -144,4 +144,40 @@ export async function rejectFact(actorId: string, acquisitionId: string, factId:
     });
     return updated;
   });
+}
+
+/** The most facts one batch can approve, so a stray request can't approve a whole data room at once. */
+export const MAX_BATCH = 100;
+
+/**
+ * Approve several proposed facts at once ("routine batch review", PRD). Every rule of a single approval
+ * still applies to each fact: the reviewer's role, a quote that code found in the source, one decision and
+ * one audit event per fact under the reviewer's name. On top, a batch refuses any fact whose field and
+ * period has conflicting values: choosing between them is a judgement made one fact at a time.
+ * Everything is checked before anything changes, so a refused batch approves nothing.
+ */
+export async function approveFacts(actorId: string, acquisitionId: string, factIds: string[]) {
+  const ids = [...new Set(factIds)];
+  if (ids.length === 0) throw new ReviewRejectedError("Tick at least one fact to approve.");
+  if (ids.length > MAX_BATCH) throw new ReviewRejectedError(`Approve at most ${MAX_BATCH} facts at a time.`);
+  const facts = [];
+  for (const id of ids) {
+    const fact = await loadProposedFact(actorId, acquisitionId, id);
+    requireVerifiedEvidence(fact);
+    facts.push(fact);
+  }
+  // A conflict is the same field and period with two different live values (as on the company profile).
+  const live = await db.fact.findMany({
+    where: { acquisitionId, fieldKey: { in: facts.map((f) => f.fieldKey) }, status: { in: ["PROPOSED", "APPROVED"] } },
+  });
+  for (const f of facts) {
+    const rivals = live.filter((o) => o.id !== f.id && slotKey(o) === slotKey(f) && comparableValue(o) !== comparableValue(f));
+    if (rivals.length > 0) {
+      throw new ReviewRejectedError(
+        `${getField(f.fieldKey)?.label ?? f.fieldKey}${f.period ? ` (${f.period})` : ""} has conflicting values, so it can't be approved in a batch. Review it on its own.`,
+      );
+    }
+  }
+  for (const f of facts) await approveFact(actorId, acquisitionId, f.id);
+  return facts.length;
 }
