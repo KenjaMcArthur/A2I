@@ -14,5 +14,9 @@ export default defineConfig({
     setupFiles: ["tests/support/use-test-database.ts"],
     globalSetup: ["tests/support/migrate-test-database.ts"],
     fileParallelism: false, // integration tests share one test database
+    // Integration tests talk to a real database. On a busy or slower PC one test can take longer than Vitest's
+    // default 5 seconds (seen twice on the Windows PC, where each passed when re-run), so allow 30 seconds.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });
