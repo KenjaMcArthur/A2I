@@ -1,0 +1,59 @@
+import { signIn } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+
+const PD = "portfolio.director@northbridge.example";
+
+async function signOut(page: Page) {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+}
+
+test("Presentation Studio: outline, sections, titles, warnings, Excel export and approval rules", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page);
+  await page.goto("/acquisitions/new");
+  await page.getByLabel("Code name").fill("Project Atlas Studio");
+  await page.getByLabel("Sector").fill("HR & Payroll Software");
+  await page.getByRole("button", { name: "Create acquisition" }).click();
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
+  const base = page.url().replace(/\/documents$/, "");
+  await page.goto(`${base}/team`);
+  await page.getByLabel("Person", { exact: true }).selectOption({ label: "Sam Patel (portfolio.director@northbridge.example)" });
+  await page.getByLabel("Role", { exact: true }).selectOption({ label: "Portfolio Director" });
+  await page.getByRole("button", { name: "Add to team" }).click();
+  await expect(page.getByText("Added Sam Patel as Portfolio Director.")).toBeVisible();
+
+  // 1. The outline lists all 27 slides in six sections; a whole section can be left out of exports.
+  await page.goto(`${base}/presentation`);
+  const outline = page.getByRole("list", { name: "Outline" });
+  await expect(outline).toContainText("Acquisition overview");
+  await expect(outline).toContainText("26. Success metrics and accountability");
+  await page.getByRole("button", { name: "Leave out all of Acquisition overview" }).click();
+  await expect(page.getByRole("list", { name: "Review warnings" })).toContainText("4 slides are left out of exports.");
+  await expect(page.getByText("23 of 27 slides go into exports.")).toBeVisible();
+  await page.getByRole("button", { name: "Include slide 2" }).click();
+  await expect(page.getByRole("list", { name: "Review warnings" })).toContainText("3 slides are left out of exports.");
+
+  // 2. A person rewords a title; the slide says so, and the warning list too.
+  const s9 = page.getByTestId("slide-9");
+  await s9.getByText("Edit title").click();
+  await s9.getByLabel("Title for slide 9").fill("Risks the board should watch");
+  await s9.getByRole("button", { name: "Save title" }).click();
+  await expect(s9.getByRole("heading", { name: "Risks the board should watch" })).toBeVisible();
+  await expect(s9).toContainText("Title written by Alex Morgan");
+  await expect(page.getByRole("list", { name: "Review warnings" })).toContainText("Title written by Alex Morgan, not built from the records.");
+
+  // 3. The slide tables download as Excel.
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download Excel tables" }).click();
+  expect((await download).suggestedFilename()).toBe("Project-Atlas-Studio-deck-tables.xlsx");
+
+  // 4. The Portfolio Director can't approve a deck that still has draft slides.
+  await signOut(page);
+  await signIn(page, PD);
+  await page.goto(`${base}/presentation`);
+  await expect(page.getByText("Not approved yet")).toBeVisible();
+  await page.getByRole("button", { name: "Approve this version" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "are still draft" })).toContainText("Approve their records or leave them out first.");
+});

@@ -1,5 +1,13 @@
 # Changelog
 
+## Milestone 7 part 2: Presentation Studio controls (23 Dec 2026)
+
+- **Outline:** all 27 slides in six sections. Leave out or include a slide or a whole section; exports contain only the included slides.
+- **Your own titles:** Integration Managers and Portfolio Directors can reword a slide title. The slide shows who wrote it, and the speaker notes keep the title built from the records.
+- **Review warnings:** draft slides, written titles and slides left out, in one list.
+- **Deck approval:** the Portfolio Director approves a version once every exported slide is approved. Exports say "Approved version N" or "Not an approved version", and any later change needs approval again.
+- **Excel tables:** download the slide tables as an Excel workbook.
+
 ## Milestone 7 part 1: the full 27-slide deck (23 Dec 2026)
 
 - Eight more slides complete the executive deck: 1 Executive summary, 7 Product and technology, 13 Value protection, 15 Leadership and change, 18 Dependencies and resources, 25 Management approvals, 26 Success metrics and accountability, 27 Next steps.

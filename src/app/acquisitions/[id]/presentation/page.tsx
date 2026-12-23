@@ -4,9 +4,11 @@ import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentUser } from "@/security/session";
-import { DRAFT, type SlideContent } from "@/modules/presentation/deck-data";
+import { DRAFT } from "@/modules/presentation/deck-data";
 import type { GanttContent } from "@/modules/presentation/integration-slides";
-import { getDeckPreview } from "@/modules/presentation/service";
+import { getStudio } from "@/modules/presentation/service";
+import { SECTIONS, type StudioSlide } from "@/modules/presentation/studio";
+import { ApproveDeckForm, IncludeButton, TitleEditor } from "./studio-controls";
 import { loadAcquisitionForPage } from "../data";
 
 export default function PresentationPage({ params }: PageProps<"/acquisitions/[id]/presentation">) {
@@ -17,12 +19,17 @@ export default function PresentationPage({ params }: PageProps<"/acquisitions/[i
   );
 }
 
+const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const button = "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold";
+
 async function Presentation({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { acquisition } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
-  const slides = await getDeckPreview(user.id, id);
-  const drafts = slides.filter((s) => s.isDraft).length;
+  const studio = await getStudio(user.id, id);
+  const { slides, warnings, approval, canEdit, canApprove } = studio;
+  const included = slides.filter((s) => s.included);
+  const drafts = included.filter((s) => s.isDraft).length;
 
   return (
     <>
@@ -36,33 +43,130 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
           <div>
             <div className="text-lg font-semibold text-ink">Executive deck: {slides.length} slides</div>
             <div className="mt-1 text-sm text-ink-muted">
-              {drafts === 0 ? "Every slide is built from approved data." : `${drafts} of ${slides.length} slides still contain draft placeholders.`}
+              {included.length === slides.length ? "All slides go into exports. " : `${included.length} of ${slides.length} slides go into exports. `}
+              {drafts === 0 ? "Every exported slide is built from approved data." : `${drafts} of ${included.length} exported slides still contain draft placeholders.`}
+            </div>
+            <div className="mt-2">
+              {approval?.current ? (
+                <Badge tone="good">Approved version {approval.version}</Badge>
+              ) : approval ? (
+                <Badge tone="warning">Changed since version {approval.version} was approved</Badge>
+              ) : (
+                <Badge tone="neutral">Not approved yet</Badge>
+              )}
             </div>
           </div>
-          <a
-            href={`/acquisitions/${id}/presentation/deck`}
-            download
-            className="inline-flex items-center gap-2 rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700"
-          >
-            <Download className="size-4" aria-hidden />
-            Download PowerPoint
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <a href={`/acquisitions/${id}/presentation/deck`} download className={`${button} bg-teal-800 text-white hover:bg-teal-700`}>
+              <Download className="size-4" aria-hidden />
+              Download PowerPoint
+            </a>
+            <a href={`/acquisitions/${id}/presentation/workbook`} download className={`${button} border border-line bg-card text-ink hover:bg-surface`}>
+              <Download className="size-4" aria-hidden />
+              Download Excel tables
+            </a>
+          </div>
         </Card>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <h2 className="text-base font-semibold text-ink">Outline</h2>
+            <p className="mt-1 text-sm text-ink-muted">{canEdit ? "Choose which sections and slides go into exports." : "The slides in each section."}</p>
+            <ol aria-label="Outline" className="mt-4 flex flex-col gap-4">
+              {SECTIONS.map((sec) => {
+                const inSection = slides.filter((s) => s.number >= sec.from && s.number <= sec.to);
+                const numbers = inSection.map((s) => s.number);
+                return (
+                  <li key={sec.key}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-ink">{sec.label}</span>
+                      {canEdit && (
+                        <span className="flex gap-2">
+                          {inSection.some((s) => !s.included) && <IncludeButton acquisitionId={id} slides={numbers} included label={`Include all of ${sec.label}`} />}
+                          {inSection.some((s) => s.included) && <IncludeButton acquisitionId={id} slides={numbers} included={false} label={`Leave out all of ${sec.label}`} />}
+                        </span>
+                      )}
+                    </div>
+                    <ul className="mt-1 flex flex-col gap-1">
+                      {inSection.map((s) => (
+                        <li key={s.number} className={`flex items-center justify-between gap-3 text-sm ${s.included ? "text-ink" : "text-ink-subtle line-through"}`}>
+                          <a href={`#slide-${s.number}`} className="truncate hover:underline">
+                            {s.number}. {s.title}
+                          </a>
+                          <span className="flex shrink-0 items-center gap-2">
+                            {s.isDraft && <Badge tone="warning">Draft</Badge>}
+                            {canEdit && (
+                              <IncludeButton acquisitionId={id} slides={[s.number]} included={!s.included} label={s.included ? `Leave out slide ${s.number}` : `Include slide ${s.number}`} />
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                );
+              })}
+            </ol>
+          </Card>
+
+          <div className="flex flex-col gap-6">
+            <Card>
+              <h2 className="text-base font-semibold text-ink">Review warnings</h2>
+              {warnings.length === 0 ? (
+                <p className="mt-2 text-sm text-good">Nothing to review: every exported slide is approved and built from the records.</p>
+              ) : (
+                <ul aria-label="Review warnings" className="mt-3 flex flex-col gap-2 text-sm">
+                  {warnings.map((w, i) => (
+                    <li key={i} className={w.tone === "warning" ? "text-warning" : "text-ink-muted"}>
+                      {w.number > 0 ? <a href={`#slide-${w.number}`} className="font-medium hover:underline">Slide {w.number}: </a> : null}
+                      {w.message}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+            <Card>
+              <h2 className="text-base font-semibold text-ink">Approval</h2>
+              <p className="mt-1 text-sm text-ink-muted">
+                {approval
+                  ? `Version ${approval.version} approved by ${approval.by} on ${dateFmt.format(approval.at)}${approval.note ? ` ("${approval.note}")` : ""}. ${approval.current ? "Exports match it." : "Records, titles or choices have changed since, so exports are marked as not approved."}`
+                  : "The Portfolio Director approves a version of the deck once every exported slide is approved. Exports then say whether they match it."}
+              </p>
+              {canApprove && !approval?.current && (
+                <div className="mt-4">
+                  <ApproveDeckForm acquisitionId={id} />
+                </div>
+              )}
+            </Card>
+          </div>
+        </div>
+
         {slides.map((s) => (
-          <SlidePreview key={s.key} slide={s} />
+          <SlidePreview key={s.key} slide={s} acquisitionId={id} canEdit={canEdit} />
         ))}
       </PageBody>
     </>
   );
 }
 
-function SlidePreview({ slide }: { slide: SlideContent }) {
+function SlidePreview({ slide, acquisitionId, canEdit }: { slide: StudioSlide; acquisitionId: string; canEdit: boolean }) {
   return (
-    <section className="overflow-hidden rounded-card border border-line bg-card" aria-label={`Slide ${slide.number}`} data-testid={`slide-${slide.number}`}>
+    <section
+      id={`slide-${slide.number}`}
+      className={`scroll-mt-6 overflow-hidden rounded-card border border-line bg-card ${slide.included ? "" : "opacity-60"}`}
+      aria-label={`Slide ${slide.number}`}
+      data-testid={`slide-${slide.number}`}
+    >
       <div className="flex items-start justify-between gap-4 bg-navy-900 px-6 py-4 text-white">
         <div>
           <div className="text-xs font-semibold tracking-[0.14em] text-teal-50/80 uppercase">Slide {slide.number}</div>
           <h2 className="mt-1 text-xl font-semibold">{slide.title}</h2>
+          {slide.titleEditedBy && <div className="mt-1 text-xs text-teal-50/80">Title written by {slide.titleEditedBy}</div>}
+          {!slide.included && <div className="mt-1 text-xs text-teal-50/80">Left out of exports</div>}
+          {canEdit && (
+            <div className="mt-2">
+              <TitleEditor acquisitionId={acquisitionId} slideNumber={slide.number} title={slide.title} edited={Boolean(slide.titleEditedBy)} />
+            </div>
+          )}
         </div>
         {slide.isDraft ? <Badge tone="warning">{DRAFT}</Badge> : <Badge tone="good">All approved</Badge>}
       </div>

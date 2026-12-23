@@ -102,19 +102,21 @@ model Acquisition {
   comments           Comment[]
   reviewRequests     ReviewRequest[]
   notifications      Notification[]
+  deckSlideSettings  DeckSlideSetting[]
+  deckApprovals      DeckApproval[]
 
   @@unique([organisationId, codeName])
 }
 
 /// Who may see which acquisition, and in which role. No membership means no access.
 model AcquisitionMember {
-  id            String          @id @default(cuid())
-  acquisitionId String
-  acquisition   Acquisition     @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
-  userId        String
-  user          User            @relation(fields: [userId], references: [id])
-  role          AcquisitionRole
-  createdAt     DateTime        @default(now())
+  id                 String          @id @default(cuid())
+  acquisitionId      String
+  acquisition        Acquisition     @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User            @relation(fields: [userId], references: [id])
+  role               AcquisitionRole
+  createdAt          DateTime        @default(now())
   /// Roles that need a person to release their access (acquired leadership, FR-27) can only open the
   /// acquisition once this is set. It is set by a person after completion, never automatically.
   accessReleasedAt   DateTime?
@@ -965,4 +967,36 @@ model Notification {
   createdAt     DateTime         @default(now())
 
   @@index([userId, readAt])
+}
+
+/// Presentation Studio (milestone 7 part 2): a person's settings for one slide of the executive deck.
+/// customTitle replaces the code-built title (a person's wording, audited); included = false leaves the slide
+/// out of exports. A slide with no row uses the defaults.
+model DeckSlideSetting {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  slideNumber   Int
+  customTitle   String?
+  included      Boolean     @default(true)
+  updatedById   String
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([acquisitionId, slideNumber])
+}
+
+/// The Portfolio Director approves a version of the deck. contentHash fingerprints exactly what the export would
+/// contain, so an export can say whether it matches the approved version (PRD "approved exports must reconcile").
+model DeckApproval {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  version       Int
+  contentHash   String
+  slideCount    Int
+  approvedById  String
+  note          String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([acquisitionId, version])
 }
