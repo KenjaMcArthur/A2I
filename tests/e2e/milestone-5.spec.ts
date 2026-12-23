@@ -50,12 +50,12 @@ test("growth opportunities, business cases, overlaps, the investment envelope, t
   await page.getByLabel("Code name").fill(CODE_NAME);
   await page.getByLabel("Sector").fill("HR & Payroll Software");
   await page.getByRole("button", { name: "Create acquisition" }).click();
-  await expect(page.getByRole("heading", { name: "Acquisition Overview" })).toBeVisible();
-  const base = page.url().replace(/\/$/, "");
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
+  const base = page.url().replace(/\/documents$/, "");
 
-  await page.getByRole("link", { name: "Go to documents" }).click();
   await upload(page, "Financial pack", "03-financial-pack.xlsx");
-  await page.getByRole("button", { name: "Read figures" }).click();
+  // Spreadsheets are read by code as soon as they're uploaded; no AI is used.
+  await page.getByRole("listitem").filter({ hasText: "03-financial-pack.xlsx" }).getByRole("link", { name: /^Review \d+ facts?$/ }).click();
   await expect(page.getByText(/No AI was used/)).toBeVisible();
   for (const key of ["revenue", "gross_profit"]) {
     const fact = page.getByTestId(`fact-${key}`).filter({ hasText: "FY2025" });

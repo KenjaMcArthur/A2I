@@ -23,16 +23,17 @@ test("obligations, Day 1 readiness, milestones, date changes, handover, risk acc
   await page.getByLabel("Code name").fill(CODE_NAME);
   await page.getByLabel("Sector").fill("HR & Payroll Software");
   await page.getByRole("button", { name: "Create acquisition" }).click();
-  await expect(page.getByRole("heading", { name: "Acquisition Overview" })).toBeVisible();
-  const base = page.url().replace(/\/$/, "");
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
+  const base = page.url().replace(/\/documents$/, "");
 
   // 1. Deal milestones are recorded on the overview (A2IK records them; it never executes the transaction).
+  await page.goto(base);
   await page.getByLabel("Milestone").selectOption({ label: "SPA signed" });
   await page.getByLabel("Date it happened").fill("2027-02-15");
   await page.getByRole("button", { name: "Record milestone" }).click();
   await expect(page.getByRole("list", { name: "Recorded milestones" })).toContainText("SPA signed: 15 Feb 2027");
 
-  await page.getByRole("link", { name: "Go to documents" }).click();
+  await page.goto(`${base}/documents`);
   await upload(page, "Investment thesis", "05-investment-thesis.docx");
   await upload(page, "DD notes", "06-dd-findings-notes.docx");
   await upload(page, "Draft SPA", "07-draft-spa-extract.docx");

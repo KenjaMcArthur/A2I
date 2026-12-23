@@ -4,6 +4,12 @@
 
 - A bin icon on the Portfolio Overview, and a "Delete this acquisition" link on its overview, open a confirmation page. The page lists what will be deleted. You type the code name, then press "Delete permanently".
 - Only an Integration Manager or Portfolio Director of the acquisition can delete it. Everything in it is removed, including its stored files unless another acquisition uses the same file. The audit trail keeps an "acquisition.deleted" record of who deleted what.
+## Smoother flow from upload to review (22 Dec 2026)
+
+- Creating an acquisition opens its Documents page, since uploading is the next step.
+- Each uploaded document is read straight away (AI extraction, or code for the Excel template). There's no "Extract facts" press per document. A document with no recorded AI answer is still stored, and the results say so.
+- The Documents page has a "Next steps" box: how many facts are waiting for review, a button to the next document to review, and "Read all documents" for any not yet read. Each document shows "N to review" or "All N reviewed".
+- The review screen names the next document. Once every fact in a document is reviewed, it offers "Next: <document>".
 
 ## Drag and drop on the Documents page (22 Dec 2026)
 
