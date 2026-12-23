@@ -1,5 +1,6 @@
 /**
- * Seed data: a fictional acquirer organisation and three demo users who sign in with A2IK_DEMO_PASSWORD.
+ * Seed data: a fictional acquirer organisation and six demo users who sign in with A2IK_DEMO_PASSWORD.
+ * Each is added to an acquisition, with a role, on that acquisition's Team page (decision D-18).
  * No acquisitions are seeded: creating Project Atlas is part of the milestone 1 walkthrough.
  * Safe to run repeatedly (it updates rather than duplicates).
  */
@@ -23,6 +24,9 @@ async function main() {
     { id: "user_im", name: "Alex Morgan", email: "integration.manager@northbridge.example", isOrgAdmin: true },
     { id: "user_pd", name: "Sam Patel", email: "portfolio.director@northbridge.example", isOrgAdmin: false },
     { id: "user_outsider", name: "Jordan Lee", email: "outsider@northbridge.example", isOrgAdmin: false },
+    { id: "user_ma", name: "Priya Shah", email: "ma.team@northbridge.example", isOrgAdmin: false },
+    { id: "user_lead", name: "Ben Okafor", email: "functional.lead@northbridge.example", isOrgAdmin: false },
+    { id: "user_target", name: "Rachel Hughes", email: "acquired.leadership@northbridge.example", isOrgAdmin: false },
   ];
   // One shared password for the fictional demo users, from .env (local use only; never a real password).
   const password = process.env.A2IK_DEMO_PASSWORD || "atlas-demo-2026";

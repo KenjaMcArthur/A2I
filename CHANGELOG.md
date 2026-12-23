@@ -1,5 +1,14 @@
 # Changelog
 
+## Milestone 6 part 1: team, stage permissions and governance (23 Dec 2026)
+
+- **Team page:** add people from your organisation with a role, change roles, remove people (audited). There is always at least one Integration Manager.
+- **Stage permissions:** acquired leadership gets access only after completion, and only once someone releases it. Functional leads see controlled documents from SPA signing and never see restricted ones. Facts, the profile, the deck and Ask A2IK follow the documents.
+- **Documents page:** a "Who can see it" setting on each document.
+- **Decision register:** filter by kind and person, and download as CSV.
+- **History:** a History link on facts, risks, plan activities and growth initiatives.
+- **Demo users:** three more (M&A team, functional lead, acquired leadership). The Start A2IK icon now updates the demo users each time.
+
 ## Test time limits (23 Dec 2026)
 
 - Unit and integration tests may each take up to 30 seconds, up from 5. Slow database tests on a busy PC no longer fail just because they took too long.

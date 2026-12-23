@@ -88,9 +88,13 @@ describe("Ask A2IK (read-only, evidence search plus recorded answers)", () => {
     const r = await ask(viewerId, acquisitionId, "What are the biggest risks?", ai);
     expect([r.mode, r.hits]).toEqual(["search", []]);
 
-    // A restricted document disappears for a functional lead, along with every record that cites it.
+    // A functional lead sees controlled information only from SPA signing (stage permissions, FR-27).
     await db.acquisitionMember.create({ data: { acquisitionId, userId: users.pd.id, role: "FUNCTIONAL_LEAD" } });
+    expect((await buildCorpus(users.pd.id, acquisitionId)).some((i) => i.kind === "risk")).toBe(false);
+    await db.acquisition.update({ where: { id: acquisitionId }, data: { stage: "SPA_SIGNED" } });
     expect((await buildCorpus(users.pd.id, acquisitionId)).some((i) => i.kind === "risk")).toBe(true);
+
+    // A restricted document disappears for a functional lead, along with every record that cites it.
     await db.document.updateMany({ where: { acquisitionId, title: "DD notes" }, data: { confidentiality: "RESTRICTED" } });
     const lead = await buildCorpus(users.pd.id, acquisitionId);
     expect(lead.some((i) => i.kind === "risk" || i.source.includes("DD notes"))).toBe(false);

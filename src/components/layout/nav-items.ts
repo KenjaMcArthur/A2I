@@ -6,6 +6,8 @@ import {
   Network,
   Presentation,
   Settings,
+  ScrollText,
+  Users,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
@@ -20,6 +22,8 @@ export const ACQUISITION_SECTIONS: NavItem[] = [
   { label: "Integration", segment: "integration", icon: Network },
   { label: "Value Creation", segment: "value-creation", icon: TrendingUp },
   { label: "Presentation Studio", segment: "presentation", icon: Presentation },
+  { label: "Team", segment: "team", icon: Users },
+  { label: "Decision register", segment: "decisions", icon: ScrollText },
 ];
 
 export const PORTFOLIO_ITEM: NavItem = { label: "Portfolio Overview", segment: "/", icon: Home };
