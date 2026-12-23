@@ -42,6 +42,10 @@ model User {
   ddOwned         DdQuestion[]        @relation("DdOwner")
   ddAnswered      DdQuestion[]        @relation("DdAnsweredBy")
   ddAccepted      DdQuestion[]        @relation("DdAcceptedBy")
+  comments        Comment[]
+  reviewsAsked    ReviewRequest[]     @relation("ReviewRequestedBy")
+  reviewsAssigned ReviewRequest[]     @relation("ReviewAssignee")
+  notifications   Notification[]
 }
 
 /// A signed-in browser. The cookie holds a random token; only its SHA-256 hash is stored here,
@@ -95,6 +99,9 @@ model Acquisition {
   contingencyPct     Int                       @default(10)
   opportunities      Opportunity[]
   envelopeApprovals  EnvelopeApproval[]
+  comments           Comment[]
+  reviewRequests     ReviewRequest[]
+  notifications      Notification[]
 
   @@unique([organisationId, codeName])
 }
@@ -889,4 +896,73 @@ model RoadmapDependency {
 
   @@unique([opportunityId, prerequisiteActivityId])
   @@unique([opportunityId, prerequisiteOpportunityId])
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 6 part 2: collaboration (PRD FR-14). People only; no AI, nothing sent outside A2IK (D-17).
+// ---------------------------------------------------------------------------
+
+/// A comment on one record (fact, risk, finding, activity, obligation or growth initiative). Never edited.
+model Comment {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  entityType    String // "Fact", "Risk", "Finding", "Activity", "Obligation", "Opportunity"
+  entityId      String
+  authorId      String
+  author        User        @relation(fields: [authorId], references: [id])
+  body          String
+  /// Members mentioned in the comment (their user ids); each gets a notification.
+  mentionIds    String[]
+  createdAt     DateTime    @default(now())
+
+  @@index([acquisitionId, entityType, entityId])
+}
+
+enum ReviewRequestStatus {
+  OPEN
+  DONE
+}
+
+/// One person asks another to review a record, optionally by a date.
+model ReviewRequest {
+  id            String              @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition         @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  entityType    String
+  entityId      String
+  requestedById String
+  requestedBy   User                @relation("ReviewRequestedBy", fields: [requestedById], references: [id])
+  assigneeId    String
+  assignee      User                @relation("ReviewAssignee", fields: [assigneeId], references: [id])
+  note          String?
+  dueOn         DateTime?           @db.Date
+  status        ReviewRequestStatus @default(OPEN)
+  doneAt        DateTime?
+  doneNote      String?
+  createdAt     DateTime            @default(now())
+
+  @@index([assigneeId, status])
+}
+
+enum NotificationKind {
+  MENTION
+  REVIEW_REQUESTED
+  REVIEW_DONE
+}
+
+/// Something for one person to look at, shown under the bell. Inside the app only (D-17).
+model Notification {
+  id            String           @id @default(cuid())
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  acquisitionId String
+  acquisition   Acquisition      @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  kind          NotificationKind
+  text          String
+  href          String
+  readAt        DateTime?
+  createdAt     DateTime         @default(now())
+
+  @@index([userId, readAt])
 }

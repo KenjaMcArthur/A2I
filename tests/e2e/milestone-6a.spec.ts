@@ -93,7 +93,7 @@ test("team, stage permissions, decision register and history", async ({ page }) 
   const revenue = page.getByTestId("fact-revenue").first();
   await revenue.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(revenue).toContainText("Approved by");
-  await revenue.getByRole("link", { name: "History" }).click();
+  await revenue.getByRole("link", { name: "Comments and history" }).click();
   await expect(page.getByRole("list", { name: "History" })).toContainText("Fact proposed by extraction");
   await expect(page.getByRole("list", { name: "History" })).toContainText("Fact approved");
 

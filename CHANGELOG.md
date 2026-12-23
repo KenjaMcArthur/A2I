@@ -1,5 +1,13 @@
 # Changelog
 
+## Milestone 6 part 2: comments, reviews and notifications (23 Dec 2026)
+
+- **Comments and history:** each fact, risk, finding, obligation, plan activity and growth initiative has one page with its review requests, comments and history.
+- **@mentions:** tick team members when you comment; they get a notification. Only people who can see the record are offered.
+- **Ask for review:** pick a reviewer, an optional date and what to check. They mark it reviewed with a note, and you are told.
+- **Notifications:** a bell in the sidebar shows the unread count; the Notifications page lists them, with "Mark all as read". Nothing is emailed.
+- **My actions:** the Portfolio Overview lists reviews asked of you, facts waiting for review and approvals waiting for a Portfolio Director.
+
 ## Milestone 6 part 1: team, stage permissions and governance (23 Dec 2026)
 
 - **Team page:** add people from your organisation with a role, change roles, remove people (audited). There is always at least one Integration Manager.

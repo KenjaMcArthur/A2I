@@ -205,7 +205,7 @@ function OpportunitiesTab({ g, id, canEdit, isPd }: { g: GrowthView; id: string;
                     {!o.countBenefit && <Badge tone="warning">Benefit left out of totals</Badge>}
                   </summary>
                   <OpportunityDetail o={o} />
-                  <Link href={`/acquisitions/${id}/history/opportunity/${o.id}`} className="mt-2 inline-block text-xs text-teal-700 underline">History</Link>
+                  <Link href={`/acquisitions/${id}/records/opportunity/${o.id}`} className="mt-2 inline-block text-xs text-teal-700 underline">Comments and history</Link>
                   {o.status !== "REJECTED" && canEdit && <EditOpportunity {...formProps} id={o.id} refLabel={o.ref} values={valuesOf(o)} approved={o.status === "APPROVED"} />}
                   {o.status === "PROPOSED" && isPd && <DecideOpportunity acquisitionId={id} id={o.id} refLabel={o.ref} />}
                   {o.status === "PROPOSED" && !isPd && <p className="mt-3 text-sm text-ink-muted">Waiting for the Portfolio Director to approve or reject.</p>}

@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { requireAcquisitionAccess } from "@/security/access";
+import { RECORD_TYPES, type RecordType } from "@/modules/collaboration/records";
 
 /**
  * Decision register and version history (PRD FR-15). Both are read from the audit trail, which every approval,
@@ -110,16 +111,10 @@ export function registerCsv(rows: DecisionRow[]): string {
   return lines.join("\r\n") + "\r\n";
 }
 
-/** Record types that have a History view, with the audit entity type each one uses. */
-export const HISTORY_TYPES = { fact: "Fact", risk: "Risk", activity: "Activity", opportunity: "Opportunity" } as const;
-export type HistoryType = keyof typeof HISTORY_TYPES;
-
-/** Every recorded change to one record, oldest first. */
-export async function getRecordHistory(actorId: string, acquisitionId: string, type: HistoryType, entityId: string) {
-  await requireAcquisitionAccess(actorId, acquisitionId);
-  const entityType = HISTORY_TYPES[type];
+/** Every recorded change to one record, oldest first. The caller has already checked the record is visible. */
+export async function getRecordHistory(acquisitionId: string, type: RecordType, entityId: string) {
   const events = await db.auditEvent.findMany({
-    where: { acquisitionId, entityType, entityId },
+    where: { acquisitionId, entityType: RECORD_TYPES[type].entityType, entityId },
     include: { actor: { select: { name: true } } },
     orderBy: { createdAt: "asc" },
   });
@@ -127,15 +122,15 @@ export async function getRecordHistory(actorId: string, acquisitionId: string, t
   // Facts are proposed in bulk by an extraction run (one audit event for the run), so add the proposal itself.
   if (type === "fact") {
     const fact = await db.fact.findFirst({ where: { id: entityId, acquisitionId }, include: { extractionRun: { include: { startedBy: { select: { name: true } } } } } });
-    if (!fact) return null;
-    rows.unshift({
-      id: `proposed-${fact.id}`,
-      at: fact.createdAt,
-      label: fact.extractionRun ? "Fact proposed by extraction" : "Fact proposed",
-      detail: fact.valueText,
-      who: fact.extractionRun?.startedBy.name ?? "",
-    });
-    return { title: fact.valueText, rows };
+    if (fact) {
+      rows.unshift({
+        id: `proposed-${fact.id}`,
+        at: fact.createdAt,
+        label: fact.extractionRun ? "Fact proposed by extraction" : "Fact proposed",
+        detail: fact.valueText,
+        who: fact.extractionRun?.startedBy.name ?? "",
+      });
+    }
   }
-  return events.length ? { title: rows[rows.length - 1].detail.split(" · ")[0] || entityType, rows } : null;
+  return rows;
 }

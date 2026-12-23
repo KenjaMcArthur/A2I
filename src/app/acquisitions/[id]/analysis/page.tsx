@@ -288,7 +288,7 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
                 <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Mitigation:</span> {r.mitigation}{r.ownerRole ? ` (owner: ${r.ownerRole})` : ""}</p>
                 {r.finding && <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">From finding:</span> {r.finding.title}</p>}
                 <Citations citations={r.citations} id={id} />
-                <Link href={`/acquisitions/${id}/history/risk/${r.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">History</Link>
+                <Link href={`/acquisitions/${id}/records/risk/${r.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
                 {canEdit && r.status === "PROPOSED" && (
                   <RiskReview acquisitionId={id} id={r.id} title={r.title} verified={r.citations.every((c) => c.quoteVerified)} initial={{ likelihood: r.likelihood, urgency: r.urgency, impacts: r.impacts, mitigation: r.mitigation }} />
                 )}
@@ -314,6 +314,7 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">{f.workstreamName} · {f.detail}</p>
                 <Citations citations={f.citations} id={id} />
+                <Link href={`/acquisitions/${id}/records/finding/${f.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
                 {canEdit && f.status === "PROPOSED" && (
                   <ApproveReject acquisitionId={id} kind="finding" id={f.id} title={f.title} verified={f.citations.every((c) => c.quoteVerified)} />
                 )}
@@ -413,6 +414,7 @@ function ObligationsTab({ obligations, documents, id, canEdit }: { obligations: 
                     </p>
                     {o.validationNote && <p className="mt-1 text-sm text-ink-muted">Changed on validation: {o.validationNote}</p>}
                     <Citations citations={o.citations} id={id} />
+                    <Link href={`/acquisitions/${id}/records/obligation/${o.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
                     {canEdit && o.status === "PROPOSED" && (
                       <ObligationReview acquisitionId={id} id={o.id} title={o.title} verified={o.citations.every((c) => c.quoteVerified)} dueDay={o.dueDay} ownerRole={o.ownerRole} />
                     )}

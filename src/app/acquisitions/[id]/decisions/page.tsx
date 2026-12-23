@@ -5,7 +5,8 @@ import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentUser } from "@/security/session";
-import { DECISION_KINDS, getDecisionRegister, HISTORY_TYPES } from "@/modules/governance/register";
+import { DECISION_KINDS, getDecisionRegister } from "@/modules/governance/register";
+import { recordHref, recordTypeOfEntity } from "@/modules/collaboration/records";
 import { loadAcquisitionForPage } from "../data";
 
 export default function DecisionsPage({ params, searchParams }: PageProps<"/acquisitions/[id]/decisions">) {
@@ -18,7 +19,6 @@ export default function DecisionsPage({ params, searchParams }: PageProps<"/acqu
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const KIND_TONE = { Approval: "good", Rejection: "critical", "Risk acceptance": "warning", Permission: "teal", "Other decision": "neutral" } as const;
-const HISTORY_SEGMENT = Object.fromEntries(Object.entries(HISTORY_TYPES).map(([segment, type]) => [type, segment]));
 
 async function Decisions({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
@@ -76,9 +76,9 @@ async function Decisions({ params, searchParams }: { params: Promise<{ id: strin
                       <span className="font-medium text-ink">{r.label}</span>
                     </div>
                     {r.detail && <p className="mt-1 text-sm text-ink-muted">{r.detail}</p>}
-                    {HISTORY_SEGMENT[r.entityType] && (
-                      <Link href={`/acquisitions/${id}/history/${HISTORY_SEGMENT[r.entityType]}/${r.entityId}`} className="text-xs text-teal-700 underline">
-                        History
+                    {recordTypeOfEntity(r.entityType) && (
+                      <Link href={recordHref(id, recordTypeOfEntity(r.entityType)!, r.entityId)} className="text-xs text-teal-700 underline">
+                        Comments and history
                       </Link>
                     )}
                   </div>

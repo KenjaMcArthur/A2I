@@ -276,7 +276,7 @@ function ActivityList({ v, id, canEdit, isPd }: { v: IntegrationView; id: string
               ))}
               {!canEdit && a.prerequisites.length > 0 && <p>Depends on: {a.prerequisites.map((p) => p.ref).join(", ")}</p>}
               <p>
-                <Link href={`/acquisitions/${id}/history/activity/${a.id}`} className="text-teal-700 underline">History</Link>
+                <Link href={`/acquisitions/${id}/records/activity/${a.id}`} className="text-teal-700 underline">Comments and history</Link>
               </p>
             </div>
             {canEdit && (
