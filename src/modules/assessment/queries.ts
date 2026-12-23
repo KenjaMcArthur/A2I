@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { requireAcquisitionAccess } from "@/security/access";
+import { citationsVisibleTo, controlledRecordsVisibleTo, requireAcquisitionAccess, requireAcquisitionAccessWithLevels } from "@/security/access";
 import { completeness, completenessByWorkstream } from "./completeness";
 import { PRIORITY_WORKSTREAMS, WORKSTREAMS, workstreamName } from "./library";
 import { compareRisks, impactsOf, scoreRisk } from "./scoring";
@@ -22,9 +22,10 @@ function citations(rows: { quote: string; quoteVerified: boolean; chunk: { locat
 const live = { not: "SUPERSEDED" as const };
 
 export async function getAssessment(actorId: string, acquisitionId: string, today = new Date()) {
-  await requireAcquisitionAccess(actorId, acquisitionId);
+  // Records drawn from documents follow the person's document levels (FR-27, milestone 8).
+  const { levels } = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
   const [thesis, questions, findings, risks, maturity, planned, initiatives] = await Promise.all([
-    db.thesisItem.findMany({ where: { acquisitionId, status: live }, include: citationInclude, orderBy: { createdAt: "asc" } }),
+    db.thesisItem.findMany({ where: { acquisitionId, status: live, ...citationsVisibleTo(levels) }, include: citationInclude, orderBy: { createdAt: "asc" } }),
     db.ddQuestion.findMany({
       where: { acquisitionId },
       include: {
@@ -35,9 +36,9 @@ export async function getAssessment(actorId: string, acquisitionId: string, toda
       },
       orderBy: { libraryKey: "asc" },
     }),
-    db.finding.findMany({ where: { acquisitionId, status: live }, include: citationInclude, orderBy: { createdAt: "asc" } }),
-    db.risk.findMany({ where: { acquisitionId, status: live }, include: { ...citationInclude, finding: { select: { title: true } } } }),
-    db.maturityAssessment.findMany({ where: { acquisitionId, status: live }, include: citationInclude, orderBy: { createdAt: "desc" } }),
+    db.finding.findMany({ where: { acquisitionId, status: live, ...controlledRecordsVisibleTo(levels) }, include: citationInclude, orderBy: { createdAt: "asc" } }),
+    db.risk.findMany({ where: { acquisitionId, status: live, ...controlledRecordsVisibleTo(levels) }, include: { ...citationInclude, finding: { select: { title: true } } } }),
+    db.maturityAssessment.findMany({ where: { acquisitionId, status: live, ...controlledRecordsVisibleTo(levels) }, include: citationInclude, orderBy: { createdAt: "desc" } }),
     // Thesis objectives that have a live activity in the 100-day plan (milestone 4).
     db.activity.findMany({ where: { acquisitionId, sourceType: "THESIS_OBJECTIVE", removed: false }, select: { sourceId: true } }),
     // Thesis items that an approved growth initiative is linked to (milestone 5).

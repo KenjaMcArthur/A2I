@@ -1,14 +1,14 @@
 import { db } from "@/lib/db";
 import type { Confidentiality } from "@/generated/prisma/enums";
-import { evidenceVisibleTo } from "@/security/access";
+import { citationsVisibleTo, evidenceVisibleTo } from "@/security/access";
 
 /**
  * The kinds of record people can discuss and ask each other to review (PRD FR-14), with the address segment used in
  * links, the audit entity type and where the record lives in the app.
  *
  * Visibility follows the stage permissions (FR-27): a fact is visible when every document it quotes is; risks,
- * findings and obligations count as controlled, as in Ask A2IK; plan activities and growth initiatives are visible
- * to every member.
+ * findings and obligations count as controlled, as in Ask A2IK, and like growth initiatives need every cited
+ * document to be visible; plan activities are visible to every member.
  */
 export const RECORD_TYPES = {
   fact: { entityType: "Fact", label: "Fact", controlled: false },
@@ -59,11 +59,11 @@ export async function findRecord(acquisitionId: string, type: RecordType, id: st
       };
     }
     case "risk": {
-      const r = await db.risk.findFirst({ where: { id, acquisitionId } });
+      const r = await db.risk.findFirst({ where: { id, acquisitionId, ...citationsVisibleTo(levels) } });
       return r && { type, id, title: r.title, whereHref: `${base}/analysis?tab=risks`, whereLabel: "Open Findings and risks" };
     }
     case "finding": {
-      const f = await db.finding.findFirst({ where: { id, acquisitionId } });
+      const f = await db.finding.findFirst({ where: { id, acquisitionId, ...citationsVisibleTo(levels) } });
       return f && { type, id, title: f.title, whereHref: `${base}/analysis?tab=risks`, whereLabel: "Open Findings and risks" };
     }
     case "activity": {
@@ -71,11 +71,11 @@ export async function findRecord(acquisitionId: string, type: RecordType, id: st
       return a && { type, id, title: `${a.ref} ${a.title}`, whereHref: `${base}/integration?tab=plan`, whereLabel: "Open the 100-day plan" };
     }
     case "obligation": {
-      const o = await db.obligation.findFirst({ where: { id, acquisitionId } });
+      const o = await db.obligation.findFirst({ where: { id, acquisitionId, ...citationsVisibleTo(levels) } });
       return o && { type, id, title: o.title, whereHref: `${base}/analysis?tab=obligations`, whereLabel: "Open Obligations" };
     }
     case "opportunity": {
-      const o = await db.opportunity.findFirst({ where: { id, acquisitionId } });
+      const o = await db.opportunity.findFirst({ where: { id, acquisitionId, ...citationsVisibleTo(levels) } });
       return o && { type, id, title: `${o.ref} ${o.title}`, whereHref: `${base}/value-creation?tab=opportunities`, whereLabel: "Open Opportunities" };
     }
   }

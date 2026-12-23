@@ -190,9 +190,14 @@ export async function acceptRisk(actorId: string, acquisitionId: string, riskId:
   await audit(acquisitionId, actorId, "risk.accepted", "Risk", riskId, { reason: reason.slice(0, 1000) });
 }
 
-/** The Portfolio Director approves the plan. Refused while any of gates 1 to 7 fails. */
+const PAUSED_OR_CLOSED = { ON_HOLD: "on hold", ABANDONED: "abandoned", ARCHIVED: "archived" } as const;
+
+/** The Portfolio Director approves the plan. Refused while any of gates 1 to 7 fails, or while the deal is paused or closed. */
 export async function approvePlan(actorId: string, acquisitionId: string, note: string) {
-  await requireAcquisitionAccess(actorId, acquisitionId, PD_ONLY);
+  const membership = await requireAcquisitionAccess(actorId, acquisitionId, PD_ONLY);
+  // Approving would set the stage to "Plan approved" and quietly bring a paused or closed deal back (milestone 8).
+  const paused = PAUSED_OR_CLOSED[membership.acquisition.stage as keyof typeof PAUSED_OR_CLOSED];
+  if (paused) throw new PlanningError(`The deal is ${paused}, so the plan can't be approved. Record the stage the deal has returned to first.`);
   const gates = evaluateGates(await loadGateInputs(acquisitionId));
   const failing = gates.filter((x) => x.key !== "pd-approval" && !x.passed);
   if (failing.length) throw new PlanningError(`The plan can't be approved yet. Failing: ${failing.map((x) => `${x.number} ${x.label}`).join(", ")}.`);

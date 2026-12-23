@@ -11,8 +11,49 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
 | M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (comments, review requests, notifications, My actions) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
-| M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container (23 Dec 2026); PC check pending |
-| M8 Hardening | Measured results against PRD targets | Proposed |
+| M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
+| M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) implemented and verified in the development container (23 Dec 2026); PC test pending. Part 2 (third case, PDF export, Gantt sheets, acceptance script) Proposed |
+
+## Milestone 8 part 1 report
+
+**Objective.** Measure A2IK against the PRD's success targets at no cost, and harden it: a security test pack, the
+document-level gap left open in milestone 6, export reconciliation, and on-hold and abandoned deals (D-24, D-25).
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| `pnpm eval:scorecard`: runs Atlas and Brij end to end with the recorded answers and writes `docs/testing/results.md` against the PRD targets; says plainly that live AI accuracy and time saving are Not measured | Verified | scorecard run (all rows meet target), unit tests for the matching rules |
+| Business Analysis, Integration (obligations), Value Creation, record pages and the deck now follow the person's document levels: a record citing a document they can't see is hidden | Verified | security tests |
+| Access sweep: someone not on an acquisition is refused by 26 reads and 10 writes, with the same answer as for an acquisition that doesn't exist, and nothing is changed | Verified | security tests |
+| Planted-instructions document: even an AI that obeys the planted text produces only proposals, an invented figure can't be approved, and no access changes | Verified | security tests |
+| Sessions stored as hashes; lockout after repeated wrong passwords; same answer for unknown email and wrong password; empty, oversized, renamed, disallowed and damaged files refused | Verified | security tests |
+| Deck, Excel and investment envelope show the same money (slides 19 and 24); a cost change after approval sends the envelope, both slides and the deck approval back to draft | Verified | integration tests |
+| On hold and abandoned: a reason is required, records and history are kept, a paused deal still counts as signed, delayed closing is proposed not applied, access to the target's managers can't be released | Verified | integration tests |
+| Fix: the plan can't be approved while the deal is on hold, abandoned or archived (approval used to set the stage to "Plan approved" and quietly bring the deal back) | Verified | integration test |
+
+**Technical explanation.** The scorecard is a separate Vitest run (`vitest.scorecard.config.ts`) so it doesn't slow
+`pnpm check`; it compares what A2IK produced with the answer keys in `test-data/*/expected-results`. Because the AI
+answers are recorded (D-11), a 100% score measures A2IK's own pipeline (reading, quote checks, validation, conflict and
+gap detection), not a live model; the report says so in its first paragraph. The permission fix uses two small filters
+in `src/security/access.ts` (`citationsVisibleTo`, `controlledRecordsVisibleTo`) so every list applies the same rule.
+The alternative, checking permissions on each page separately, was rejected because a page added later could forget.
+
+**Files.** `src/security/access.ts`; `src/modules/assessment/queries.ts`, `planning/obligations.ts`,
+`growth/queries.ts`, `collaboration/records.ts`, `planning/gates.ts`; `src/modules/evaluation/scorecard.ts`;
+`vitest.scorecard.config.ts`, `vitest.config.ts`, `package.json`; tests `tests/security/*` (4 files),
+`tests/integration/reconciliation.test.ts`, `tests/integration/deal-lifecycle.test.ts`, `tests/scorecard/scorecard.test.ts`,
+`tests/unit/scorecard.test.ts`; `docs/testing/results.md`.
+
+**Tests.** Container: `pnpm check` 319/319, `pnpm test:e2e` 14/14, `pnpm eval:scorecard` all rows meet target.
+
+**Known limitations.** Live AI accuracy and planning time saving are Not measured (no paid AI; timing needs people,
+part 2). The security pack is automated tests of A2IK's own rules, not a penetration test or an independent security
+review. The scorecard's answer keys were written alongside the synthetic documents, so they test consistency, not
+performance on unseen real documents.
+
+**Next.** Milestone 8 part 2: the third synthetic case (Project Cedar), tables-only PDF export, Gantt sheets in Excel,
+and the acceptance script with timing.
 
 ## Milestone 7 part 2 report
 
