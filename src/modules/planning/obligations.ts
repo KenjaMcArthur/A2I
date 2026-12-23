@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
+import { controlledRecordsVisibleTo, EDITOR_ROLES, requireAcquisitionAccess, requireAcquisitionAccessWithLevels } from "@/security/access";
 import { getProvider, type LlmProvider } from "@/ai";
 import { estimateCostUsd } from "@/ai/pricing";
 import { Prisma } from "@/generated/prisma/client";
@@ -153,9 +153,9 @@ const citationInclude = {
 } as const;
 
 export async function getObligations(actorId: string, acquisitionId: string) {
-  await requireAcquisitionAccess(actorId, acquisitionId);
+  const { levels } = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
   const [rows, activities] = await Promise.all([
-    db.obligation.findMany({ where: { acquisitionId, status: { not: "SUPERSEDED" } }, include: citationInclude, orderBy: [{ kind: "asc" }, { dueDay: "asc" }, { createdAt: "asc" }] }),
+    db.obligation.findMany({ where: { acquisitionId, status: { not: "SUPERSEDED" }, ...controlledRecordsVisibleTo(levels) }, include: citationInclude, orderBy: [{ kind: "asc" }, { dueDay: "asc" }, { createdAt: "asc" }] }),
     db.activity.findMany({ where: { acquisitionId, sourceType: "OBLIGATION", removed: false }, select: { sourceId: true, ref: true } }),
   ]);
   const refOf = new Map(activities.map((a) => [a.sourceId, a.ref]));

@@ -24,6 +24,10 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | D-21 | Slides whose records A2IK doesn't hold yet | Slide 13 (value protection) uses approved risks in the commercial, customer, operations, supplier and continuity workstreams (people sit on slide 15, systems on slide 7); slide 15 (leadership and change) uses approved findings and risks in HR and leadership. The full value protection register (FR-26) and communication plan (FR-24) aren't built; the slides say so rather than fill the gap | Approved | 2026-12-23 |
 | D-22 | Slide 1 executive summary | Built last from the other slides: headline figures from approved facts, the conclusion titles of slides that are fully approved, and the decisions still waiting. No AI-written summary (recorded answers only, D-11) | Approved | 2026-12-23 |
 | D-23 | Export formats in milestone 7 | PowerPoint (already) plus Excel of the slide tables. PDF and a separate Gantt file wait for milestone 8: a free PDF needs a headless browser at run time, and the Gantt is already an editable slide | Approved | 2026-12-23 |
+| D-24 | Milestone 8 (hardening and measured results) parts | Part 1: free results scorecard, security test pack, fix lists that ignore document levels, reconciliation and on-hold/abandoned tests. Part 2: third synthetic case, PDF export, Gantt sheets in Excel, user acceptance script. [Plan](https://claude.ai/artifact/FmPLzHJ7imDcmTe76fADov) | Approved | 2026-12-23 |
+| D-25 | Reporting AI accuracy | Measured on recorded answers and labelled "recorded answers, not live AI". Live AI accuracy stays Not measured | Approved | 2026-12-23 |
+| D-26 | Third synthetic case | Small UK HR and payroll case (about 8 documents) for on-hold, abandoned and malicious-document tests | Approved | 2026-12-23 |
+| D-27 | PDF export | Tables-only PDF with pdf-lib (free, already installed); Gantts as Excel sheets | Approved | 2026-12-23 |
 
 ## Implementation notes (made within approved decisions)
 

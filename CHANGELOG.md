@@ -1,5 +1,13 @@
 # Changelog
 
+## Milestone 8 part 1: measured results and hardening (23 Dec 2026)
+
+- **Results scorecard:** `pnpm eval:scorecard` measures Atlas and Brij against the PRD targets for free and writes `docs/testing/results.md`. It says plainly what is not measured (live AI accuracy, time saved).
+- **Permissions fix:** Business Analysis, Integration, Value Creation, record pages and the deck now hide records that cite a document you can't see.
+- **Security tests:** access by outsiders, document levels, a document with planted instructions, sign-in and upload checks.
+- **Totals agree:** tests check the deck, the Excel tables and the investment envelope show the same money, and that a change after approval is caught.
+- **Paused deals:** the plan can't be approved while a deal is on hold, abandoned or archived.
+
 ## Milestone 7 part 2: Presentation Studio controls (23 Dec 2026)
 
 - **Outline:** all 27 slides in six sections. Leave out or include a slide or a whole section; exports contain only the included slides.

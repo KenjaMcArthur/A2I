@@ -53,6 +53,22 @@ async function visibleLevels(acquisitionId: string, role: AcquisitionRole, stage
   return visibleConfidentiality(role, stagesReached(stage, recorded.map((r) => r.stage)));
 }
 
+/**
+ * A Prisma filter for records with citations (thesis items, findings, risks, maturity ratings, obligations,
+ * growth initiatives) whose every cited document is visible. Records with no citation stay visible.
+ */
+export function citationsVisibleTo(levels: Confidentiality[]) {
+  return { citations: { none: { chunk: { version: { document: { confidentiality: { notIn: levels } } } } } } };
+}
+
+/**
+ * Findings, risks, maturity ratings and obligations count as controlled information (PRD section 9): people who
+ * can't see controlled documents see none of them; everyone else sees those whose cited documents they can see.
+ */
+export function controlledRecordsVisibleTo(levels: Confidentiality[]) {
+  return levels.includes("CONTROLLED") ? citationsVisibleTo(levels) : { id: { in: [] as string[] } };
+}
+
 /** A Prisma filter for facts (and other records with evidence) whose every source document is visible. */
 export function evidenceVisibleTo(levels: Confidentiality[]) {
   return { evidence: { none: { chunk: { version: { document: { confidentiality: { notIn: levels } } } } } } };

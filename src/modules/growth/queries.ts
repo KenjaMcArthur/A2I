@@ -1,23 +1,25 @@
 import { db } from "@/lib/db";
 import { workstreamName } from "@/modules/assessment/library";
-import { requireAcquisitionAccess } from "@/security/access";
+import { citationsVisibleTo, controlledRecordsVisibleTo, requireAcquisitionAccessWithLevels } from "@/security/access";
 import { approvedGrossMargin, caseInputs, caseResults, envelopeApprovalStatus, envelopeContent, envelopeProblems } from "./economics";
 import { OPPORTUNITY_TYPES, SCENARIOS, opportunityType } from "./library";
 import { findOverlaps, PRIORITY_FORMULA, rankInitiatives } from "./scoring";
 
 /** Everything the Value Creation page needs for one acquisition. Any member can read it. */
 export async function getGrowth(actorId: string, acquisitionId: string) {
-  const membership = await requireAcquisitionAccess(actorId, acquisitionId);
+  // Records drawn from documents follow the person's document levels (FR-27, milestone 8).
+  const membership = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
+  const { levels } = membership;
   const [opps, margin, thesis, findings, versions, env, problems, approval] = await Promise.all([
     db.opportunity.findMany({
-      where: { acquisitionId, status: { not: "SUPERSEDED" } },
+      where: { acquisitionId, status: { not: "SUPERSEDED" }, ...citationsVisibleTo(levels) },
       include: { cases: true, citations: { include: { chunk: { select: { locator: true, versionId: true, version: { select: { document: { select: { title: true } } } } } } } } },
       orderBy: { ref: "asc" },
     }),
     approvedGrossMargin(acquisitionId),
-    db.thesisItem.findMany({ where: { acquisitionId, status: "APPROVED" }, select: { id: true, kind: true, title: true }, orderBy: { createdAt: "asc" } }),
-    db.finding.findMany({ where: { acquisitionId, status: "APPROVED" }, select: { id: true, kind: true, title: true }, orderBy: { createdAt: "asc" } }),
-    db.documentVersion.findMany({ where: { acquisitionId, parseStatus: "PARSED" }, select: { id: true, document: { select: { title: true } } }, orderBy: { createdAt: "asc" } }),
+    db.thesisItem.findMany({ where: { acquisitionId, status: "APPROVED", ...citationsVisibleTo(levels) }, select: { id: true, kind: true, title: true }, orderBy: { createdAt: "asc" } }),
+    db.finding.findMany({ where: { acquisitionId, status: "APPROVED", ...controlledRecordsVisibleTo(levels) }, select: { id: true, kind: true, title: true }, orderBy: { createdAt: "asc" } }),
+    db.documentVersion.findMany({ where: { acquisitionId, parseStatus: "PARSED", document: { confidentiality: { in: levels } } }, select: { id: true, document: { select: { title: true } } }, orderBy: { createdAt: "asc" } }),
     envelopeContent(acquisitionId),
     envelopeProblems(acquisitionId),
     envelopeApprovalStatus(acquisitionId),
