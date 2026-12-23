@@ -4,6 +4,7 @@
 
 - A bin icon on the Portfolio Overview, and a "Delete this acquisition" link on its overview, open a confirmation page. The page lists what will be deleted. You type the code name, then press "Delete permanently".
 - Only an Integration Manager or Portfolio Director of the acquisition can delete it. Everything in it is removed, including its stored files unless another acquisition uses the same file. The audit trail keeps an "acquisition.deleted" record of who deleted what.
+
 ## Smoother flow from upload to review (22 Dec 2026)
 
 - Creating an acquisition opens its Documents page, since uploading is the next step.
