@@ -185,10 +185,17 @@ export type MyAction = { key: string; text: string; href: string; acquisition: s
  * and approvals only a Portfolio Director can give.
  */
 export async function getMyActions(userId: string): Promise<MyAction[]> {
-  const memberships = (await openAcquisitionIds(userId)).map((m) => ({ id: m.acquisitionId, role: m.role }));
+  const open = (await openAcquisitionIds(userId)).map((m) => ({ id: m.acquisitionId, role: m.role }));
+  if (open.length === 0) return [];
+  // An abandoned or archived deal asks nothing more of anyone, so its leftover proposals aren't listed.
+  const live = await db.acquisition.findMany({
+    where: { id: { in: open.map((m) => m.id) }, stage: { notIn: ["ABANDONED", "ARCHIVED"] } },
+    select: { id: true, codeName: true },
+  });
+  const acquisitions = new Map(live.map((a) => [a.id, a.codeName]));
+  const memberships = open.filter((m) => acquisitions.has(m.id));
   if (memberships.length === 0) return [];
   const ids = memberships.map((m) => m.id);
-  const acquisitions = new Map((await db.acquisition.findMany({ where: { id: { in: ids } }, select: { id: true, codeName: true } })).map((a) => [a.id, a.codeName]));
   const actions: MyAction[] = [];
 
   const reviews = await db.reviewRequest.findMany({

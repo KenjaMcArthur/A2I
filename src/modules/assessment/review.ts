@@ -116,6 +116,45 @@ export async function approveRisk(actorId: string, acquisitionId: string, id: st
   });
 }
 
+/** The most records one batch can approve. */
+export const MAX_BATCH = 100;
+
+/**
+ * Approve several thesis items, findings or risks at once ("routine batch review", PRD). Risks are approved
+ * as proposed: changing a rating needs a reason, so that stays a one-at-a-time review. Maturity ratings and
+ * obligations aren't batchable: each needs a target and reason, or a validation, from a person.
+ * Every record is checked before anything changes; each approval still writes its own audit event.
+ */
+export async function approveRecords(actorId: string, acquisitionId: string, kind: "thesis" | "finding" | "risk", ids: string[]) {
+  await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) throw new AssessmentReviewError("Tick at least one record to approve.");
+  if (unique.length > MAX_BATCH) throw new AssessmentReviewError(`Approve at most ${MAX_BATCH} records at a time.`);
+  const where = { id: { in: unique }, acquisitionId };
+  const records: (Reviewable & { title: string })[] =
+    kind === "thesis"
+      ? await db.thesisItem.findMany({ where, include: { citations: true } })
+      : kind === "finding"
+        ? await db.finding.findMany({ where, include: { citations: true } })
+        : await db.risk.findMany({ where, include: { citations: true } });
+  if (records.length !== unique.length) throw new AssessmentReviewError("Record not found.");
+  for (const r of records) {
+    try {
+      requireReviewable(r);
+      requireVerified(r);
+    } catch (e) {
+      if (e instanceof AssessmentReviewError) throw new AssessmentReviewError(`${r.title}: ${e.message}`);
+      throw e;
+    }
+  }
+  for (const r of records) {
+    if (kind === "thesis") await approveThesisItem(actorId, acquisitionId, r.id);
+    else if (kind === "finding") await approveFinding(actorId, acquisitionId, r.id);
+    else await approveRisk(actorId, acquisitionId, r.id);
+  }
+  return records.length;
+}
+
 /**
  * Approve a maturity rating. The reviewer must set the target level and say why: the target depends on
  * the company's size, the operating model and the strategy, so it is a human judgement (PRD section 4).

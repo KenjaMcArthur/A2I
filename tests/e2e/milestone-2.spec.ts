@@ -41,7 +41,7 @@ test("the Excel financial pack is read by code, approved by a person, and appear
   await expect(page.getByTestId("profile-gross_profit").getByRole("link", { name: "P&L!A12:D12" })).toBeVisible();
 
   // Presentation Studio: approved values appear, everything else is marked draft; the deck downloads.
-  await page.getByRole("link", { name: "Presentation Studio" }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Presentation Studio" }).click();
   await expect(page.getByTestId("slide-6")).toContainText("92%");
   await expect(page.getByTestId("slide-6")).toContainText("Draft: data pending");
   const download = page.waitForEvent("download");

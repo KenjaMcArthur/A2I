@@ -14,6 +14,26 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Acceptance run and fixes (23 Dec 2026)
+
+**What happened.** Claude worked through `docs/testing/uat.md` sections 1 to 5 in the development container
+with a scripted browser (synthetic data only). Every step passed; 9 problems were noted. Section 6 (planning time
+against manual work) and the sign-off need Kenja: Not measured.
+
+**Fixed (Implemented, tested in the container; PC run pending).**
+- Batch approval (D-28): "Approve ticked" for facts, thesis items, findings and risks.
+- Cedar's recorded memorandum answer now warns the reviewer about the page of planted instructions (page 6).
+- Documents with no recorded AI answer are labelled "No recorded answer for facts", not "Failed", and aren't offered
+  for reading again. "Next steps" starts with the document that has the most facts to review.
+- The "no recorded answer" message names Atlas, Brij and Cedar.
+- The Acquisition Overview points to slide 1 for the executive summary, instead of an old milestone note.
+- My actions leaves out abandoned and archived deals.
+- Slide 23's title says its run-rate benefit is before recurring costs, so it doesn't look like it contradicts slides 20 and 24.
+- Acceptance script: step 1.5 says how a conflict is cleared; new step 1.7 checks batch approval.
+
+**Not changed.** "Not found" pages return HTTP 200 with the page saying "Not found" (they stream inside the
+signed-in layout). Nothing about the acquisition is revealed; a real 404 status is a possible later change.
+
 ## Milestone 8 part 2 report
 
 **Objective.** Finish the PRD's sprint 8 list: a third synthetic case for planted instructions and paused or

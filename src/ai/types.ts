@@ -38,12 +38,18 @@ export class AiOutputError extends Error {
   }
 }
 
+export const NO_RECORDED_ANSWER =
+  "No recorded AI answer exists for this document, so it can't be read without a paid AI service. Only the synthetic case documents (Atlas, Brij and Cedar) that have a recorded answer can be read.";
+
+/** True when a run failed only because recorded-answers mode has nothing saved for the document. */
+export function isNoRecordedAnswer(error: string | null | undefined): boolean {
+  return !!error && error.startsWith("No recorded AI answer exists");
+}
+
 /** Recorded-answers mode (D-11) has no saved answer for this text. Not a model failure, so it's shown as it is. */
 export class NoRecordedAnswerError extends AiOutputError {
   constructor() {
-    super(
-      "No recorded AI answer exists for this document, so it can't be read without a paid AI service. Only the synthetic Atlas and Brij documents that have a recorded answer can be read.",
-    );
+    super(NO_RECORDED_ANSWER);
     this.name = "NoRecordedAnswerError";
   }
 }

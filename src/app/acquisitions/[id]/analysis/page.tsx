@@ -14,6 +14,8 @@ import { MATURITY_LEVELS, RISK_SCORING, maturityLabel } from "@/modules/assessme
 import { getField } from "@/modules/profile-fields/catalogue";
 import { loadAcquisitionForPage } from "../data";
 import { ApproveReject, DdQuestionControls, MaturityReview, ProposeButton, RiskReview, StartDdButton } from "./review-controls";
+import { BulkApprove, BulkTick } from "@/components/bulk-approve";
+import { approveTickedAction } from "@/modules/assessment/actions";
 import { AcceptRisk, ObligationReview, ProposeObligations } from "./obligation-controls";
 import { getObligations, obligationSourceDocuments, type ObligationView } from "@/modules/planning/obligations";
 
@@ -140,6 +142,12 @@ function Citations({ citations, id }: { citations: CitationView[]; id: string })
   );
 }
 
+/** The tick box for batch approval: only on proposed records whose quotes were all found in the source. */
+function Tick({ form, record }: { form: string; record: { id: string; title: string; status: string; citations: CitationView[] } }) {
+  if (record.status !== "PROPOSED" || record.citations.length === 0 || !record.citations.every((c) => c.quoteVerified)) return null;
+  return <div className="mt-2"><BulkTick formId={form} id={record.id} label={record.title} /></div>;
+}
+
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="text-[15px] text-ink-muted">{children}</p>;
 }
@@ -153,6 +161,7 @@ function ThesisTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boo
   ] as const;
   return (
     <>
+      {canEdit && a.thesis.some((t) => t.status === "PROPOSED") && <BulkApprove formId="approve-ticked-thesis" noun="thesis items" action={approveTickedAction.bind(null, id, "thesis")} />}
       {groups.map((g) => {
         const items = a.thesis.filter((t) => t.kind === g.kind);
         if (items.length === 0) return null;
@@ -172,6 +181,7 @@ function ThesisTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: boo
                   <p className="mt-1 text-sm text-ink-muted">{t.detail}</p>
                   {t.successMeasure && <p className="mt-1 text-sm text-ink"><span className="font-medium">Success measure:</span> {t.successMeasure}</p>}
                   <Citations citations={t.citations} id={id} />
+                  {canEdit && <Tick form="approve-ticked-thesis" record={t} />}
                   {canEdit && t.status === "PROPOSED" && (
                     <ApproveReject acquisitionId={id} kind="thesis" id={t.id} title={t.title} verified={t.citations.every((c) => c.quoteVerified)} />
                   )}
@@ -272,6 +282,8 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
         {a.risks.length === 0 ? (
           <Empty>No risks yet. Upload the due diligence notes, then propose from documents.</Empty>
         ) : (
+          <>
+          {canEdit && a.risks.some((r) => r.status === "PROPOSED") && <BulkApprove formId="approve-ticked-risks" noun="risks" action={approveTickedAction.bind(null, id, "risk")} />}
           <ul className="divide-y divide-line">
             {a.risks.map((r) => (
               <li key={r.id} className="py-4" data-testid="risk">
@@ -289,6 +301,7 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
                 {r.finding && <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">From finding:</span> {r.finding.title}</p>}
                 <Citations citations={r.citations} id={id} />
                 <Link href={`/acquisitions/${id}/records/risk/${r.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
+                {canEdit && <Tick form="approve-ticked-risks" record={r} />}
                 {canEdit && r.status === "PROPOSED" && (
                   <RiskReview acquisitionId={id} id={r.id} title={r.title} verified={r.citations.every((c) => c.quoteVerified)} initial={{ likelihood: r.likelihood, urgency: r.urgency, impacts: r.impacts, mitigation: r.mitigation }} />
                 )}
@@ -297,6 +310,7 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
               </li>
             ))}
           </ul>
+          </>
         )}
       </Card>
       <Card>
@@ -304,6 +318,8 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
         {a.findings.length === 0 ? (
           <Empty>No findings yet.</Empty>
         ) : (
+          <>
+          {canEdit && a.findings.some((f) => f.status === "PROPOSED") && <BulkApprove formId="approve-ticked-findings" noun="findings" action={approveTickedAction.bind(null, id, "finding")} />}
           <ul className="divide-y divide-line">
             {a.findings.map((f) => (
               <li key={f.id} className="py-4" data-testid="finding">
@@ -315,12 +331,14 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
                 <p className="mt-1 text-sm text-ink-muted">{f.workstreamName} · {f.detail}</p>
                 <Citations citations={f.citations} id={id} />
                 <Link href={`/acquisitions/${id}/records/finding/${f.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
+                {canEdit && <Tick form="approve-ticked-findings" record={f} />}
                 {canEdit && f.status === "PROPOSED" && (
                   <ApproveReject acquisitionId={id} kind="finding" id={f.id} title={f.title} verified={f.citations.every((c) => c.quoteVerified)} />
                 )}
               </li>
             ))}
           </ul>
+          </>
         )}
       </Card>
     </>
