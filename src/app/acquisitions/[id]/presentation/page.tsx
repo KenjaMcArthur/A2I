@@ -34,10 +34,9 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
       <PageBody>
         <Card className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-lg font-semibold text-ink">Executive deck: {slides.length} slides so far</div>
+            <div className="text-lg font-semibold text-ink">Executive deck: {slides.length} slides</div>
             <div className="mt-1 text-sm text-ink-muted">
-              {drafts === 0 ? "Every slide is built from approved data." : `${drafts} of ${slides.length} slides still contain draft placeholders.`}{" "}
-              Slides {slides.map((s) => s.number).join(", ").replace(/, (\d+)$/, " and $1")} are built now; the rest of the deck arrives in later milestones.
+              {drafts === 0 ? "Every slide is built from approved data." : `${drafts} of ${slides.length} slides still contain draft placeholders.`}
             </div>
           </div>
           <a

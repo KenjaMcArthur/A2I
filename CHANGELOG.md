@@ -1,5 +1,10 @@
 # Changelog
 
+## Milestone 7 part 1: the full 27-slide deck (23 Dec 2026)
+
+- Eight more slides complete the executive deck: 1 Executive summary, 7 Product and technology, 13 Value protection, 15 Leadership and change, 18 Dependencies and resources, 25 Management approvals, 26 Success metrics and accountability, 27 Next steps.
+- Each reads approved records only and is marked draft while anything it uses waits for review. The executive summary is built from the other slides, so it never says more than they do.
+
 ## Milestone 6 part 2: comments, reviews and notifications (23 Dec 2026)
 
 - **Comments and history:** each fact, risk, finding, obligation, plan activity and growth initiative has one page with its review requests, comments and history.

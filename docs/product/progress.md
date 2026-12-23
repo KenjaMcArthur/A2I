@@ -10,9 +10,45 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M3 Assessment and advisor | DD, risk, maturity, read-only Ask A2IK | Verified in the development container and on Kenja's PC (21 Dec 2026), with recorded AI answers |
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
-| M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (comments, review requests, notifications, My actions) verified in the development container (23 Dec 2026); PC check pending |
-| M7 Presentation Studio | Full executive deck and exports | Proposed |
+| M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (comments, review requests, notifications, My actions) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
+| M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container (23 Dec 2026); PC check pending. Part 2 (Studio controls and Excel export) Proposed |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 7 part 1 report
+
+**Objective.** Complete the PRD's 27-slide executive deck. Kenja asked (23 Dec 2026) for building to continue without
+waiting for approvals; the plan is recorded as D-20 to D-23 for Kenja to confirm.
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Slide 7 Product and technology: approved findings and risks for IT, cyber, product and IP | Verified | unit tests |
+| Slide 13 Value protection: approved risks for commercial, customers, operations, suppliers and continuity; says the full register (FR-26) isn't built | Verified | unit tests |
+| Slide 15 Leadership and change: approved HR and leadership findings and risks; says the communication plan (FR-24) isn't built | Verified | unit tests |
+| Slide 18 Dependencies and resources: effort, ownership and cross-workstream dependencies; draft until the current plan is approved | Verified | unit tests |
+| Slide 25 Management approvals: plan, envelope, handover, mandate, operating model, initiatives, accepted risks | Verified | unit tests, e2e |
+| Slide 26 Success metrics and accountability: approved objectives (with plan or growth coverage) and initiatives | Verified | unit tests |
+| Slide 27 Next steps: decisions waiting, critical DD and Day 1 items, first plan activities | Verified | unit tests |
+| Slide 1 Executive summary: approved headline figures, conclusions of fully approved slides, decisions waiting (built last, D-22) | Verified | unit tests, e2e |
+
+**Technical explanation.** The new slides live in `src/modules/presentation/closing-slides.ts` and, like the others, are
+plain functions from approved records to slide content, so the same records always give the same deck. Slide 1 is
+built from the finished slides rather than from the database, so it can never say something the slides don't. The
+alternative, an AI-written summary, was rejected: no paid AI (D-11) and product rule 4. Deck spec is now v5.
+
+**Files.** `src/modules/presentation/closing-slides.ts` (new), `service.ts`, `library/slides/executive-deck.v5.json`
+(was v4), Presentation Studio page header, `tests/unit/closing-slides.test.ts` (new), updated
+`tests/integration/executive-deck.test.ts`, `tests/integration/assessment.test.ts`, `tests/e2e/milestone-5.spec.ts`.
+
+**Tests.** Container: `pnpm check` 221/221, `pnpm test:e2e` 13/13.
+
+**Known limitations.** Slides 13 and 15 are built from risks and findings only until the value protection register
+and communication plan exist. Tables show up to nine rows; the rest are in the speaker notes. Slide 1 has no
+narrative paragraph, only lines drawn from the other slides.
+
+**Next.** Part 2: Studio controls (outline, choose sections to export, edit titles, review warnings, approve a deck
+version) and an Excel export of the slide tables.
 
 ## Milestone 6 part 2 report
 

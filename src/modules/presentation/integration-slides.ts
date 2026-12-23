@@ -1,4 +1,4 @@
-import specsJson from "../../../library/slides/executive-deck.v4.json";
+import specsJson from "../../../library/slides/executive-deck.v5.json";
 import { workstreamName } from "@/modules/assessment/library";
 import { dayToDate } from "@/modules/planning/dependencies";
 import { PHASES, TOM_APPROACHES } from "@/modules/planning/library";
