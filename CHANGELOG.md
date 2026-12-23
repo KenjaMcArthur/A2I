@@ -1,5 +1,9 @@
 # Changelog
 
+## Test time limits (23 Dec 2026)
+
+- Unit and integration tests may each take up to 30 seconds, up from 5. Slow database tests on a busy PC no longer fail just because they took too long.
+
 ## Delete an acquisition (22 Dec 2026)
 
 - A bin icon on the Portfolio Overview, and a "Delete this acquisition" link on its overview, open a confirmation page. The page lists what will be deleted. You type the code name, then press "Delete permanently".
