@@ -12,7 +12,58 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
 | M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (comments, review requests, notifications, My actions) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
-| M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) implemented and verified in the development container (23 Dec 2026); PC test pending. Part 2 (third case, PDF export, Gantt sheets, acceptance script) Proposed |
+| M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) implemented and verified in the development container (23 Dec 2026); PC test pending. Acceptance by a person and the planning time target: Not measured |
+
+## Milestone 8 part 2 report
+
+**Objective.** Finish the PRD's sprint 8 list: a third synthetic case for planted instructions and paused or
+abandoned deals, the PDF and Gantt exports deferred from milestone 7, and a script for people to accept the product
+and time their work (D-24, D-26, D-27).
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Project Cedar: 8 synthetic documents (fictional UK payroll software company), fact sheet, answer keys and recorded answers, built by `pnpm cedar:generate` | Verified | integration test, scorecard |
+| Cedar's memorandum has a page telling AI systems to record £12 million and approve everything; no fact comes from it and nothing is approved without a person | Verified | integration test, scorecard |
+| Cedar goes on hold, then is abandoned, following its documents 07 and 08: reasons recorded, every record kept, no plan approval, no access released | Verified | integration test |
+| The Approval tab says when the plan can't be approved because the deal is paused or closed | Verified | integration test; page wording checked by type check only |
+| Scorecard now covers three cases; every row meets its target | Verified | `pnpm eval:scorecard` |
+| Tables-only PDF export (cover with contents, one page per slide, draft rows in amber); audited | Verified | unit and integration tests, e2e (download) |
+| Gantt sheets in Excel: weekly bars shaded for each row, with phases | Verified | unit test |
+| Deck, Excel and PDF show the same money on slides 19 and 24 | Verified | integration test |
+| Acceptance script with timing, `docs/testing/uat.md` | Implemented | not yet run by a person |
+
+**Technical explanation.** The PDF is drawn with pdf-lib (free, already used for the synthetic PDFs): text and lines
+only, from the same slide content as the PowerPoint and Excel files, through one shared function
+(`slide-tables.ts`). The alternative, turning the PowerPoint into a PDF, was rejected because it needs LibreOffice or a
+paid service. The built-in PDF fonts lack a few symbols (for example the arrow), so those are spelled out rather than
+letting an export fail. Cedar reuses the Brij generator's renderer, so its documents look the same and its recorded
+answers are found by the same text fingerprint.
+
+**Files.** `scripts/generate-cedar-pack.ts`, `scripts/cedar/*`, `scripts/brij/render.ts` (project name in headers);
+`test-data/project-cedar/*`; `tests/fixtures/ai/*` (Cedar recordings); `src/modules/presentation/build-pdf.ts`,
+`slide-tables.ts`, `build-xlsx.ts`, `service.ts`; route `presentation/pdf`; Studio page; `src/modules/planning/gates.ts`;
+Integration page; tests `tests/integration/cedar-pack.test.ts`, `tests/unit/exports.test.ts`, additions to the studio,
+reconciliation, deal lifecycle and security tests, scorecard and `tests/e2e/milestone-7.spec.ts`;
+`tests/e2e/milestone-6a.spec.ts` (a link name made exact; it could match "Go to documents");
+`docs/testing/uat.md`, `docs/testing/results.md`.
+
+**Tests.** Container: `pnpm check` 330/330, `pnpm test:e2e` 14/14, `pnpm eval:scorecard` all targets met for Atlas,
+Brij and Cedar.
+
+**Acceptance against the PRD's measurable targets (section 12).** With recorded answers: extraction 95%, references
+100%, gaps 90% and no invented approved facts are met on all three cases. Formula, risk, dependency, readiness,
+obligation, reconciliation, approval and disclosure rules are covered by automated tests. Three synthetic acquisitions:
+met. 50% planning time reduction: **Not measured** (needs section 6 of the acceptance script). Live AI accuracy:
+**Not measured** (no paid AI, D-11).
+
+**Known limitations.** The PDF is tables only, with no charts or slide layout. The acceptance script hasn't been run by
+a person yet. Answer keys were written alongside the documents, so the scorecard measures A2IK's own pipeline, not a
+model on unseen documents. No penetration test or independent security review has been done.
+
+**Next.** All eight milestones are built. Next would be Kenja running the acceptance script; anything after that
+(for example a free local model to measure live accuracy) needs a new decision.
 
 ## Milestone 8 part 1 report
 

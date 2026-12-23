@@ -68,6 +68,7 @@ and the next milestone.
 - `pnpm db:migrate` create and apply a migration after editing the schema
 - `pnpm check` lint, type check, unit and integration tests (uses the separate `a2ik_test` database)
 - `pnpm test:e2e` browser tests against a production build and the test database
-- `pnpm eval:scorecard` free results scorecard (Atlas and Brij against the PRD targets with recorded answers; writes docs/testing/results.md)
+- `pnpm eval:scorecard` free results scorecard (Atlas, Brij and Cedar against the PRD targets with recorded answers; writes docs/testing/results.md)
 - `pnpm eval:atlas` extraction accuracy against Project Atlas (uses the live API; costs money; ask Kenja first). `--record` refreshes the test fixture
+- `pnpm cedar:generate` rebuild the synthetic Cedar pack (planted instructions, on-hold and abandoned deal)
 - `pnpm atlas:generate` rebuild the synthetic Atlas documents (recorded AI answers are matched by a fingerprint of the document text)

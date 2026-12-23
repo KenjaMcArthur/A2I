@@ -11,7 +11,8 @@ import { getGrowth } from "@/modules/growth/queries";
 import type { CaseInputs } from "@/modules/finance";
 import { addActivity, generateActivities } from "@/modules/planning/plan";
 import { changeCompletionDate } from "@/modules/planning/stages";
-import { approveDeckVersion, exportDeck, exportWorkbook, getStudio } from "@/modules/presentation/service";
+import { parsePdfPages } from "@/modules/documents/parse";
+import { approveDeckVersion, exportDeck, exportPdf, exportWorkbook, getStudio } from "@/modules/presentation/service";
 import { setSlidesIncluded } from "@/modules/presentation/studio";
 import { resetDatabase } from "../support/fixtures";
 
@@ -68,11 +69,12 @@ async function exported() {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load((await exportWorkbook(users.im.id, acquisitionId)).file as unknown as ArrayBuffer);
   const sheet = (n: number) => wb.getWorksheet(`Slide ${n}`)!.getSheetValues().flatMap((r) => (Array.isArray(r) ? r.map(String) : []));
-  return { deck, excel: { 19: sheet(19), 24: sheet(24) } };
+  const [, pdf19, pdf24] = await parsePdfPages((await exportPdf(users.im.id, acquisitionId)).file);
+  return { deck, excel: { 19: sheet(19), 24: sheet(24) }, pdf: { 19: pdf19, 24: pdf24 } };
 }
 
-describe("deck, Excel and envelope totals agree (milestone 8)", () => {
-  it("the plan budget adds up from the activities, and the same figure is on slide 19 in the deck and in Excel", async () => {
+describe("deck, Excel, PDF and envelope totals agree (milestone 8)", () => {
+  it("the plan budget adds up from the activities, and the same figure is on slide 19 in the deck, Excel and PDF", async () => {
     const env = (await getGrowth(users.im.id, acquisitionId)).envelope;
     const t = env.totals!;
     const activityTotal = (await db.activity.findMany({ where: { acquisitionId, removed: false } })).reduce((s, a) => s + (a.costGbp ?? 0), 0);
@@ -84,19 +86,21 @@ describe("deck, Excel and envelope totals agree (milestone 8)", () => {
     const parse = (s: string) => Number(s.replace(/[£,]/g, ""));
     expect(workstreamRows.reduce((s, r) => s + parse(r.cells[3]), 0)).toBe(t.planOneOff);
 
-    const { deck, excel } = await exported();
+    const { deck, excel, pdf } = await exported();
     expect(deck[0]).toContain(gbp(t.planOneOff));
     expect(excel[19]).toContain(gbp(t.planOneOff));
+    expect(pdf[19]).toContain(gbp(t.planOneOff));
   });
 
-  it("every line of the envelope on slide 24 matches the approved envelope, in the deck and in Excel", async () => {
+  it("every line of the envelope on slide 24 matches the approved envelope, in the deck, Excel and PDF", async () => {
     const t = (await getGrowth(users.im.id, acquisitionId)).envelope.totals!;
     const approved = await db.envelopeApproval.findFirstOrThrow({ where: { acquisitionId } });
     expect((approved.snapshot as { totals: typeof t }).totals).toEqual(t);
-    const { deck, excel } = await exported();
+    const { deck, excel, pdf } = await exported();
     for (const amount of [t.planOneOff, t.growthOneOff, t.contingency, t.totalInvestment, t.recurringCostPerYear, t.annualBenefit, t.sixMonthBenefit, t.runRateEbitda]) {
       expect(deck[1]).toContain(gbp(amount));
       expect(excel[24]).toContain(gbp(amount));
+      expect(pdf[24]).toContain(gbp(amount));
     }
   });
 

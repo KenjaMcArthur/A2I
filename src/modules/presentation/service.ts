@@ -16,6 +16,7 @@ import { buildValueSlides } from "./value-slides";
 import { buildClosingSlides, executiveSummarySlide } from "./closing-slides";
 import { getHandover } from "@/modules/planning/handover";
 import { approveDeck, loadStudio, StudioError } from "./studio";
+import { buildPdf } from "./build-pdf";
 import { buildXlsx } from "./build-xlsx";
 
 
@@ -106,6 +107,15 @@ export async function exportWorkbook(actorId: string, acquisitionId: string) {
   const file = await buildXlsx(c.slides, { codeName: c.acquisition.codeName, generatedAt: new Date(), generatedBy: c.user.name, versionLabel: c.versionLabel });
   await audit(actorId, acquisitionId, "deck.excel_exported", c);
   return { file, fileName: `${c.safeName}-deck-tables.xlsx` };
+}
+
+/** The slide tables as a PDF (decision D-27), from the same content as the PowerPoint and Excel files. */
+export async function exportPdf(actorId: string, acquisitionId: string) {
+  const c = await exportContent(actorId, acquisitionId);
+  if (c.slides.length === 0) throw new StudioError("Every slide is left out. Include at least one slide to export.");
+  const file = await buildPdf(c.slides, { codeName: c.acquisition.codeName, generatedAt: new Date(), generatedBy: c.user.name, versionLabel: c.versionLabel });
+  await audit(actorId, acquisitionId, "deck.pdf_exported", c);
+  return { file, fileName: `${c.safeName}-deck-tables.pdf` };
 }
 
 async function audit(actorId: string, acquisitionId: string, action: string, c: Awaited<ReturnType<typeof exportContent>>) {

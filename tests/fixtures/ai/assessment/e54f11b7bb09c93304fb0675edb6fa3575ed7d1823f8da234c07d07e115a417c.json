@@ -1,0 +1,181 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-cedar/05-due-diligence-summary.docx. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [],
+    "findings": [
+      {
+        "ref": "F1",
+        "workstream": "WS02",
+        "kind": "ISSUE",
+        "title": "Adjusted EBITDA adds back continuing costs",
+        "detail": "Reported EBITDA is £578,000; the £102,000 added back is expected to continue.",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "The £680,000 in the information memorandum adds back £102,000 of costs that we expect to continue."
+          }
+        ]
+      },
+      {
+        "ref": "F2",
+        "workstream": "WS11",
+        "kind": "ISSUE",
+        "title": "Retention is lower than presented",
+        "detail": "Three accountancy firms moved their clients elsewhere.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Gross revenue retention for FY2026 was 90%, not the 94% presented, because three accountancy firms moved their clients elsewhere."
+          }
+        ]
+      },
+      {
+        "ref": "F3",
+        "workstream": "WS07",
+        "kind": "GAP",
+        "title": "No security certification",
+        "detail": "A Cyber Essentials application was submitted in December 2026.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Cedarline holds no security certification."
+          }
+        ]
+      },
+      {
+        "ref": "F4",
+        "workstream": "WS03",
+        "kind": "ISSUE",
+        "title": "HMRC is reviewing the payroll software's recognition",
+        "detail": "The review follows late filings in October 2026.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "HMRC has opened a review of Cedarline Payroll's Real Time Information recognition after late filings in October 2026."
+          }
+        ]
+      },
+      {
+        "ref": "F5",
+        "workstream": "WS08",
+        "kind": "STRENGTH",
+        "title": "Payroll calculations are tested automatically",
+        "detail": "Tests run on every release.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Payroll calculations are covered by automated tests that run on every release."
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "workstream": "WS03",
+        "title": "HMRC withdraws recognition of the payroll software",
+        "description": "A review is open after late filings.",
+        "consequence": "Customers could not file payroll through Cedarline and would leave.",
+        "impacts": {
+          "financial": 5,
+          "operational": null,
+          "legal": 5,
+          "technology": null,
+          "reputation": 5,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 3,
+        "urgency": 5,
+        "confidence": "MEDIUM",
+        "mitigation": "Make continued recognition a condition of completion and review the filing process.",
+        "ownerRole": "M&A lead",
+        "findingRef": "F4",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "HMRC has opened a review of Cedarline Payroll's Real Time Information recognition"
+          }
+        ]
+      },
+      {
+        "workstream": "WS02",
+        "title": "Price is based on overstated profit",
+        "description": "Adjusted EBITDA includes £102,000 of continuing costs.",
+        "consequence": "The Buyer overpays.",
+        "impacts": {
+          "financial": 4,
+          "operational": null,
+          "legal": null,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": null
+        },
+        "likelihood": 4,
+        "urgency": 4,
+        "confidence": "MEDIUM",
+        "mitigation": "Price on reported EBITDA of £578,000.",
+        "ownerRole": "Finance lead",
+        "findingRef": "F1",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Reported EBITDA for FY2026 was £578,000"
+          }
+        ]
+      },
+      {
+        "workstream": "WS11",
+        "title": "Accountancy firms move more clients away",
+        "description": "Three firms have already moved their clients.",
+        "consequence": "Retention falls further below the thesis target.",
+        "impacts": {
+          "financial": 3,
+          "operational": null,
+          "legal": null,
+          "technology": null,
+          "reputation": null,
+          "people": null,
+          "strategic": 3
+        },
+        "likelihood": 3,
+        "urgency": 3,
+        "confidence": "MEDIUM",
+        "mitigation": "Agree an account plan for every accountancy firm before completion.",
+        "ownerRole": "Commercial lead",
+        "findingRef": "F2",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "because three accountancy firms moved their clients elsewhere."
+          }
+        ]
+      }
+    ],
+    "maturity": [
+      {
+        "workstream": "WS03",
+        "currentLevel": 1,
+        "rationale": "Compliance depends on two people and is not documented.",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "compliance depends on two people and is not documented."
+          }
+        ]
+      },
+      {
+        "workstream": "WS08",
+        "currentLevel": 3,
+        "rationale": "Payroll calculations are tested on every release.",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Payroll calculations are covered by automated tests that run on every release."
+          }
+        ]
+      }
+    ]
+  }
+}

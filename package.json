@@ -22,6 +22,7 @@
     "postinstall": "prisma generate",
     "eval:atlas": "tsx scripts/eval-atlas.ts",
     "eval:scorecard": "vitest run --config vitest.scorecard.config.ts",
+    "cedar:generate": "tsx scripts/generate-cedar-pack.ts",
     "atlas:generate": "tsx scripts/generate-atlas-im.ts && tsx scripts/generate-atlas-financials.ts && tsx scripts/generate-atlas-qa.ts && tsx scripts/generate-atlas-thesis.ts && tsx scripts/generate-atlas-dd-notes.ts && tsx scripts/generate-atlas-spa.ts && tsx scripts/generate-atlas-growth.ts",
     "demo:add-director": "tsx scripts/demo-add-director.ts"
   },

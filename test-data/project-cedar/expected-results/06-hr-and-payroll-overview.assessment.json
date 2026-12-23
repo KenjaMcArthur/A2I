@@ -1,0 +1,16 @@
+{
+  "document": "06-hr-and-payroll-overview.docx",
+  "thesisItems": 0,
+  "findings": 2,
+  "risks": [
+    {
+      "title": "Compliance lead leaves",
+      "score": 12,
+      "band": "MEDIUM",
+      "escalate": false
+    }
+  ],
+  "maturity": {
+    "WS04": 3
+  }
+}

@@ -10,7 +10,8 @@ import { uploadDocument } from "@/modules/documents/service";
 import { runExtraction } from "@/modules/knowledge-base/extraction";
 import { approveFact } from "@/modules/knowledge-base/review";
 import { addMember } from "@/modules/team/service";
-import { approveDeckVersion, exportDeck, exportWorkbook, getStudio } from "@/modules/presentation/service";
+import { parsePdfPages } from "@/modules/documents/parse";
+import { approveDeckVersion, exportDeck, exportPdf, exportWorkbook, getStudio } from "@/modules/presentation/service";
 import { setSlideTitle, setSlidesIncluded, StudioError } from "@/modules/presentation/studio";
 import { resetDatabase } from "../support/fixtures";
 
@@ -107,5 +108,17 @@ describe("Presentation Studio (milestone 7 part 2)", () => {
     expect(cells).toContain("£5,200,000");
     expect(String(wb.getWorksheet("Contents")!.getCell("A2").value)).toContain("Not an approved version");
     expect(await db.auditEvent.count({ where: { acquisitionId, action: "deck.excel_exported" } })).toBe(1);
+  });
+
+  it("exports the slide tables as a PDF with the same content, audited (milestone 8)", async () => {
+    await setSlidesIncluded(users.im.id, acquisitionId, ALL.filter((n) => n !== 5), false);
+    const { file, fileName } = await exportPdf(users.im.id, acquisitionId);
+    expect(fileName).toBe("Project-Atlas-deck-tables.pdf");
+    const pages = await parsePdfPages(file);
+    expect(pages).toHaveLength(2);
+    expect(pages[0]).toContain("Not an approved version");
+    expect(pages[1]).toContain("£5,200,000");
+    expect(await db.auditEvent.count({ where: { acquisitionId, action: "deck.pdf_exported" } })).toBe(1);
+    await expect(exportPdf(users.outsider.id, acquisitionId)).rejects.toThrow(AccessDeniedError);
   });
 });

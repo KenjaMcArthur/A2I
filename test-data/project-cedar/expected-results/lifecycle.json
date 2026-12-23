@@ -1,0 +1,12 @@
+{
+  "onHold": {
+    "date": "2027-02-02",
+    "note": "Investment committee paused the deal until HMRC completes its review",
+    "quote": "On 2 February 2027 the investment committee put Project Cedar on hold"
+  },
+  "abandoned": {
+    "date": "2027-03-12",
+    "note": "Negotiations ended: HMRC review still open and no agreement on price",
+    "quote": "On 12 March 2027 the Buyer ended negotiations for the acquisition of the Company."
+  }
+}

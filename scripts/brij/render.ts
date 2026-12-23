@@ -7,7 +7,8 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 
 export type Block = string | { bullets: string[] } | { table: string[][]; widths?: number[] };
 export type Section = { heading: string; blocks: Block[] };
-export type Doc = { file: string; title: string; subtitle: string; sections: Section[]; newPagePerSection?: boolean };
+/** `project` is the code name in the page header and footer (default "Project Brij"). */
+export type Doc = { file: string; title: string; subtitle: string; sections: Section[]; newPagePerSection?: boolean; project?: string };
 
 const NOTICE = "Entirely fictional. Synthetic test material for the A2IK proof of concept; it describes no real company or person.";
 const NAVY = "14304F";
@@ -70,7 +71,7 @@ export async function toWord(doc: Doc): Promise<Buffer> {
       sections: [
         {
           properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1300, left: 1440, right: 1440 } } },
-          headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [small("Project Brij | synthetic test document")] })] }) },
+          headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [small(`${doc.project ?? "Project Brij"} | synthetic test document`)] })] }) },
           footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [small("Page "), new TextRun({ children: [PageNumber.CURRENT], size: 16, color: "7A8898" })] })] }) },
           children,
         },
@@ -158,6 +159,6 @@ export async function toPdf(doc: Doc): Promise<Uint8Array> {
     y -= 10;
   }
   const pages = pdf.getPages();
-  pages.forEach((p, i) => p.drawText(`Project Brij | synthetic test document | page ${i + 1} of ${pages.length}`, { x: M, y: 32, size: 8, font: regular, color: rgb(0.45, 0.5, 0.58) }));
+  pages.forEach((p, i) => p.drawText(`${doc.project ?? "Project Brij"} | synthetic test document | page ${i + 1} of ${pages.length}`, { x: M, y: 32, size: 8, font: regular, color: rgb(0.45, 0.5, 0.58) }));
   return pdf.save({ useObjectStreams: false });
 }

@@ -1,0 +1,88 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-cedar/04-draft-share-purchase-agreement.docx. Prompt propose-obligations.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "obligations": [
+      {
+        "kind": "CONDITION_PRECEDENT",
+        "title": "HMRC confirms the payroll software stays recognised",
+        "detail": "For Real Time Information filing in the 2027-28 tax year.",
+        "workstream": "WS03",
+        "discretionary": false,
+        "deadlineText": "Before Completion",
+        "dueDay": -1,
+        "ownerRole": "M&A lead",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Completion is conditional on HMRC confirming that Cedarline Payroll remains recognised for Real Time Information filing for the 2027-28 tax year."
+          }
+        ]
+      },
+      {
+        "kind": "CONDITION_PRECEDENT",
+        "title": "Investor releases its security over the shares",
+        "detail": "Fenmoor Growth Partners must release its security.",
+        "workstream": "WS01",
+        "discretionary": false,
+        "deadlineText": "Before Completion",
+        "dueDay": -1,
+        "ownerRole": "Legal lead",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Completion is conditional on Fenmoor Growth Partners LP releasing its security over the Company's shares."
+          }
+        ]
+      },
+      {
+        "kind": "PRE_CLOSE",
+        "title": "No price changes without the Buyer's consent",
+        "detail": "Applies between signing and completion.",
+        "workstream": "WS10",
+        "discretionary": false,
+        "deadlineText": "Between signing and Completion",
+        "dueDay": null,
+        "ownerRole": "Integration Manager",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Between signing and Completion the Sellers shall procure that the Company does not change any customer price without the Buyer's prior written consent."
+          }
+        ]
+      },
+      {
+        "kind": "POST_CLOSE",
+        "title": "Hold a current Cyber Essentials certificate",
+        "detail": "The Company holds no certification today.",
+        "workstream": "WS07",
+        "discretionary": false,
+        "deadlineText": "Within 60 days after Completion",
+        "dueDay": 60,
+        "ownerRole": "CTO",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Within 60 days after Completion the Buyer shall procure that the Company holds a current Cyber Essentials certificate."
+          }
+        ]
+      },
+      {
+        "kind": "COMMITMENT",
+        "title": "No redundancies for six months",
+        "detail": "The Buyer must not make employees redundant in this period.",
+        "workstream": "WS04",
+        "discretionary": false,
+        "deadlineText": "First 6 months after Completion",
+        "dueDay": 180,
+        "ownerRole": "HR lead",
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "The Buyer shall ensure that no employee is made redundant in the first 6 months after Completion."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -158,8 +158,11 @@ export async function loadGateInputs(acquisitionId: string): Promise<GateInputs>
   };
 }
 
+const PAUSED_OR_CLOSED = { ON_HOLD: "on hold", ABANDONED: "abandoned", ARCHIVED: "archived" } as const;
+
 export async function getGates(actorId: string, acquisitionId: string) {
-  await requireAcquisitionAccess(actorId, acquisitionId);
+  const membership = await requireAcquisitionAccess(actorId, acquisitionId);
+  const paused = PAUSED_OR_CLOSED[membership.acquisition.stage as keyof typeof PAUSED_OR_CLOSED] ?? null;
   const [inputs, approval] = await Promise.all([
     loadGateInputs(acquisitionId),
     db.planApproval.findFirst({ where: { acquisitionId }, orderBy: { createdAt: "desc" } }),
@@ -168,7 +171,9 @@ export async function getGates(actorId: string, acquisitionId: string) {
   const approver = approval ? await db.user.findUnique({ where: { id: approval.approvedById }, select: { name: true } }) : null;
   return {
     gates,
-    readyForApproval: gates.filter((x) => x.key !== "pd-approval").every((x) => x.passed),
+    readyForApproval: !paused && gates.filter((x) => x.key !== "pd-approval").every((x) => x.passed),
+    /** "on hold", "abandoned" or "archived" while the plan can't be approved for that reason, otherwise null. */
+    paused,
     approved: gates.find((x) => x.key === "pd-approval")!.passed,
     lastApproval: approval ? { at: approval.createdAt, by: approver?.name ?? "Unknown", note: approval.note, current: inputs.approvalCurrent } : null,
   };
@@ -189,8 +194,6 @@ export async function acceptRisk(actorId: string, acquisitionId: string, riskId:
   await db.risk.update({ where: { id: riskId }, data: { acceptedById: actorId, acceptedAt: new Date(), acceptanceReason: reason.trim().slice(0, 1000) } });
   await audit(acquisitionId, actorId, "risk.accepted", "Risk", riskId, { reason: reason.slice(0, 1000) });
 }
-
-const PAUSED_OR_CLOSED = { ON_HOLD: "on hold", ABANDONED: "abandoned", ARCHIVED: "archived" } as const;
 
 /** The Portfolio Director approves the plan. Refused while any of gates 1 to 7 fails, or while the deal is paused or closed. */
 export async function approvePlan(actorId: string, acquisitionId: string, note: string) {

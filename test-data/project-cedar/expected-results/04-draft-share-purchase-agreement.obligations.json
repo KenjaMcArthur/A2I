@@ -1,0 +1,35 @@
+{
+  "document": "04-draft-share-purchase-agreement.docx",
+  "obligations": [
+    {
+      "title": "HMRC confirms the payroll software stays recognised",
+      "kind": "CONDITION_PRECEDENT",
+      "dueDay": -1,
+      "discretionary": false
+    },
+    {
+      "title": "Investor releases its security over the shares",
+      "kind": "CONDITION_PRECEDENT",
+      "dueDay": -1,
+      "discretionary": false
+    },
+    {
+      "title": "No price changes without the Buyer's consent",
+      "kind": "PRE_CLOSE",
+      "dueDay": null,
+      "discretionary": false
+    },
+    {
+      "title": "Hold a current Cyber Essentials certificate",
+      "kind": "POST_CLOSE",
+      "dueDay": 60,
+      "discretionary": false
+    },
+    {
+      "title": "No redundancies for six months",
+      "kind": "COMMITMENT",
+      "dueDay": 180,
+      "discretionary": false
+    }
+  ]
+}
