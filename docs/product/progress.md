@@ -12,7 +12,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
 | M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (comments, review requests, notifications, My actions) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
-| M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) implemented and verified in the development container (23 Dec 2026); PC test pending. Acceptance by a person and the planning time target: Not measured |
+| M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
 ## Milestone 8 part 2 report
 
@@ -49,8 +49,8 @@ reconciliation, deal lifecycle and security tests, scorecard and `tests/e2e/mile
 `tests/e2e/milestone-6a.spec.ts` (a link name made exact; it could match "Go to documents");
 `docs/testing/uat.md`, `docs/testing/results.md`.
 
-**Tests.** Container: `pnpm check` 330/330, `pnpm test:e2e` 14/14, `pnpm eval:scorecard` all targets met for Atlas,
-Brij and Cedar.
+**Tests.** Container and Kenja's PC (23 Dec 2026): `pnpm check` 330/330, `pnpm test:e2e` 14/14, `pnpm eval:scorecard`
+all targets met for Atlas, Brij and Cedar.
 
 **Acceptance against the PRD's measurable targets (section 12).** With recorded answers: extraction 95%, references
 100%, gaps 90% and no invented approved facts are met on all three cases. Formula, risk, dependency, readiness,
@@ -96,7 +96,8 @@ The alternative, checking permissions on each page separately, was rejected beca
 `tests/integration/reconciliation.test.ts`, `tests/integration/deal-lifecycle.test.ts`, `tests/scorecard/scorecard.test.ts`,
 `tests/unit/scorecard.test.ts`; `docs/testing/results.md`.
 
-**Tests.** Container: `pnpm check` 319/319, `pnpm test:e2e` 14/14, `pnpm eval:scorecard` all rows meet target.
+**Tests.** Container and Kenja's PC (23 Dec 2026): `pnpm check` 319/319, `pnpm test:e2e` 14/14, `pnpm eval:scorecard` all
+rows meet target.
 
 **Known limitations.** Live AI accuracy and planning time saving are Not measured (no paid AI; timing needs people,
 part 2). The security pack is automated tests of A2IK's own rules, not a penetration test or an independent security
