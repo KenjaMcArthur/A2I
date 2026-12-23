@@ -613,10 +613,15 @@ function ApprovalTab({ g, id, isPd }: { g: Gates; id: string; isPd: boolean }) {
             {g.lastApproval.current ? "This is the current plan." : "The plan has changed since, so it needs approving again."}
           </p>
         )}
+        {g.paused && !g.approved && (
+          <p className="mb-3 text-sm text-warning" role="status">
+            The deal is {g.paused}, so the plan can&apos;t be approved. Record the stage the deal has returned to on the Acquisition Overview first.
+          </p>
+        )}
         {g.approved ? null : isPd ? (
           <ApprovePlan acquisitionId={id} ready={g.readyForApproval} />
         ) : (
-          <p className="text-sm text-ink-muted">{g.readyForApproval ? "Ready for the Portfolio Director to approve." : "Not ready: gates 1 to 7 must pass first."}</p>
+          <p className="text-sm text-ink-muted">{g.readyForApproval ? "Ready for the Portfolio Director to approve." : g.paused ? "Not ready while the deal is paused or closed." : "Not ready: gates 1 to 7 must pass first."}</p>
         )}
       </Card>
     </>

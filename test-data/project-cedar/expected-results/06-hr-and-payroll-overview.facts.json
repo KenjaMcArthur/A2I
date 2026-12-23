@@ -1,0 +1,17 @@
+{
+  "document": "06-hr-and-payroll-overview.docx",
+  "facts": [
+    {
+      "field": "employee_count",
+      "value": 38,
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "key_person_dependency",
+      "value": "Only the CEO and the payroll compliance lead understand HMRC filing rules in depth",
+      "period": null,
+      "page": 3
+    }
+  ]
+}

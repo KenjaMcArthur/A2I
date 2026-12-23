@@ -65,6 +65,10 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
               <Download className="size-4" aria-hidden />
               Download Excel tables
             </a>
+            <a href={`/acquisitions/${id}/presentation/pdf`} download className={`${button} border border-line bg-card text-ink hover:bg-surface`}>
+              <Download className="size-4" aria-hidden />
+              Download PDF tables
+            </a>
           </div>
         </Card>
 

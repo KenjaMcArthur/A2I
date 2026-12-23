@@ -1,0 +1,119 @@
+{
+  "document": "02-information-memorandum.pdf",
+  "facts": [
+    {
+      "field": "company_name",
+      "value": "Cedarline Payroll Services Ltd",
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "founded_year",
+      "value": 2011,
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "headquarters",
+      "value": "Norwich, United Kingdom",
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "ceo_name",
+      "value": "Hannah Okoro",
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "founders",
+      "value": "Hannah Okoro",
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "ownership",
+      "value": "Hannah Okoro 70%, Fenmoor Growth Partners LP 30%",
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "employee_count",
+      "value": 41,
+      "period": null,
+      "page": 2
+    },
+    {
+      "field": "products",
+      "value": "Cedarline Payroll and Cedarline Bureau",
+      "period": null,
+      "page": 3
+    },
+    {
+      "field": "target_customers",
+      "value": "UK businesses with 5 to 250 employees and their accountancy firms",
+      "period": null,
+      "page": 3
+    },
+    {
+      "field": "customer_count",
+      "value": 1150,
+      "period": null,
+      "page": 3
+    },
+    {
+      "field": "revenue",
+      "value": 3400000,
+      "period": "FY2026",
+      "page": 4
+    },
+    {
+      "field": "revenue",
+      "value": 3100000,
+      "period": "FY2025",
+      "page": 4
+    },
+    {
+      "field": "revenue_growth_pct",
+      "value": 9.7,
+      "period": "FY2026",
+      "page": 4
+    },
+    {
+      "field": "ebitda",
+      "value": 680000,
+      "period": "FY2026",
+      "page": 4
+    },
+    {
+      "field": "ebitda_margin_pct",
+      "value": 20,
+      "period": "FY2026",
+      "page": 4
+    },
+    {
+      "field": "recurring_revenue_pct",
+      "value": 81,
+      "period": "FY2026",
+      "page": 4
+    },
+    {
+      "field": "arr",
+      "value": 2750000,
+      "period": "31 March 2026",
+      "page": 4
+    },
+    {
+      "field": "grr_pct",
+      "value": 94,
+      "period": "FY2026",
+      "page": 5
+    },
+    {
+      "field": "nrr_pct",
+      "value": 102,
+      "period": "FY2026",
+      "page": 5
+    }
+  ]
+}

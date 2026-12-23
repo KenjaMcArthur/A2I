@@ -1,0 +1,29 @@
+{
+  "document": "05-due-diligence-summary.docx",
+  "thesisItems": 0,
+  "findings": 5,
+  "risks": [
+    {
+      "title": "Price is based on overstated profit",
+      "score": 16,
+      "band": "HIGH",
+      "escalate": true
+    },
+    {
+      "title": "HMRC withdraws recognition of the payroll software",
+      "score": 15,
+      "band": "HIGH",
+      "escalate": true
+    },
+    {
+      "title": "Accountancy firms move more clients away",
+      "score": 9,
+      "band": "MEDIUM",
+      "escalate": false
+    }
+  ],
+  "maturity": {
+    "WS03": 1,
+    "WS08": 3
+  }
+}

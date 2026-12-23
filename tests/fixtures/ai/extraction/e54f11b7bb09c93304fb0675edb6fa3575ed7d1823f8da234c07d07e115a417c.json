@@ -1,0 +1,86 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-cedar/05-due-diligence-summary.docx. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "ebitda",
+        "valueText": "GBP 578,000",
+        "valueNumber": 578000,
+        "unit": "GBP",
+        "period": "FY2026",
+        "page": 2,
+        "quote": "Reported EBITDA for FY2026 was £578,000",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ebitda_margin_pct",
+        "valueText": "17%",
+        "valueNumber": 17,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 2,
+        "quote": "an EBITDA margin of 17%",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "gross_profit",
+        "valueText": "GBP 2,380,000",
+        "valueNumber": 2380000,
+        "unit": "GBP",
+        "period": "FY2026",
+        "page": 2,
+        "quote": "Gross profit for FY2026 was £2,380,000.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "grr_pct",
+        "valueText": "90%",
+        "valueNumber": 90,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 3,
+        "quote": "Gross revenue retention for FY2026 was 90%, not the 94% presented",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "logo_churn_pct",
+        "valueText": "8%",
+        "valueNumber": 8,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 3,
+        "quote": "Logo churn in FY2026 was 8%.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "top5_customer_concentration_pct",
+        "valueText": "22%",
+        "valueNumber": 22,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 3,
+        "quote": "The five largest customers provide 22% of revenue.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "security_certification",
+        "valueText": "None held; Cyber Essentials applied for in December 2026",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 4,
+        "quote": "Cedarline holds no security certification. An application for Cyber Essentials was submitted in December 2026.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": []
+  }
+}

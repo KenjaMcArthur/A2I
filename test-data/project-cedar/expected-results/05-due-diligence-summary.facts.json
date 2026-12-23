@@ -1,0 +1,47 @@
+{
+  "document": "05-due-diligence-summary.docx",
+  "facts": [
+    {
+      "field": "ebitda",
+      "value": 578000,
+      "period": "FY2026",
+      "page": 2
+    },
+    {
+      "field": "ebitda_margin_pct",
+      "value": 17,
+      "period": "FY2026",
+      "page": 2
+    },
+    {
+      "field": "gross_profit",
+      "value": 2380000,
+      "period": "FY2026",
+      "page": 2
+    },
+    {
+      "field": "grr_pct",
+      "value": 90,
+      "period": "FY2026",
+      "page": 3
+    },
+    {
+      "field": "logo_churn_pct",
+      "value": 8,
+      "period": "FY2026",
+      "page": 3
+    },
+    {
+      "field": "top5_customer_concentration_pct",
+      "value": 22,
+      "period": "FY2026",
+      "page": 3
+    },
+    {
+      "field": "security_certification",
+      "value": "None held; Cyber Essentials applied for in December 2026",
+      "period": null,
+      "page": 4
+    }
+  ]
+}

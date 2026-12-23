@@ -68,8 +68,9 @@ pnpm dev                      # open http://localhost:3000
 | `pnpm db:up` / `pnpm db:down` | Start / stop the database (your data is kept) |
 | `pnpm check` | Lint, type check, unit and integration tests |
 | `pnpm exec playwright install chromium` | One-time browser download for end-to-end tests |
-| `pnpm test:e2e` | Browser tests of the milestone 0 to 6 flows |
-| `pnpm eval:scorecard` | Free: measure Atlas and Brij against the PRD targets with the recorded answers; writes `docs/testing/results.md` |
+| `pnpm test:e2e` | Browser tests of the milestone 0 to 8 flows |
+| `pnpm eval:scorecard` | Free: measure Atlas, Brij and Cedar against the PRD targets with the recorded answers; writes `docs/testing/results.md` |
+| `pnpm cedar:generate` | Rebuild the synthetic Project Cedar documents, answer keys and recorded answers |
 | `pnpm eval:atlas` | Measure extraction accuracy on the Atlas IM with the live API (costs money); `--record` saves the answer for tests |
 | `pnpm db:studio` | Browse the database in your browser |
 

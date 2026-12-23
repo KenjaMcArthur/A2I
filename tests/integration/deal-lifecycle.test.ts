@@ -6,7 +6,7 @@ import { createAcquisition } from "@/modules/acquisitions/service";
 import { getAssessment } from "@/modules/assessment/queries";
 import { proposeFromAllDocuments } from "@/modules/assessment/proposals";
 import { uploadDocument } from "@/modules/documents/service";
-import { approvePlan } from "@/modules/planning/gates";
+import { approvePlan, getGates } from "@/modules/planning/gates";
 import { generateActivities } from "@/modules/planning/plan";
 import { changeCompletionDate, getDateChangePreview, getStageHistory, recordStage } from "@/modules/planning/stages";
 import { addMember, releaseAccess, TeamChangeRejectedError } from "@/modules/team/service";
@@ -62,6 +62,7 @@ describe("deals on hold and abandoned (milestone 8)", () => {
     for (const [stage, word] of [["ON_HOLD", "on hold"], ["ABANDONED", "abandoned"]] as const) {
       await recordStage(users.im.id, acquisitionId, { stage, occurredOn: on("2027-02-01"), note: "Paused by the investment committee" });
       await expect(approvePlan(users.pd.id, acquisitionId, "")).rejects.toThrow(`The deal is ${word}`);
+      expect(await getGates(users.pd.id, acquisitionId)).toMatchObject({ paused: word, readyForApproval: false });
       expect((await db.acquisition.findUniqueOrThrow({ where: { id: acquisitionId } })).stage).toBe(stage);
     }
     expect(await db.planApproval.count({ where: { acquisitionId } })).toBe(0);
@@ -69,6 +70,7 @@ describe("deals on hold and abandoned (milestone 8)", () => {
     // Once a person records that the deal is back on, approval follows the usual gates again.
     await recordStage(users.im.id, acquisitionId, { stage: "DUE_DILIGENCE", occurredOn: on("2027-03-01"), note: "Back on" });
     await expect(approvePlan(users.pd.id, acquisitionId, "")).rejects.toThrow(/Failing:/);
+    expect((await getGates(users.pd.id, acquisitionId)).paused).toBeNull();
   });
 
   it("a delayed closing on a paused deal is proposed, not applied, until a person accepts it", async () => {

@@ -1,0 +1,234 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-cedar/02-information-memorandum.pdf. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "company_name",
+        "valueText": "Cedarline Payroll Services Ltd",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "Cedarline Payroll Services Ltd was founded in 2011",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "founded_year",
+        "valueText": "2011",
+        "valueNumber": 2011,
+        "unit": "year",
+        "period": null,
+        "page": 2,
+        "quote": "Cedarline Payroll Services Ltd was founded in 2011",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "headquarters",
+        "valueText": "Norwich, United Kingdom",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "headquartered in Norwich, United Kingdom",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ceo_name",
+        "valueText": "Hannah Okoro",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "Hannah Okoro founded the Company and is Chief Executive Officer.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "founders",
+        "valueText": "Hannah Okoro",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "Hannah Okoro founded the Company",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ownership",
+        "valueText": "Hannah Okoro 70%, Fenmoor Growth Partners LP 30%",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 2,
+        "quote": "Hannah Okoro owns 70% of the shares and Fenmoor Growth Partners LP owns 30%.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "employee_count",
+        "valueText": "41 people",
+        "valueNumber": 41,
+        "unit": "people",
+        "period": null,
+        "page": 2,
+        "quote": "Cedarline has a team of 41 people.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "products",
+        "valueText": "Cedarline Payroll and Cedarline Bureau",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 3,
+        "quote": "Cedarline sells two products: Cedarline Payroll (cloud payroll software) and Cedarline Bureau (managed payroll for clients who outsource it).",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "target_customers",
+        "valueText": "UK businesses with 5 to 250 employees and their accountancy firms",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 3,
+        "quote": "The company's target customers are UK businesses with 5 to 250 employees and the accountancy firms that run their payroll.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "customer_count",
+        "valueText": "1150 customers",
+        "valueNumber": 1150,
+        "unit": "customers",
+        "period": null,
+        "page": 3,
+        "quote": "Cedarline serves 1,150 customers.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "revenue",
+        "valueText": "GBP 3,400,000",
+        "valueNumber": 3400000,
+        "unit": "GBP",
+        "period": "FY2026",
+        "page": 4,
+        "quote": "Revenue in FY2026 was £3.4 million",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "revenue",
+        "valueText": "GBP 3,100,000",
+        "valueNumber": 3100000,
+        "unit": "GBP",
+        "period": "FY2025",
+        "page": 4,
+        "quote": "£3.1 million in FY2025",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "revenue_growth_pct",
+        "valueText": "9.7%",
+        "valueNumber": 9.7,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 4,
+        "quote": "up 9.7% from £3.1 million in FY2025",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ebitda",
+        "valueText": "GBP 680,000",
+        "valueNumber": 680000,
+        "unit": "GBP",
+        "period": "FY2026",
+        "page": 4,
+        "quote": "Adjusted EBITDA for FY2026 was £680,000",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "ebitda_margin_pct",
+        "valueText": "20%",
+        "valueNumber": 20,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 4,
+        "quote": "an adjusted EBITDA margin of 20%",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "recurring_revenue_pct",
+        "valueText": "81%",
+        "valueNumber": 81,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 4,
+        "quote": "Recurring revenue represented 81% of FY2026 revenue.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "arr",
+        "valueText": "GBP 2,750,000",
+        "valueNumber": 2750000,
+        "unit": "GBP",
+        "period": "31 March 2026",
+        "page": 4,
+        "quote": "Annual recurring revenue was £2.75 million at 31 March 2026.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "grr_pct",
+        "valueText": "94%",
+        "valueNumber": 94,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 5,
+        "quote": "Gross revenue retention for FY2026 was 94%",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "nrr_pct",
+        "valueText": "102%",
+        "valueNumber": 102,
+        "unit": "%",
+        "period": "FY2026",
+        "page": 5,
+        "quote": "net revenue retention was 102%",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": [
+      {
+        "topic": "Gross profit",
+        "note": "The memorandum gives revenue and adjusted EBITDA but no gross profit.",
+        "page": null
+      },
+      {
+        "topic": "Customer churn and concentration",
+        "note": "No logo churn or share of revenue from the largest customers is given.",
+        "page": null
+      },
+      {
+        "topic": "Security certification",
+        "note": "The memorandum does not say whether any security certification is held.",
+        "page": null
+      }
+    ]
+  }
+}

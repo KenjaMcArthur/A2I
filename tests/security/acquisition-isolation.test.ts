@@ -22,7 +22,7 @@ import { getObligations } from "@/modules/planning/obligations";
 import { getIntegration } from "@/modules/planning/queries";
 import { getReadiness } from "@/modules/planning/readiness";
 import { getDateChangePreview, getStageHistory, recordStage } from "@/modules/planning/stages";
-import { exportDeck, exportWorkbook, getDeckPreview, getStudio } from "@/modules/presentation/service";
+import { exportDeck, exportPdf, exportWorkbook, getDeckPreview, getStudio } from "@/modules/presentation/service";
 import { setSlideTitle } from "@/modules/presentation/studio";
 import { addMember, getTeam } from "@/modules/team/service";
 import { resetDatabase } from "../support/fixtures";
@@ -75,6 +75,7 @@ const reads: Call[] = [
   ["Presentation Studio", (u, a) => getStudio(u, a)],
   ["PowerPoint export", (u, a) => exportDeck(u, a)],
   ["Excel export", (u, a) => exportWorkbook(u, a)],
+  ["PDF export", (u, a) => exportPdf(u, a)],
   ["team", (u, a) => getTeam(u, a)],
   ["decision register", (u, a) => getDecisionRegister(u, a, {})],
   ["record discussion", (u, a) => getDiscussion(u, a, "fact", factId)],

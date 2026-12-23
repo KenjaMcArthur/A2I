@@ -45,7 +45,7 @@ test("team, stage permissions, decision register and history", async ({ page }) 
   await signOut(page);
   await signIn(page, LEAD);
   await page.getByRole("link", { name: "Project Atlas Team" }).click();
-  await page.getByRole("link", { name: "Documents" }).click();
+  await page.getByRole("link", { name: "Documents", exact: true }).click();
   await expect(page.getByText("No documents yet.")).toBeVisible();
   await signOut(page);
   await signIn(page, TARGET);

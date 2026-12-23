@@ -1,0 +1,31 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-cedar/06-hr-and-payroll-overview.docx. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "facts": [
+      {
+        "fieldKey": "employee_count",
+        "valueText": "38 people",
+        "valueNumber": 38,
+        "unit": "people",
+        "period": null,
+        "page": 2,
+        "quote": "Cedarline employs 38 people.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      },
+      {
+        "fieldKey": "key_person_dependency",
+        "valueText": "Only the CEO and the payroll compliance lead understand HMRC filing rules in depth",
+        "valueNumber": null,
+        "unit": null,
+        "period": null,
+        "page": 3,
+        "quote": "Only Hannah Okoro and the payroll compliance lead, Tom Reyes, understand the HMRC filing rules in depth.",
+        "sourceType": "MANAGEMENT",
+        "confidence": "HIGH"
+      }
+    ],
+    "gapsNoticed": []
+  }
+}

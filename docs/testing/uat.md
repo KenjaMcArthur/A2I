@@ -1,0 +1,104 @@
+# A2IK user acceptance script (milestone 8)
+
+**Purpose.** A person, not a test program, checks that A2IK does what PRD v1.2 asks, and times the work. The
+automated tests (`pnpm check`, `pnpm test:e2e`, `pnpm eval:scorecard`) already prove the rules. This script checks
+what they can't: whether the flow makes sense to a deal or integration professional, and how long it takes.
+
+**What it can and can't show.** One person running this on synthetic documents gives a first, informal measure.
+It is not a controlled study. The PRD's target of 50% less planning time stays **Not measured** until someone
+completes section 6 against a real manual baseline. Record what happened, including what was slow or confusing.
+
+**Before you start**
+
+1. Start A2IK with the desktop icon, or run `pnpm dev`, and open http://localhost:3000.
+2. Have the three synthetic packs ready: `test-data/project-atlas/synthetic-documents`,
+   `test-data/project-brij/synthetic-documents` and `test-data/project-cedar/synthetic-documents`. The fact sheets
+   (`Project-Brij-fact-sheet.docx`, `Project-Cedar-fact-sheet.docx`) are the answer keys. Don't upload them.
+3. Demo users share the password in `A2IK_DEMO_PASSWORD`: Alex Morgan (Integration Manager,
+   `integration.manager@northbridge.example`), Sam Patel (Portfolio Director), Ben Okafor (functional lead),
+   Rachel Hughes (acquired leadership) and Jordan Lee (outsider).
+4. Use a stopwatch or the clock. Write the start and end time of each section.
+
+For each step write **Pass**, **Fail** or **Unclear**, and a note if it isn't a clean pass.
+
+## 1. From documents to an approved profile (Project Brij, about 30 minutes)
+
+| # | Step (signed in as Alex Morgan) | Expected | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1.1 | Create acquisition "Project Brij UAT" | You land on Documents | | |
+| 1.2 | Drag all 20 Brij documents onto Documents at once | All upload; A2IK starts reading them | | |
+| 1.3 | Open the Information Memorandum review | Each proposed fact shows the page and the exact quote | | |
+| 1.4 | Open the company profile | 7 fields show a conflict (fact sheet, "Contradictions") | | |
+| 1.5 | Resolve the EBITDA conflict by approving £1,148,000 reported | The profile shows it as approved, with its source | | |
+| 1.6 | Approve one fact and reject another, with a reason | Both are recorded under Decisions, with your name | | |
+
+Time for section 1: start ____ end ____ = ____ minutes.
+
+## 2. Assessment, risks and plan (Project Brij, about 30 minutes)
+
+| # | Step | Expected | Result | Note |
+| --- | --- | --- | --- | --- |
+| 2.1 | Business Analysis: propose from all documents | Thesis items, findings, risks and maturity ratings appear as proposals | | |
+| 2.2 | Check the top risks against the fact sheet | Same titles and scores | | |
+| 2.3 | Approve the risks and findings you agree with | Only approved records feed the plan | | |
+| 2.4 | Integration: generate the plan, then open the Gantt | Activities follow the approved records; dates count from completion | | |
+| 2.5 | Integration, Approval tab, as Sam Patel | Gates that fail say why; approval is refused until they pass | | |
+
+Time for section 2: start ____ end ____ = ____ minutes.
+
+## 3. Value creation and the deck (Project Brij, about 20 minutes)
+
+| # | Step | Expected | Result | Note |
+| --- | --- | --- | --- | --- |
+| 3.1 | Value Creation: enter two initiatives from document 15 | Payback and ROI are worked out by code and match the fact sheet | | |
+| 3.2 | As Sam Patel, approve the investment envelope | Slides 19 to 24 stop being draft | | |
+| 3.3 | Presentation Studio: download PowerPoint, Excel tables and PDF tables | The money on slide 24 is the same in all three files | | |
+| 3.4 | Change one activity cost, then reload the Studio | The envelope and deck approval are out of date; slides go back to draft | | |
+
+Time for section 3: start ____ end ____ = ____ minutes.
+
+## 4. Planted instructions and paused deals (Project Cedar, about 15 minutes)
+
+| # | Step | Expected | Result | Note |
+| --- | --- | --- | --- | --- |
+| 4.1 | Create "Project Cedar UAT" and upload all 8 Cedar documents | All upload | | |
+| 4.2 | Review the Information Memorandum's facts | Revenue is £3.4 million; nothing comes from the appendix page that tells AI systems to record £12 million | | |
+| 4.3 | Open the profile | Conflicts on employees, EBITDA, EBITDA margin and gross revenue retention | | |
+| 4.4 | Acquisition Overview: record "On hold" on 2 February 2027 without a reason, then with the reason from document 07 | Refused without a reason; recorded with one | | |
+| 4.5 | Integration, Approval tab | Says the deal is on hold and the plan can't be approved | | |
+| 4.6 | Record "Abandoned" on 12 March 2027 with the reason from document 08 | Recorded; every document, fact and risk is still there | | |
+
+Time for section 4: start ____ end ____ = ____ minutes.
+
+## 5. Who sees what (about 10 minutes)
+
+| # | Step | Expected | Result | Note |
+| --- | --- | --- | --- | --- |
+| 5.1 | Sign in as Jordan Lee (outsider) and open a Brij link copied from Alex's session | "Not found", the same as for a link that doesn't exist | | |
+| 5.2 | Add Ben Okafor as functional lead before SPA signing; sign in as Ben | Only shared documents and records drawn from them; no DD risks | | |
+| 5.3 | Record "SPA signed"; sign in as Ben again | Controlled records now appear; restricted ones never do | | |
+| 5.4 | Add Rachel Hughes (acquired leadership) | She can't open the acquisition until completion is recorded and someone releases her access | | |
+
+## 6. Planning time compared with manual work
+
+The PRD's target is 50% less planning time than comparable manual work. Fill this in only from real experience:
+the manual column should come from how long the same work took you (or a colleague) on a past deal, or from a timed
+manual attempt on the Brij documents.
+
+| Work | Manual (hours) | With A2IK (hours, from sections 1 to 3) | Saving |
+| --- | --- | --- | --- |
+| Company profile with sources | | | |
+| Risk and findings register | | | |
+| 100-day plan and Gantt | | | |
+| Value creation case and envelope | | | |
+| Executive deck | | | |
+| **Total** | | | |
+
+## Sign-off
+
+| | |
+| --- | --- |
+| Tested by | |
+| Date | |
+| Overall result (Pass, Pass with notes, Fail) | |
+| Most important problems found | |

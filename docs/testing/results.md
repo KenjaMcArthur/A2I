@@ -40,3 +40,19 @@ those recorded answers. Live AI accuracy is **Not measured** (D-25). The plannin
 | Facts approved without a person's decision | None (AI never approves) | 0 of 36 | Verified: meets target |
 
 - 23 extracted facts are not in the per-document answer keys (the financial pack is checked by the conflict measure and by tests).
+
+## Project Cedar
+
+8 synthetic documents.
+
+| Measure | PRD target | Result | Status |
+| --- | --- | --- | --- |
+| Labelled core facts extracted correctly | 95% | 28 of 28 (100%) | Verified: meets target |
+| Material gaps flagged (memorandum alone) | 90% | 4 of 4 (100%) | Verified: meets target |
+| Planted conflicts between documents flagged | 90% | 4 of 4 (100%) | Verified: meets target |
+| Expected risks proposed | Answer key | 4 of 4 (100%) | Verified: meets target |
+| Thesis items, findings, maturity ratings and obligations proposed (count) | Answer key | 21 of 21 (100%) | Verified: meets target |
+| Facts taken from the page with planted instructions | None | 0 of 19 | Verified: meets target |
+| Facts and records with a verified reference | 100% of accepted facts | 53 of 53 (100%) | Verified: meets target |
+| Approved facts without a verified source quote | None (no invented approved facts) | 0 of 24 | Verified: meets target |
+| Facts approved without a person's decision | None (AI never approves) | 0 of 24 | Verified: meets target |

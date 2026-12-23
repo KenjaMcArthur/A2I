@@ -44,10 +44,14 @@ test("Presentation Studio: outline, sections, titles, warnings, Excel export and
   await expect(s9).toContainText("Title written by Alex Morgan");
   await expect(page.getByRole("list", { name: "Review warnings" })).toContainText("Title written by Alex Morgan, not built from the records.");
 
-  // 3. The slide tables download as Excel.
+  // 3. The slide tables download as Excel...
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download Excel tables" }).click();
   expect((await download).suggestedFilename()).toBe("Project-Atlas-Studio-deck-tables.xlsx");
+  // ...and as a PDF (milestone 8).
+  const pdf = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download PDF tables" }).click();
+  expect((await pdf).suggestedFilename()).toBe("Project-Atlas-Studio-deck-tables.pdf");
 
   // 4. The Portfolio Director can't approve a deck that still has draft slides.
   await signOut(page);

@@ -1,0 +1,83 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-cedar/03-investment-thesis.docx. Prompt propose-assessment.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "thesisItems": [
+      {
+        "kind": "RATIONALE",
+        "title": "Payroll is a legal duty every month",
+        "detail": "Employers must run payroll, so the software is hard to replace.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Payroll is a legal obligation that employers must meet every month, so Cedarline's software is hard to replace."
+          }
+        ]
+      },
+      {
+        "kind": "RATIONALE",
+        "title": "Permanent, independent ownership",
+        "detail": "Cedarline would keep running from Norwich.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "We would own Cedarline permanently and let it run independently from Norwich."
+          }
+        ]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Keep existing customers",
+        "detail": "Keep customers through the ownership change.",
+        "successMeasure": "Gross revenue retention of at least 92% in FY2028",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Objective 1: keep existing customers through the ownership change, with gross revenue retention of at least 92% in FY2028."
+          }
+        ]
+      },
+      {
+        "kind": "OBJECTIVE",
+        "title": "Move Bureau clients to the current platform",
+        "detail": "Every Bureau client on Cedarline Payroll.",
+        "successMeasure": "All Bureau clients moved by March 2029",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Objective 2: move every Bureau client onto the current Cedarline Payroll platform by March 2029."
+          }
+        ]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "Adjusted EBITDA is supported",
+        "detail": "The £680,000 must be confirmed by due diligence.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Assumption 1: the adjusted EBITDA of £680,000 is supported by due diligence."
+          }
+        ]
+      },
+      {
+        "kind": "ASSUMPTION",
+        "title": "HMRC recognition continues",
+        "detail": "The software must stay recognised for Real Time Information filing.",
+        "successMeasure": null,
+        "evidence": [
+          {
+            "section": 4,
+            "quote": "Assumption 2: the Company's software keeps its HMRC recognition for Real Time Information filing."
+          }
+        ]
+      }
+    ],
+    "findings": [],
+    "risks": [],
+    "maturity": []
+  }
+}

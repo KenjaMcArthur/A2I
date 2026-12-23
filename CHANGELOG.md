@@ -1,5 +1,13 @@
 # Changelog
 
+## Milestone 8 part 2: third case, PDF export and acceptance script (23 Dec 2026)
+
+- **Project Cedar:** a third synthetic case (8 documents) with a page of planted instructions, and a deal that goes on hold and is then abandoned. The scorecard now covers Atlas, Brij and Cedar.
+- **PDF tables:** download the slide tables as a PDF from the Presentation Studio.
+- **Gantt sheets:** the Excel export shades the weeks each activity or initiative runs in.
+- **Paused deals:** the Approval tab says when the plan can't be approved because the deal is on hold, abandoned or archived.
+- **Acceptance script:** `docs/testing/uat.md`, for a person to check the product and time the work.
+
 ## Milestone 8 part 1: measured results and hardening (23 Dec 2026)
 
 - **Results scorecard:** `pnpm eval:scorecard` measures Atlas and Brij against the PRD targets for free and writes `docs/testing/results.md`. It says plainly what is not measured (live AI accuracy, time saved).
