@@ -16,19 +16,18 @@ test("upload the Atlas IM, extract facts, review them, and see the approved prof
   await page.getByLabel("Code name").fill("Project Atlas Walkthrough");
   await page.getByLabel("Sector").fill("HR & Payroll Software");
   await page.getByRole("button", { name: "Create acquisition" }).click();
-  await expect(page.getByRole("heading", { name: "Acquisition Overview" })).toBeVisible();
-  await expect(page.getByText("No approved facts yet")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
 
-  // 2. Upload the synthetic Information Memorandum.
-  await page.getByRole("link", { name: "Go to documents" }).click();
+  // 2. Upload the synthetic Information Memorandum. It is read straight away (recorded AI response in tests).
   await page.getByLabel("Document title").fill("Information Memorandum");
   await page.getByLabel(/PDF, Word or Excel file/).setInputFiles(IM);
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.getByText('Uploaded "Information Memorandum".')).toBeVisible();
   await expect(page.getByText("02-information-memorandum.pdf · 8 pages")).toBeVisible();
 
-  // 3. Extract facts (recorded AI response in tests). Nothing is approved automatically.
-  await page.getByRole("button", { name: "Extract facts" }).click();
+  // 3. The page says what's next: review the facts found. Nothing is approved automatically.
+  await expect(page.getByText(/facts are waiting for your review in 1 document/)).toBeVisible();
+  await page.getByRole("link", { name: /^Review Information Memorandum \(\d+\)/ }).click();
   await expect(page.getByRole("heading", { name: "Information Memorandum" })).toBeVisible();
   const awaiting = page.getByText("Awaiting review", { exact: true }).first();
   await expect(awaiting).toBeVisible();

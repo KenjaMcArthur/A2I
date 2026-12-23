@@ -1,5 +1,12 @@
 # Changelog
 
+## Smoother flow from upload to review (22 Dec 2026)
+
+- Creating an acquisition opens its Documents page, since uploading is the next step.
+- Each uploaded document is read straight away (AI extraction, or code for the Excel template). There's no "Extract facts" press per document. A document with no recorded AI answer is still stored, and the results say so.
+- The Documents page has a "Next steps" box: how many facts are waiting for review, a button to the next document to review, and "Read all documents" for any not yet read. Each document shows "N to review" or "All N reviewed".
+- The review screen names the next document. Once every fact in a document is reviewed, it offers "Next: <document>".
+
 ## Drag and drop on the Documents page (22 Dec 2026)
 
 - Files can be dragged from File Explorer onto the drop area. They fill the file box as if chosen there; press Upload to send them. Each file is still checked on its own.

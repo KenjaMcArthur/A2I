@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,10 +8,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { RUN_STATUS_LABELS } from "@/lib/labels";
 import { EDITOR_ROLES } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
-import { chunkNoun, isSpreadsheet, listDocuments } from "@/modules/documents/service";
+import { chunkNoun, getReviewCounts, isSpreadsheet, listDocuments } from "@/modules/documents/service";
 import { loadAcquisitionForPage } from "../data";
 import { UploadForm } from "./upload-form";
 import { ExtractButton } from "./extract-button";
+import { ExtractAllButton } from "./extract-all-button";
 
 export default function DocumentsPage({ params }: PageProps<"/acquisitions/[id]/documents">) {
   return (
@@ -27,8 +28,15 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { acquisition, role } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
-  const documents = await listDocuments(user.id, id);
+  const [documents, counts] = await Promise.all([listDocuments(user.id, id), getReviewCounts(user.id, id)]);
   const canEdit = EDITOR_ROLES.includes(role);
+
+  // What to do next: read the documents that haven't been read, then review what was found.
+  const unread = documents.filter((d) => d.versions[0] && !d.versions[0].runs.some((r) => r.status === "SUCCEEDED"));
+  const toReview = documents
+    .map((d) => ({ title: d.title, versionId: d.versions[0]?.id, count: counts.get(d.versions[0]?.id ?? "")?.toReview ?? 0 }))
+    .filter((d) => d.count > 0);
+  const factsToReview = toReview.reduce((sum, d) => sum + d.count, 0);
 
   return (
     <>
@@ -41,22 +49,65 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
         {canEdit && (
           <Card>
             <SectionTitle
-              title="Upload a document"
-              description="PDF and Word documents, or Excel in the A2IK financial data template. Use synthetic or authorised public documents only, never real deal material."
+              title="Upload documents"
+              description="PDF and Word documents, or Excel in the A2IK financial data template. Each one is read as soon as it's uploaded. Use synthetic or authorised public documents only, never real deal material."
             />
             <UploadForm acquisitionId={id} />
+          </Card>
+        )}
+
+        {documents.length > 0 && (
+          <Card>
+            <SectionTitle title="Next steps" />
+            <div className="flex flex-col gap-4">
+              {toReview.length > 0 ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-[15px] text-ink">
+                    <strong>{factsToReview}</strong> {factsToReview === 1 ? "fact is" : "facts are"} waiting for your review in{" "}
+                    {toReview.length} {toReview.length === 1 ? "document" : "documents"}. Check each against its source, then approve or reject it.
+                  </p>
+                  <ButtonLink href={`/acquisitions/${id}/documents/${toReview[0].versionId}`}>
+                    Review {toReview[0].title} ({toReview[0].count})
+                    <ArrowRight className="size-4" aria-hidden />
+                  </ButtonLink>
+                </div>
+              ) : (
+                unread.length < documents.length && (
+                  <p className="flex items-center gap-2 text-[15px] text-good">
+                    <CheckCircle2 className="size-4" aria-hidden /> Every fact found so far has been reviewed.
+                  </p>
+                )
+              )}
+              {unread.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <p className="text-[15px] text-ink-muted">
+                    {unread.length} {unread.length === 1 ? "document hasn't" : "documents haven't"} been read yet.
+                  </p>
+                  {canEdit && (
+                    <ExtractAllButton
+                      acquisitionId={id}
+                      documents={unread.map((d) => ({ versionId: d.versions[0].id, title: d.title }))}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
           </Card>
         )}
 
         <Card>
           <SectionTitle title="Document library" description={`${documents.length} document${documents.length === 1 ? "" : "s"}`} />
           {documents.length === 0 ? (
-            <p className="text-[15px] text-ink-muted">No documents yet. Start with the Information Memorandum.</p>
+            <p className="text-[15px] text-ink-muted">
+              No documents yet. Upload everything you have for this acquisition above: A2IK reads each document as it arrives
+              and proposes facts, with the exact quote they came from, for you to approve.
+            </p>
           ) : (
             <ul className="divide-y divide-line">
               {documents.map((doc) => {
                 const version = doc.versions[0];
                 const run = version?.runs[0];
+                const count = counts.get(version.id);
                 return (
                   <li key={doc.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                     <div className="flex min-w-0 items-start gap-3">
@@ -75,6 +126,8 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                           ) : (
                             <Badge>Not extracted yet</Badge>
                           )}
+                          {count && count.toReview > 0 && <Badge tone="warning">{count.toReview} to review</Badge>}
+                          {count && count.toReview === 0 && <Badge tone="good">All {count.total} reviewed</Badge>}
                         </div>
                         {run?.status === "FAILED" && run.error && (
                           <p className="mt-1 text-xs text-critical">Last run failed: {run.error}</p>
@@ -83,7 +136,9 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                     </div>
                     <div className="flex items-start gap-3">
                       {run?.status === "SUCCEEDED" && (
-                        <ButtonLink href={`/acquisitions/${id}/documents/${version.id}`}>Review facts</ButtonLink>
+                        <ButtonLink href={`/acquisitions/${id}/documents/${version.id}`} variant={count?.toReview ? "primary" : "secondary"}>
+                          {count?.toReview ? `Review ${count.toReview} ${count.toReview === 1 ? "fact" : "facts"}` : "Review facts"}
+                        </ButtonLink>
                       )}
                       {canEdit && (
                         <ExtractButton acquisitionId={id} versionId={version.id} again={run?.status === "SUCCEEDED"} spreadsheet={isSpreadsheet(version)} />

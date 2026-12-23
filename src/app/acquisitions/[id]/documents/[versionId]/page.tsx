@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, CheckCircle2, CircleHelp, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, CircleHelp, XCircle } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CONFIDENCE_LABELS, FACT_STATUS_LABELS, SOURCE_TYPE_LABELS } from "@/lib/labels";
 import { EDITOR_ROLES } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
-import { chunkNoun, getVersionForReview } from "@/modules/documents/service";
+import { chunkNoun, getReviewCounts, getVersionForReview, listDocuments } from "@/modules/documents/service";
+import { ButtonLink } from "@/components/ui/button";
 import { listFactsForVersion, type VersionFact } from "@/modules/knowledge-base/queries";
 import { getProfile } from "@/modules/knowledge-base/profile";
 import { highlightSegments } from "@/modules/knowledge-base/quote";
@@ -36,7 +37,16 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
   const version = await getVersionForReview(user.id, id, versionId);
   if (!version) notFound();
 
-  const [facts, profile] = await Promise.all([listFactsForVersion(user.id, id, versionId), getProfile(user.id, id)]);
+  const [facts, profile, documents, counts] = await Promise.all([
+    listFactsForVersion(user.id, id, versionId),
+    getProfile(user.id, id),
+    listDocuments(user.id, id),
+    getReviewCounts(user.id, id),
+  ]);
+  // The next document with facts still waiting, so the person can go straight on to it.
+  const next = documents
+    .map((d) => ({ title: d.title, versionId: d.versions[0]?.id ?? "", count: counts.get(d.versions[0]?.id ?? "")?.toReview ?? 0 }))
+    .find((d) => d.count > 0 && d.versionId !== versionId);
   const canEdit = EDITOR_ROLES.includes(role);
   const run = version.runs.find((r) => r.status === "SUCCEEDED");
   const conflictSlots = new Set(profile.fields.flatMap((f) => f.conflictSlots));
@@ -90,6 +100,33 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
             </Card>
           ))}
         </div>
+
+        {run && count("PROPOSED") === 0 && (
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <p className="flex items-center gap-2 text-[15px] text-good">
+              <CheckCircle2 className="size-4" aria-hidden /> Every fact in this document has been reviewed.
+            </p>
+            {next ? (
+              <ButtonLink href={`/acquisitions/${id}/documents/${next.versionId}`}>
+                Next: {next.title} ({next.count} to review)
+                <ArrowRight className="size-4" aria-hidden />
+              </ButtonLink>
+            ) : (
+              <ButtonLink href={`/acquisitions/${id}`} variant="secondary">
+                No other document is waiting: see the company profile
+                <ArrowRight className="size-4" aria-hidden />
+              </ButtonLink>
+            )}
+          </Card>
+        )}
+        {run && count("PROPOSED") > 0 && next && (
+          <p className="text-sm text-ink-muted">
+            After this one:{" "}
+            <Link href={`/acquisitions/${id}/documents/${next.versionId}`} className="text-teal-700 underline">
+              {next.title} ({next.count} to review)
+            </Link>
+          </p>
+        )}
 
         {!run && (
           <Card>
