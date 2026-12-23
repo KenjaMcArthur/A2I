@@ -15,6 +15,8 @@ import { getRoadmap } from "@/modules/growth/roadmap";
 import { buildValueSlides } from "./value-slides";
 import { buildClosingSlides, executiveSummarySlide } from "./closing-slides";
 import { getHandover } from "@/modules/planning/handover";
+import { approveDeck, loadStudio, StudioError } from "./studio";
+import { buildXlsx } from "./build-xlsx";
 
 
 /** Slide content for the Presentation Studio preview and the export (approved records only), in slide order. */
@@ -67,24 +69,54 @@ export async function getDeckPreview(actorId: string, acquisitionId: string) {
   return [executiveSummarySlide(slides), ...slides].sort((a, b) => a.number - b.number);
 }
 
+/** The Studio: code-built slides with people's titles and choices, warnings and the approval state. */
+export async function getStudio(actorId: string, acquisitionId: string) {
+  return loadStudio(actorId, acquisitionId, () => getDeckPreview(actorId, acquisitionId));
+}
+
+export async function approveDeckVersion(actorId: string, acquisitionId: string, note: string) {
+  return approveDeck(actorId, acquisitionId, note, () => getDeckPreview(actorId, acquisitionId));
+}
+
+/** What goes into an export: the included slides, and a label that says whether they match the approved version. */
+async function exportContent(actorId: string, acquisitionId: string) {
+  const acquisition = (await requireAcquisitionAccess(actorId, acquisitionId)).acquisition;
+  const user = await db.user.findUniqueOrThrow({ where: { id: actorId } });
+  const studio = await getStudio(actorId, acquisitionId);
+  const slides = studio.slides.filter((s) => s.included);
+  const matches = studio.approval?.current === true;
+  const versionLabel = matches ? `Approved version ${studio.approval!.version}` : "Not an approved version";
+  const safeName = acquisition.codeName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return { acquisition, user, slides, hash: studio.hash, matches, approvedVersion: matches ? studio.approval!.version : null, versionLabel, safeName };
+}
+
 /** Build the PowerPoint file. Any member may export; every export is recorded in the audit log. */
 export async function exportDeck(actorId: string, acquisitionId: string) {
-  const { acquisition, user } = await requireAcquisitionAccess(actorId, acquisitionId).then(async (m) => ({
-    acquisition: m.acquisition,
-    user: await db.user.findUniqueOrThrow({ where: { id: actorId } }),
-  }));
-  const slides = await getDeckPreview(actorId, acquisitionId);
-  const file = await buildPptx(slides, { codeName: acquisition.codeName, generatedAt: new Date(), generatedBy: user.name });
+  const c = await exportContent(actorId, acquisitionId);
+  if (c.slides.length === 0) throw new StudioError("Every slide is left out. Include at least one slide to export.");
+  const file = await buildPptx(c.slides, { codeName: c.acquisition.codeName, generatedAt: new Date(), generatedBy: c.user.name, versionLabel: c.versionLabel });
+  await audit(actorId, acquisitionId, "deck.exported", c);
+  return { file, fileName: `${c.safeName}-executive-deck.pptx` };
+}
+
+/** The slide tables as an Excel workbook (decision D-23), from the same content as the PowerPoint. */
+export async function exportWorkbook(actorId: string, acquisitionId: string) {
+  const c = await exportContent(actorId, acquisitionId);
+  if (c.slides.length === 0) throw new StudioError("Every slide is left out. Include at least one slide to export.");
+  const file = await buildXlsx(c.slides, { codeName: c.acquisition.codeName, generatedAt: new Date(), generatedBy: c.user.name, versionLabel: c.versionLabel });
+  await audit(actorId, acquisitionId, "deck.excel_exported", c);
+  return { file, fileName: `${c.safeName}-deck-tables.xlsx` };
+}
+
+async function audit(actorId: string, acquisitionId: string, action: string, c: Awaited<ReturnType<typeof exportContent>>) {
   await db.auditEvent.create({
     data: {
       acquisitionId,
       actorId,
-      action: "deck.exported",
+      action,
       entityType: "Acquisition",
       entityId: acquisitionId,
-      after: { deckVersion: DECK_VERSION, slides: slides.map((s) => ({ number: s.number, draft: s.isDraft })) },
+      after: { deckVersion: DECK_VERSION, hash: c.hash, approvedVersion: c.approvedVersion, slides: c.slides.map((s) => ({ number: s.number, draft: s.isDraft })) },
     },
   });
-  const safeName = acquisition.codeName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return { file, fileName: `${safeName}-executive-deck.pptx` };
 }

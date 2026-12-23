@@ -11,8 +11,46 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M4 Integration plan | Mandate, TOM, Day 1, 100-day plan | Part 1 (mandate, operating model, 100-day plan, Gantt) verified in the development container and on Kenja's PC (21 Dec 2026). Part 2 (obligations, Day 1, deal stages, handover, approval gates, slides) verified in the development container and on Kenja's PC (21 Dec 2026) |
 | M5 Growth and economics | Six-month plan, scenarios, returns | Part 1 (opportunities, three-scenario business cases, prioritisation, overlaps, investment envelope, cost and resource gate) verified in the development container (21 Dec 2026) and on Kenja's PC (22 Dec 2026), merged. Part 2 (six-month roadmap, thesis coverage, slides 19 to 24) verified in the development container and on Kenja's PC (22 Dec 2026) |
 | M6 Collaboration and governance | Multi-person review | Part 1 (team page, stage permissions, decision register, history) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (comments, review requests, notifications, My actions) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
-| M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container (23 Dec 2026); PC check pending. Part 2 (Studio controls and Excel export) Proposed |
+| M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container (23 Dec 2026); PC check pending |
 | M8 Hardening | Measured results against PRD targets | Proposed |
+
+## Milestone 7 part 2 report
+
+**Objective.** The Studio interaction from the PRD: outline, section selection, editable titles, review warnings, an
+approved deck version that exports reconcile against, and a second export format (D-20, D-23).
+
+**What was built**
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Outline of all 27 slides in the PRD's six sections, with links to each slide | Verified | e2e |
+| Leave out or include a slide or a whole section; exports contain only included slides; audited | Verified | integration test, e2e |
+| Reword a slide title (Integration Manager or Portfolio Director); the slide, the warnings and the speaker notes say who wrote it and keep the built title; reset to the built title; audited | Verified | unit and integration tests, e2e |
+| Review warnings: draft slides with how many items are missing, written titles, slides left out | Verified | unit tests, e2e |
+| Portfolio Director approves a deck version; refused while an included slide is draft; any later change to records, titles or choices makes it out of date; exports are stamped "Approved version N" or "Not an approved version" and the audit records the fingerprint | Verified | unit and integration tests, e2e (refusal) |
+| Excel export of the slide tables: a Contents sheet and one sheet per exported slide, same content as the deck; audited | Verified | integration test, e2e (download) |
+
+**Technical explanation.** People's choices are stored per slide (`DeckSlideSetting`) and applied on top of the
+code-built slides, so nobody can change what a slide says, only its title and whether it is exported. The approval
+(`DeckApproval`) stores a fingerprint (SHA-256) of exactly what an export would contain; each export recomputes it and
+compares, which is how "approved exports must reconcile" is checked without keeping copies of files. The alternative,
+storing a frozen copy of the deck, was rejected: it would drift from the records and need its own permissions. The
+Excel file is built with ExcelJS (already a dependency) from the same slide content as the PowerPoint.
+
+**Files.** Migration `presentation_studio`; `src/modules/presentation/studio.ts`, `build-xlsx.ts`, `actions.ts`;
+`service.ts` (exports, approval); `build-pptx.ts` (version stamp in the footer); Studio page and `studio-controls.tsx`;
+route `presentation/workbook`; tests `tests/unit/studio.test.ts`, `tests/integration/studio.test.ts`,
+`tests/e2e/milestone-7.spec.ts`.
+
+**Tests.** Container: `pnpm check` 231/231, `pnpm test:e2e` 14/14. A successful approval is tested at integration
+level; the browser test checks the refusal, because approving every record for a whole slide through the browser
+would make the test very long.
+
+**Known limitations.** No PDF or separate Gantt file yet (D-23, milestone 8). No "regenerate this section" button:
+slides are always rebuilt from the records when the page opens, and no AI writes slide text (D-11). Audience and
+branding settings are not built; who sees what still follows document permissions (milestone 6).
+
+**Next.** Milestone 8: hardening and measured results against the PRD targets (needs a plan).
 
 ## Milestone 7 part 1 report
 

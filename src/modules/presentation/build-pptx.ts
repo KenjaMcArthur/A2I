@@ -16,7 +16,8 @@ const CRITICAL = "B91C1C";
 const GOOD = "15803D";
 const FONT = "Calibri";
 
-type DeckInfo = { codeName: string; generatedAt: Date; generatedBy: string };
+/** versionLabel: "Approved version 2" or "Not an approved version" (milestone 7 part 2). */
+type DeckInfo = { codeName: string; generatedAt: Date; generatedBy: string; versionLabel?: string };
 
 function header(slide: PptxGenJS.Slide, content: SlideContent, info: DeckInfo) {
   slide.background = { color: "FFFFFF" };
@@ -32,7 +33,7 @@ function header(slide: PptxGenJS.Slide, content: SlideContent, info: DeckInfo) {
     });
   }
   slide.addText(
-    `Synthetic data · Approved records only · ${DECK_VERSION} · Generated ${info.generatedAt.toISOString().slice(0, 10)} by ${info.generatedBy}`,
+    `Synthetic data · Approved records only · ${DECK_VERSION}${info.versionLabel ? ` · ${info.versionLabel}` : ""} · Generated ${info.generatedAt.toISOString().slice(0, 10)} by ${info.generatedBy}`,
     { x: 0.5, y: 7.05, w: 12.3, h: 0.3, fontFace: FONT, fontSize: 8, color: MUTED },
   );
 }
