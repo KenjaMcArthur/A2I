@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
@@ -34,4 +34,10 @@ export async function readStoredFile(storagePath: string): Promise<Buffer> {
   // storagePath is always a bare file name we generated; refuse anything else.
   if (!/^[a-f0-9]{64}\.[a-z]+$/.test(storagePath)) throw new Error("Invalid storage path");
   return readFile(path.join(/*turbopackIgnore: true*/ STORAGE_DIR, storagePath));
+}
+
+/** Remove a stored file (used when its acquisition is deleted and no other document still uses it). */
+export async function deleteStoredFile(storagePath: string): Promise<void> {
+  if (!/^[a-f0-9]{64}\.[a-z]+$/.test(storagePath)) throw new Error("Invalid storage path");
+  await rm(path.join(/*turbopackIgnore: true*/ STORAGE_DIR, storagePath), { force: true });
 }
