@@ -20,14 +20,14 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 | Capability | Status | Evidence |
 | --- | --- | --- |
-| 88 questions (18 critical) across all 16 workstreams | Verified (container) | unit tests |
-| Due diligence tab lists every workstream; each opens and closes | Verified (container) | e2e milestone 3 |
-| "Add missing questions" on deals started earlier: adds only what is missing, keeps answers, editors only | Verified (container) | integration test |
-| New critical questions block the first approval gate until closed | Verified (container) | integration test |
-| Slide 10 fits 16 workstreams above its footnote | Verified (container) | row count by integration test; fit checked by eye |
+| 88 questions (18 critical) across all 16 workstreams | Verified | unit tests |
+| Due diligence tab lists every workstream; each opens and closes | Verified | e2e milestone 3 |
+| "Add missing questions" on deals started earlier: adds only what is missing, keeps answers, editors only | Verified | integration test |
+| New critical questions block the first approval gate until closed | Verified | integration test |
+| Slide 10 fits 16 workstreams above its footnote | Verified | row count by integration test; fit checked by eye |
 
 **Tests performed** (29 Dec 2026, development container): 340 unit, integration and security tests, 14 end-to-end tests, lint,
-type check and the results scorecard all pass. Not yet run on Kenja's PC.
+type check and the results scorecard all pass. Also on Kenja's PC the same day: 340 and 14, all passed.
 
 **Known limitations.** People type the answers; A2IK doesn't draft them. Questions can't be sent outside the app. No legal,
 tax or accounting specialist has reviewed the questions. Deals started earlier keep their old wording for the first 35.
