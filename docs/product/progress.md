@@ -14,6 +14,20 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Documents page layout (29 Dec 2026)
+
+**Objective.** Once a deal has documents, put the library beside Next steps and move the upload box to the right (Kenja's request).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| With documents: library on the left; Next steps and "Upload more documents" on the right | Verified | e2e test (checks positions on screen) |
+| Without documents: the upload box stays at the top | Verified | e2e test |
+
+**Tests performed** (29 Dec 2026, development container): 400 unit, integration and security tests, 15 end-to-end tests, lint
+and type check all pass. Also on Kenja's PC the same day: 400 and 15, all passed.
+
+**Known limitations.** Windows narrower than 1280 pixels show one column: Next steps, upload, then the library.
+
 ## Fuller financial picture, part 2: adjustments and debt-like items (29 Dec 2026)
 
 **Objective.** Show why reported and adjusted EBITDA differ, and what a buyer may treat as debt (FR-06, D-30).

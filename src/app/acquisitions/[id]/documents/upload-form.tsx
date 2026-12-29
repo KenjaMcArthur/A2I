@@ -19,8 +19,9 @@ type Result = { file: string; error?: string; message?: string; readError?: stri
  * are ready to review without pressing "Extract facts" on each one. A document that can't be read is still kept.
  * Files can also be dragged onto the drop area: they are put into the file box, exactly as if chosen with
  * "Choose files", and the person still presses Upload (so they can check the selection or add a title first).
+ * `narrow` stacks the fields in one column, for the right-hand side of the page.
  */
-export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
+export function UploadForm({ acquisitionId, narrow = false }: { acquisitionId: string; narrow?: boolean }) {
   const [count, setCount] = useState(0);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [results, setResults] = useState<Result[]>([]);
@@ -87,7 +88,7 @@ export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
   const refused = results.length - uploaded;
   const unread = results.filter((r) => r.readError).length;
   return (
-    <form onSubmit={submit} className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+    <form onSubmit={submit} className={narrow ? "grid grid-cols-[minmax(0,1fr)] gap-4" : "grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end"}>
       <div>
         <label htmlFor="title" className="block text-sm font-medium text-ink">
           Document title
@@ -131,7 +132,7 @@ export function UploadForm({ acquisitionId }: { acquisitionId: string }) {
         <Upload className="size-4" aria-hidden />
         {pending ? `Uploading and reading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : count > 1 ? `Upload ${count} files` : "Upload"}
       </Button>
-      <div className="md:col-span-3" aria-live="polite">
+      <div className={narrow ? "min-w-0 break-words" : "md:col-span-3"} aria-live="polite">
         {results.length > 1 && !pending && (
           <p className={`mb-1 text-sm font-medium ${refused || unread ? "text-warning" : "text-good"}`}>
             {uploaded} of {results.length} files uploaded{refused ? `; ${refused} refused` : ""}
