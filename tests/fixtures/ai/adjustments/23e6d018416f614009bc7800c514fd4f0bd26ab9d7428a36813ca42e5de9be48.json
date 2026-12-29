@@ -1,0 +1,92 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/09-financial-due-diligence.docx. Prompt propose-adjustments.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "items": [
+      {
+        "kind": "ADJUSTMENT",
+        "title": "Founder pay above market rate",
+        "period": "FY2026",
+        "sellersAmount": 96000,
+        "supportedAmount": 50000,
+        "reason": "Replacement cost for two directors is higher than the sellers assume.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Founder pay above market rate £96,000 £50,000 Replacement cost for two directors is higher than the sellers assume"
+          }
+        ]
+      },
+      {
+        "kind": "ADJUSTMENT",
+        "title": "One-off legal costs",
+        "period": "FY2026",
+        "sellersAmount": 60000,
+        "supportedAmount": 60000,
+        "reason": "Supported by invoices.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "One-off legal costs £60,000 £60,000 Supported by invoices"
+          }
+        ]
+      },
+      {
+        "kind": "ADJUSTMENT",
+        "title": "Cloud migration costs treated as one-off",
+        "period": "FY2026",
+        "sellersAmount": 90000,
+        "supportedAmount": 0,
+        "reason": "Migration will continue for years, so this is a running cost.",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Cloud migration costs treated as one-off £90,000 £0 Migration will continue for years, so this is a running cost"
+          }
+        ]
+      },
+      {
+        "kind": "DEBT_LIKE",
+        "title": "Corporation tax",
+        "period": "FY2026",
+        "sellersAmount": null,
+        "supportedAmount": 112000,
+        "reason": "Diligence proposes treating this as debt.",
+        "evidence": [
+          {
+            "section": 6,
+            "quote": "corporation tax of £112,000, office repair obligations of £45,000 and unpaid holiday of £38,000"
+          }
+        ]
+      },
+      {
+        "kind": "DEBT_LIKE",
+        "title": "Office repair obligations",
+        "period": "FY2026",
+        "sellersAmount": null,
+        "supportedAmount": 45000,
+        "reason": "Diligence proposes treating this as debt.",
+        "evidence": [
+          {
+            "section": 6,
+            "quote": "corporation tax of £112,000, office repair obligations of £45,000 and unpaid holiday of £38,000"
+          }
+        ]
+      },
+      {
+        "kind": "DEBT_LIKE",
+        "title": "Unpaid holiday",
+        "period": "FY2026",
+        "sellersAmount": null,
+        "supportedAmount": 38000,
+        "reason": "Diligence proposes treating this as debt.",
+        "evidence": [
+          {
+            "section": 6,
+            "quote": "corporation tax of £112,000, office repair obligations of £45,000 and unpaid holiday of £38,000"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -90,6 +90,7 @@ model Acquisition {
   tomDecisions       TomDecision[]
   activities         Activity[]
   obligations        Obligation[]
+  financialItems     FinancialItem[]
   readinessItems     ReadinessItem[]
   stageEvents        StageEvent[]
   dateChanges        PlanDateChange[]
@@ -224,6 +225,7 @@ model ExtractionRun {
   risks            Risk[]
   maturity         MaturityAssessment[]
   obligations      Obligation[]
+  financialItems   FinancialItem[]
 }
 
 /// A value for one profile field. Starts PROPOSED (by AI or a person); only a person can approve it.
@@ -418,23 +420,25 @@ model MaturityAssessment {
 /// An exact quote from a document chunk that supports a thesis item, finding, risk or maturity rating.
 /// Exactly one of the owner links is set. quoteVerified is set by code, never by the AI.
 model Citation {
-  id            String              @id @default(cuid())
-  chunkId       String
-  chunk         DocumentChunk       @relation(fields: [chunkId], references: [id], onDelete: Cascade)
-  quote         String
-  quoteVerified Boolean
-  thesisItemId  String?
-  thesisItem    ThesisItem?         @relation(fields: [thesisItemId], references: [id], onDelete: Cascade)
-  findingId     String?
-  finding       Finding?            @relation(fields: [findingId], references: [id], onDelete: Cascade)
-  riskId        String?
-  risk          Risk?               @relation(fields: [riskId], references: [id], onDelete: Cascade)
-  maturityId    String?
-  maturity      MaturityAssessment? @relation(fields: [maturityId], references: [id], onDelete: Cascade)
-  obligationId  String?
-  obligation    Obligation?         @relation(fields: [obligationId], references: [id], onDelete: Cascade)
-  opportunityId String?
-  opportunity   Opportunity?        @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  id              String              @id @default(cuid())
+  chunkId         String
+  chunk           DocumentChunk       @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+  quote           String
+  quoteVerified   Boolean
+  thesisItemId    String?
+  thesisItem      ThesisItem?         @relation(fields: [thesisItemId], references: [id], onDelete: Cascade)
+  findingId       String?
+  finding         Finding?            @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  riskId          String?
+  risk            Risk?               @relation(fields: [riskId], references: [id], onDelete: Cascade)
+  maturityId      String?
+  maturity        MaturityAssessment? @relation(fields: [maturityId], references: [id], onDelete: Cascade)
+  obligationId    String?
+  obligation      Obligation?         @relation(fields: [obligationId], references: [id], onDelete: Cascade)
+  opportunityId   String?
+  opportunity     Opportunity?        @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  financialItemId String?
+  financialItem   FinancialItem?      @relation(fields: [financialItemId], references: [id], onDelete: Cascade)
 }
 
 // ---------------------------------------------------------------------------
@@ -559,6 +563,39 @@ model Obligation {
   reviewedAt     DateTime?
   createdAt      DateTime       @default(now())
   citations      Citation[]
+
+  @@index([acquisitionId])
+}
+
+enum FinancialItemKind {
+  ADJUSTMENT
+  DEBT_LIKE
+}
+
+/// One adjustment to reported EBITDA, or one item to treat as debt (FR-06, D-30). Starts PROPOSED, from a document
+/// or added by a person; only a person approves it. Totals are worked out by code from approved items.
+model FinancialItem {
+  id              String            @id @default(cuid())
+  acquisitionId   String
+  acquisition     Acquisition       @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  kind            FinancialItemKind
+  title           String
+  period          String
+  /// What the sellers claim, or null if they make no claim (debt-like items, or an adjustment diligence added).
+  sellersAmount   Decimal?          @db.Decimal(18, 2)
+  /// What diligence supports. Zero means the claim is real but not accepted.
+  supportedAmount Decimal           @db.Decimal(18, 2)
+  reason          String
+  status          FactStatus        @default(PROPOSED)
+  /// Why a person changed an amount when approving, or rejected it.
+  reviewNote      String?
+  /// Null when a person added the item by hand.
+  runId           String?
+  run             ExtractionRun?    @relation(fields: [runId], references: [id], onDelete: SetNull)
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  citations       Citation[]
 
   @@index([acquisitionId])
 }

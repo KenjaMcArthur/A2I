@@ -10,6 +10,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { extractionOutputSchema } from "@/ai/prompts/extract-company-profile.v2";
 import { assessmentOutputSchema } from "@/ai/prompts/propose-assessment.v1";
+import { adjustmentsOutputSchema } from "@/ai/prompts/propose-adjustments.v1";
 import { obligationsOutputSchema } from "@/ai/prompts/propose-obligations.v1";
 import { compareRisks, scoreRisk } from "@/modules/assessment/scoring";
 import { parsePdfPages } from "@/modules/documents/parse";
@@ -17,7 +18,7 @@ import { textFingerprint } from "@/modules/documents/storage";
 import { parseWordSections } from "@/modules/documents/word";
 import { revenueToEbitda, summariseCase } from "@/modules/finance";
 import { quoteAppearsIn } from "@/modules/knowledge-base/quote";
-import { ASSESSMENT, EXTRACTION, GROWTH, OBLIGATIONS } from "./brij/answers";
+import { ADJUSTMENTS, ASSESSMENT, EXTRACTION, GROWTH, OBLIGATIONS } from "./brij/answers";
 import { DOCUMENTS } from "./brij/documents";
 import { CONFLICTS, factSheet, type Totals } from "./brij/fact-sheet";
 import { STATEMENT_FACTS } from "./brij/statement-facts";
@@ -137,6 +138,14 @@ async function main() {
       const label = { CONDITION_PRECEDENT: "Condition", PRE_CLOSE: "Before completion", POST_CLOSE: "After completion", COMMITMENT: "Commitment" };
       totals.obligations.push(...o.map((x) => ({ title: x.title, kind: label[x.kind], day: x.day, optional: x.optional ?? false })));
       save(keys, doc.file.replace(/\.\w+$/, ".obligations.json"), json({ document: doc.file, obligations: output.obligations.map((x) => ({ title: x.title, kind: x.kind, dueDay: x.dueDay, discretionary: x.discretionary })) }));
+    }
+
+    const adjustments = ADJUSTMENTS[doc.file];
+    if (adjustments) {
+      const output = adjustmentsOutputSchema.parse({ items: adjustments.map((x) => ({ kind: x.kind, title: x.title, period: "FY2026", sellersAmount: x.sellers, supportedAmount: x.supported, reason: x.reason, evidence: evidence(x.quote) })) });
+      saveRecording("adjustments", doc.file, chunks, "propose-adjustments.v1", output);
+      // Totals are the ones printed in the document, not worked out here.
+      save(keys, doc.file.replace(/\.\w+$/, ".adjustments.json"), json({ document: doc.file, items: output.items.map((x) => ({ kind: x.kind, title: x.title, sellers: x.sellersAmount, supported: x.supportedAmount })), stated: { sellersAdjustedEbitda: 1_394_000, supportedAdjustedEbitda: 1_258_000, netCashAfterDebtLike: 435_400 } }));
     }
 
     if (doc.file.startsWith("15-")) {

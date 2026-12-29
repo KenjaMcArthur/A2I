@@ -43,6 +43,28 @@ test("the balance sheet and cash flow are read by code and reach the Financials 
   await expect(page.getByTestId("financial-cash_conversion_pct").getByText("Proposed")).toHaveCount(0);
   await expect(page.getByTestId("financial-notes")).toContainText("£728,000");
 
+  // Part 2: the due diligence report proposes adjustments; a person approves one and adds one by hand.
+  await page.getByLabel("Document to read").selectOption({ label: "09-financial-due-diligence" });
+  await page.getByRole("button", { name: "Propose adjustments" }).click();
+  await expect(page.getByText("6 items proposed. Review each one.")).toBeVisible();
+  await page.getByRole("button", { name: "Approve One-off legal costs" }).click();
+  await expect(page.getByTestId("adjustment-total").first()).toContainText("£1,208,000");
+  await expect(page.getByTestId("adjustment-total").first()).toContainText("£50,000 more than these items add up to");
+
+  await page.getByRole("button", { name: "Add one by hand" }).click();
+  const form = page.getByRole("form", { name: "Add an item by hand" });
+  await form.getByLabel("Name").fill("Capitalised development");
+  await form.getByLabel("Supported amount").fill("-420,000");
+  await form.getByLabel("Reason").fill("Treat as a running cost");
+  await form.getByLabel("Document it comes from").selectOption({ label: "09-financial-due-diligence" });
+  await form.getByLabel(/Exact words/).fill("The Company capitalised some development cost");
+  await form.getByRole("button", { name: "Add as a proposal" }).click();
+  await expect(form.getByRole("alert")).toContainText("weren't found in that document");
+  await expect(form.getByLabel("Name")).toHaveValue("Capitalised development");
+  await form.getByLabel(/Exact words/).fill("The Company capitalised £420,000 of development cost in FY2026.");
+  await form.getByRole("button", { name: "Add as a proposal" }).click();
+  await expect(page.getByTestId("adjustment").filter({ hasText: "Added by hand" })).toContainText("-£420,000");
+
   await page.getByRole("navigation").getByRole("link", { name: "Presentation Studio" }).click();
   await expect(page.getByTestId("slide-5")).toContainText("Supported adjusted EBITDA");
   await expect(page.getByTestId("slide-5")).toContainText("£630,400");

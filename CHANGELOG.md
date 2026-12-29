@@ -1,5 +1,11 @@
 # Changelog
 
+## Fuller financial picture, part 2: adjustments and debt-like items (29 Dec 2026)
+
+- **Why adjusted EBITDA differs:** the Financials tab lists each adjustment with the sellers' amount, the supported amount, the reason and an exact quote. Debt-like items work the same way.
+- **You decide:** approve, correct with a reason, reject, take back an approval, or add an item by hand.
+- **Totals by code:** adjusted EBITDA and net cash after debt-like items use approved items only. A2IK says so when a total differs from the one a document states.
+
 ## Fuller financial picture, part 1: the accounts (29 Dec 2026)
 
 - **Balance sheet and cash flow:** a workbook with these sheets is now read by code, with checks that the totals add up and agree with each other.
