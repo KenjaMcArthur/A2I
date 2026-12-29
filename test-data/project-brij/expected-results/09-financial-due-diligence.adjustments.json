@@ -1,0 +1,46 @@
+{
+  "document": "09-financial-due-diligence.docx",
+  "items": [
+    {
+      "kind": "ADJUSTMENT",
+      "title": "Founder pay above market rate",
+      "sellers": 96000,
+      "supported": 50000
+    },
+    {
+      "kind": "ADJUSTMENT",
+      "title": "One-off legal costs",
+      "sellers": 60000,
+      "supported": 60000
+    },
+    {
+      "kind": "ADJUSTMENT",
+      "title": "Cloud migration costs treated as one-off",
+      "sellers": 90000,
+      "supported": 0
+    },
+    {
+      "kind": "DEBT_LIKE",
+      "title": "Corporation tax",
+      "sellers": null,
+      "supported": 112000
+    },
+    {
+      "kind": "DEBT_LIKE",
+      "title": "Office repair obligations",
+      "sellers": null,
+      "supported": 45000
+    },
+    {
+      "kind": "DEBT_LIKE",
+      "title": "Unpaid holiday",
+      "sellers": null,
+      "supported": 38000
+    }
+  ],
+  "stated": {
+    "sellersAdjustedEbitda": 1394000,
+    "supportedAdjustedEbitda": 1258000,
+    "netCashAfterDebtLike": 435400
+  }
+}

@@ -14,6 +14,25 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Fuller financial picture, part 2: adjustments and debt-like items (29 Dec 2026)
+
+**Objective.** Show why reported and adjusted EBITDA differ, and what a buyer may treat as debt (FR-06, D-30).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| A document proposes adjustments and debt-like items; code checks each quote and that it holds the amounts | Verified | integration tests, with a recorded AI answer |
+| A person approves, corrects (with a reason), rejects or takes back an approval; every decision is audited | Verified | integration and e2e tests |
+| Adding an item by hand, with a quote code finds in the document | Verified | integration and e2e tests |
+| Totals by code from approved items, compared with the totals the documents state | Verified | unit and integration tests against the Brij answer key |
+| Hidden from people who may not see the source document | Verified | integration test |
+
+**Tests performed** (29 Dec 2026, development container): 400 unit, integration and security tests, 15 end-to-end tests,
+lint, type check and the results scorecard all pass. Also on Kenja's PC the same day: 400 and 15, all passed.
+
+**Known limitations.** Only Brij document 09 has a recorded answer; other reports need items added by hand. Real AI accuracy is
+Not measured. An item's year, name and sellers' amount can't be edited: reject it and add it again. The deck shows the approved
+adjusted EBITDA, not the list of adjustments. No accountant has reviewed the definitions.
+
 ## Fuller financial picture, part 1: the accounts (29 Dec 2026)
 
 **Objective.** Close gaps 2 and 3 from the M&A book review: cash, debt, working capital and the quality of the EBITDA figure (FR-06, D-30).
@@ -29,10 +48,10 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Slide 5 adds a row only once approved and never becomes a draft because of it | Verified | integration test; layout checked by eye |
 
 **Tests performed** (29 Dec 2026, development container): 375 unit, integration and security tests, 15 end-to-end tests,
-lint, type check and the results scorecard all pass. Kenja's PC: pending.
+lint, type check and the results scorecard all pass. Also on Kenja's PC the same day: 375 and 15, all passed.
 
 **Known limitations.** Only this workbook layout is read. Row names must match. Deals read earlier keep their old EBITDA
-fields until the document is read again. Part 2 (adjustments and debt-like items) is Proposed.
+fields until the document is read again.
 
 ## Due diligence questions for all workstreams (29 Dec 2026)
 

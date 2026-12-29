@@ -244,3 +244,18 @@ export const GROWTH: { typeKey: string; title: string; benefitType: "REVENUE" | 
   { typeKey: "GRW-MODERNISE", title: "Create a dedicated migration team", benefitType: "REVENUE", target: "Classic customers", quote: "A dedicated migration team would protect about £90,000 a year of Classic revenue that would otherwise be lost.", cases: { DOWNSIDE: [110_000, 6, 40_000, 45_000, 4, 12], BASE: [110_000, 6, 40_000, 90_000, 4, 12], UPSIDE: [110_000, 6, 40_000, 130_000, 4, 12] } },
   { typeKey: "GRW-COST", title: "Buy hardware through the group", benefitType: "COST_SAVING", target: "Hardware purchases", quote: "Buying through the group could save 5%, or £36,000 a year.", cases: { DOWNSIDE: [10_000, 1, 0, 21_600, 3, 0], BASE: [10_000, 1, 0, 36_000, 3, 0], UPSIDE: [10_000, 1, 0, 57_600, 3, 0] } },
 ];
+
+type AdjustmentAnswer = { kind: "ADJUSTMENT" | "DEBT_LIKE"; title: string; sellers: number | null; supported: number; reason: string; quote: string };
+const DEBT_QUOTE = "corporation tax of £112,000, office repair obligations of £45,000 and unpaid holiday of £38,000";
+const DEBT_REASON = "Diligence proposes treating this as debt.";
+
+export const ADJUSTMENTS: Record<string, AdjustmentAnswer[]> = {
+  "09-financial-due-diligence.docx": [
+    { kind: "ADJUSTMENT", title: "Founder pay above market rate", sellers: 96_000, supported: 50_000, reason: "Replacement cost for two directors is higher than the sellers assume.", quote: "Founder pay above market rate £96,000 £50,000 Replacement cost for two directors is higher than the sellers assume" },
+    { kind: "ADJUSTMENT", title: "One-off legal costs", sellers: 60_000, supported: 60_000, reason: "Supported by invoices.", quote: "One-off legal costs £60,000 £60,000 Supported by invoices" },
+    { kind: "ADJUSTMENT", title: "Cloud migration costs treated as one-off", sellers: 90_000, supported: 0, reason: "Migration will continue for years, so this is a running cost.", quote: "Cloud migration costs treated as one-off £90,000 £0 Migration will continue for years, so this is a running cost" },
+    { kind: "DEBT_LIKE", title: "Corporation tax", sellers: null, supported: 112_000, reason: DEBT_REASON, quote: DEBT_QUOTE },
+    { kind: "DEBT_LIKE", title: "Office repair obligations", sellers: null, supported: 45_000, reason: DEBT_REASON, quote: DEBT_QUOTE },
+    { kind: "DEBT_LIKE", title: "Unpaid holiday", sellers: null, supported: 38_000, reason: DEBT_REASON, quote: DEBT_QUOTE },
+  ],
+};

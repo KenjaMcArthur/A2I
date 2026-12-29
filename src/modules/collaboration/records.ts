@@ -16,6 +16,7 @@ export const RECORD_TYPES = {
   finding: { entityType: "Finding", label: "Finding", controlled: true },
   activity: { entityType: "Activity", label: "Plan activity", controlled: false },
   obligation: { entityType: "Obligation", label: "Obligation", controlled: true },
+  adjustment: { entityType: "FinancialItem", label: "Adjustment or debt-like item", controlled: true },
   opportunity: { entityType: "Opportunity", label: "Growth initiative", controlled: false },
 } as const;
 export type RecordType = keyof typeof RECORD_TYPES;
@@ -73,6 +74,10 @@ export async function findRecord(acquisitionId: string, type: RecordType, id: st
     case "obligation": {
       const o = await db.obligation.findFirst({ where: { id, acquisitionId, ...citationsVisibleTo(levels) } });
       return o && { type, id, title: o.title, whereHref: `${base}/analysis?tab=obligations`, whereLabel: "Open Obligations" };
+    }
+    case "adjustment": {
+      const i = await db.financialItem.findFirst({ where: { id, acquisitionId, ...citationsVisibleTo(levels) } });
+      return i && { type, id, title: i.title, whereHref: `${base}/analysis?tab=financials`, whereLabel: "Open Financials" };
     }
     case "opportunity": {
       const o = await db.opportunity.findFirst({ where: { id, acquisitionId, ...citationsVisibleTo(levels) } });

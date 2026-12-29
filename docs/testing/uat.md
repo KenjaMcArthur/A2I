@@ -45,6 +45,7 @@ Time for section 1: start ____ end ____ = ____ minutes.
 | 2.4 | Integration: generate the plan, then open the Gantt | Activities follow the approved records; dates count from completion | | |
 | 2.5 | Business Analysis, Due diligence: start the questionnaires and open two workstreams | 88 questions across 16 workstreams, 18 of them critical; the Approval tab lists the open critical ones | | |
 | 2.6 | Integration, Approval tab, as Sam Patel | Gates that fail say why; approval is refused until they pass | | |
+| 2.7 | Business Analysis, Financials: approve FY2026 reported EBITDA, both adjusted EBITDA figures and net cash on their documents, propose adjustments from document 09, then approve all six | Adjusted EBITDA is £1,258,000 (supported) and £1,394,000 (sellers), both the same as stated; net cash after debt-like items is £435,400 | | |
 
 Time for section 2: start ____ end ____ = ____ minutes.
 
