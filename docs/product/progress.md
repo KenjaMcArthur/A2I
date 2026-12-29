@@ -24,7 +24,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Without documents: the upload box stays at the top | Verified | e2e test |
 
 **Tests performed** (29 Dec 2026, development container): 400 unit, integration and security tests, 15 end-to-end tests, lint
-and type check all pass.
+and type check all pass. Also on Kenja's PC the same day: 400 and 15, all passed.
 
 **Known limitations.** Windows narrower than 1280 pixels show one column: Next steps, upload, then the library.
 
