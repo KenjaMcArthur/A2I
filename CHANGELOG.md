@@ -1,5 +1,15 @@
 # Changelog
 
+## Fuller financial picture, part 1: the accounts (29 Dec 2026)
+
+- **Balance sheet and cash flow:** a workbook with these sheets is now read by code, with checks that the totals add up and agree with each other.
+- **Financials tab in Business Analysis:** profit, cash and balance sheet by year, with working capital, net cash and cash conversion.
+- **Three EBITDA figures:** reported, the sellers' adjusted and the adjusted figure diligence supports are separate, so they no longer show as a conflict.
+- **Slide 5:** also shows supported adjusted EBITDA, cash conversion, working capital and net cash once you approve them.
+- **Slide 5 title fix:** if this year's growth isn't approved, the title no longer borrows last year's.
+- **Audited or not, by year:** one unaudited year no longer marks every year as unaudited.
+- **Deals you already started:** read the document again to get the new fields. Figures you already approved stay as they are.
+
 ## Due diligence questions for all workstreams (29 Dec 2026)
 
 - **88 questions:** every one of the 16 workstreams now has due diligence questions (it was 35 questions across four). 18 are critical and must be closed before the plan can be approved.

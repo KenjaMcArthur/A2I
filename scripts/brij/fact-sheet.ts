@@ -15,8 +15,6 @@ export type Totals = {
 export const CONFLICTS: { field: string; label: string; values: string; answer: string }[] = [
   { field: "employee_count", label: "Employees", values: "78 (02) or 74 (19)", answer: "74 employees. 78 includes four contractors, as the CEO confirms in 14." },
   { field: "revenue_growth_pct", label: "Revenue growth, FY2026", values: "10% (02) or 9.6% (05)", answer: "9.6%. The Information Memorandum rounds up." },
-  { field: "ebitda", label: "EBITDA, FY2026", values: "£1,394,000 (02), £1,148,000 (05) or £1,258,000 (09)", answer: "£1,148,000 is reported. £1,258,000 is the adjusted figure diligence supports." },
-  { field: "ebitda_margin_pct", label: "EBITDA margin, FY2026", values: "17% (02) or 14% (05)", answer: "14% on reported EBITDA." },
   { field: "recurring_revenue_pct", label: "Recurring revenue share, FY2026", values: "78% (02) or 72% (05 and 09)", answer: "72%. Card payment commission is not contracted." },
   { field: "nrr_pct", label: "Net revenue retention, FY2026", values: "104% (02) or 101% (05 and 10)", answer: "101%. The 104% leaves out the food hall customer that left." },
   { field: "security_certification", label: "Security certification", values: "Held (14) or expired (18)", answer: "Expired on 14 October 2026." },
@@ -41,17 +39,19 @@ export function factSheet(t: Totals): Doc {
       { heading: "2. The true numbers", blocks: [
         "The financial year ends on 30 June. FY2024 and FY2025 are audited; FY2026 is not.",
         { table: [["Measure", "FY2024", "FY2025", "FY2026"], ["Revenue", "£6,900,000", "£7,480,000", "£8,200,000"], ["Revenue growth", "-", "8.4%", "9.6%"], ["Gross profit", "£4,209,000", "£4,675,000", "£5,248,000"], ["EBITDA, reported", "£759,000", "£972,400", "£1,148,000"], ["EBITDA margin", "11%", "13%", "14%"], ["Recurring revenue share", "68%", "70%", "72%"]], widths: [3, 2, 2, 2] },
+        "FY2026 has three EBITDA figures, and they are different facts, not a conflict: £1,148,000 reported (05), £1,394,000 adjusted by the sellers (02) and £1,258,000 adjusted and supported by diligence (09). The headline is the reported figure.",
+        { table: [["Cash and balance sheet (06)", "FY2024", "FY2025", "FY2026"], ["Working capital, including deferred income", "-£875,000", "-£920,000", "-£890,000"], ["Cash from operations, before tax", "-", "£1,017,400", "£1,118,000"], ["Development and equipment spending", "-", "£395,000", "£510,000"], ["Cash left after spending", "-", "£622,400", "£608,000"], ["Cash conversion before spending", "-", "104.6%", "97.4%"], ["Cash conversion after spending", "-", "64%", "53%"], ["Net cash", "£132,000", "£421,400", "£630,400"]], widths: [3, 2, 2, 2] },
         { table: [["Measure at 30 June 2026", "Value", "How it is worked out"], ["Customers", "640", "628 at the start, 46 left, 58 joined"], ["Annual recurring revenue", "£6,120,000", "Total of the customer schedule"], ["Gross revenue retention", "89%", "4,895,000 / 5,500,000"], ["Net revenue retention", "101%", "5,555,000 / 5,500,000"], ["Customer churn", "7.3%", "46 / 628"], ["Top five customers", "21.3%", "1,301,000 / 6,120,000"], ["Customers on Larder Cloud", "62%", "397 / 640"], ["Employees", "74", "Excludes four contractors"]], widths: [3, 2, 4] },
       ] },
       { heading: "3. Documents and what the app should do", blocks: [
         "Facts come from Extract facts on the document. Assessment items come from Propose from documents in Business Analysis. Obligations come from the Obligations section there. A dash means that the app has nothing to propose from that document.",
         { table: [["Document", "Facts", "Assessment items", "Obligations", "Why it is in the pack"], ...t.documents.map((d) => [d.file, d.facts === null ? "-" : String(d.facts), d.assessment || "-", d.obligations === null ? "-" : String(d.obligations), d.use])], widths: [3.6, 0.9, 2.5, 1.5, 3.6] },
-        "Workbooks 06, 07, 08 and 17 can be uploaded and searched. The app will decline to extract facts from them because it reads only its own financial template, which is workbook 05.",
+        "Workbooks 05 and 06 are read by code. Workbooks 07, 08 and 17 can be uploaded and searched, but the app will decline to extract facts from them because it doesn't know their layout.",
       ] },
       { heading: "4. Contradictions to find", blocks: [
-        "After you extract facts from every document that supports it, the profile should flag exactly these seven conflicts. Document numbers are in brackets.",
+        "After you extract facts from every document that supports it, the profile should flag exactly these five conflicts. Document numbers are in brackets.",
         { table: [["Field", "What the documents say", "Right answer"], ...CONFLICTS.map((c) => [c.label, c.values, c.answer])], widths: [2.4, 3.2, 4] },
-        "No required field should be missing. From the Information Memorandum alone, five are: gross profit, gross revenue retention, customer churn, top five customers' share and security certification.",
+        "No required field should be missing. From the Information Memorandum alone, seven are: reported EBITDA and its margin (it gives only adjusted figures), gross profit, gross revenue retention, customer churn, top five customers' share and security certification.",
       ] },
       { heading: "5. Thesis assumptions against the evidence", blocks: [
         { table: [["The thesis assumes (03)", "The evidence shows", "Where"], ["Adjusted EBITDA of £1,394,000", "£1,258,000 is supported", "09"], ["Both founders stay for 24 months", "The CTO expects to leave after nine; the draft agreement says 12", "14, 04"], ["Classic migration takes 18 months", "About four years at the current rate: 243 customers left, 60 moved a year", "12"], ["Tarnbrook owns its intellectual property", "No signed transfer for the allergen engine", "11"], ["Net revenue retention is 104%", "101% when every customer is counted", "05, 10"]], widths: [3, 4.4, 1.2] },

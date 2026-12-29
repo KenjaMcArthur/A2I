@@ -8,12 +8,14 @@ import {
   SYSTEM_PROMPT,
   buildUserPrompt,
   extractionOutputSchema,
-} from "@/ai/prompts/extract-company-profile.v1";
+} from "@/ai/prompts/extract-company-profile.v2";
 import { CATALOGUE_VERSION, getField } from "@/modules/profile-fields/catalogue";
 import { isSpreadsheet } from "@/modules/documents/service";
 import { textFingerprint } from "@/modules/documents/storage";
 import { quoteAppearsIn } from "./quote";
-import { readFinancialTemplate, TEMPLATE_VERSION, type ProposedFact } from "./financial-template";
+import { compareEbitda, isFinancialStatements, readFinancialStatements, STATEMENTS_VERSION } from "./financial-statements";
+import { readFinancialTemplate, TEMPLATE_VERSION } from "./financial-template";
+import type { ProposedFact } from "./workbook";
 
 export class ExtractionNotFoundError extends Error {}
 
@@ -30,8 +32,8 @@ type Outcome = {
  * Turn one document version into PROPOSED facts. Nothing is approved here, ever.
  *
  * - PDFs: the AI provider reads the pages and proposes facts with a page and an exact quote.
- * - Excel workbooks in the A2IK financial template: ordinary code reads the cells (no AI), and the
- *   financial engine calculates ratios.
+ * - Excel workbooks in a known layout (the A2IK financial template, or a balance sheet and cash flow):
+ *   ordinary code reads the cells (no AI), and the financial engine calculates ratios.
  *
  * Either way, every fact is then checked by code: known field? quote really in the cited chunk?
  * Facts with an unknown field or page are dropped (and counted). Facts whose quote can't be found are
@@ -47,6 +49,7 @@ export async function runExtraction(actorId: string, acquisitionId: string, vers
   if (!version) throw new ExtractionNotFoundError("Document not found.");
 
   const spreadsheet = isSpreadsheet(version);
+  const statements = spreadsheet && isFinancialStatements(version.chunks);
   const ai = spreadsheet ? null : (provider ?? getProvider());
   const run = await db.extractionRun.create({
     data: {
@@ -54,7 +57,7 @@ export async function runExtraction(actorId: string, acquisitionId: string, vers
       versionId,
       provider: ai ? ai.name : "spreadsheet-template",
       model: ai ? ai.model : "none (read by code)",
-      promptVersion: ai ? PROMPT_VERSION : TEMPLATE_VERSION,
+      promptVersion: ai ? PROMPT_VERSION : statements ? STATEMENTS_VERSION : TEMPLATE_VERSION,
       catalogueVersion: CATALOGUE_VERSION,
       startedById: actorId,
     },
@@ -89,7 +92,11 @@ export async function runExtraction(actorId: string, acquisitionId: string, vers
         dropped,
       };
     } else {
-      const result = readFinancialTemplate(version.chunks);
+      const result = statements ? readFinancialStatements(version.chunks) : readFinancialTemplate(version.chunks);
+      if (statements) {
+        const reported = await db.fact.findMany({ where: { acquisitionId, fieldKey: "ebitda", status: { in: ["PROPOSED", "APPROVED"] }, valueNumber: { not: null } }, select: { period: true, valueNumber: true } });
+        result.checks.push(...compareEbitda(result.facts, reported.map((r) => ({ period: r.period, value: Number(r.valueNumber) }))));
+      }
       outcome = { facts: result.facts, notes: result.checks, model: "none (read by code)", inputTokens: null, outputTokens: null, dropped: 0 };
     }
 

@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-cedar/02-information-memorandum.pdf. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-cedar/02-information-memorandum.pdf. Prompt extract-company-profile.v2. Proposals for people to review.",
   "model": "recorded-fixture",
   "output": {
     "facts": [
@@ -147,7 +147,7 @@
         "confidence": "HIGH"
       },
       {
-        "fieldKey": "ebitda",
+        "fieldKey": "ebitda_sellers_adjusted",
         "valueText": "GBP 680,000",
         "valueNumber": 680000,
         "unit": "GBP",
@@ -158,7 +158,7 @@
         "confidence": "HIGH"
       },
       {
-        "fieldKey": "ebitda_margin_pct",
+        "fieldKey": "ebitda_sellers_margin_pct",
         "valueText": "20%",
         "valueNumber": 20,
         "unit": "%",

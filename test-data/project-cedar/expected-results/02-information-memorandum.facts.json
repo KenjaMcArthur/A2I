@@ -80,13 +80,13 @@
       "page": 4
     },
     {
-      "field": "ebitda",
+      "field": "ebitda_sellers_adjusted",
       "value": 680000,
       "period": "FY2026",
       "page": 4
     },
     {
-      "field": "ebitda_margin_pct",
+      "field": "ebitda_sellers_margin_pct",
       "value": 20,
       "period": "FY2026",
       "page": 4

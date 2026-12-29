@@ -31,8 +31,8 @@ export const EXTRACTION: Record<string, { facts: FactAnswer[]; gaps: Gap[] }> = 
       money("revenue", 8_200_000, FY, "Revenue in FY2026 was £8.2 million"),
       money("revenue", 7_480_000, "FY2025", "£7.48 million in FY2025", "AUDITED"),
       pct("revenue_growth_pct", 10, FY, "up 10% from £7.48 million in FY2025"),
-      money("ebitda", 1_394_000, FY, "Adjusted EBITDA for FY2026 was £1.394 million"),
-      pct("ebitda_margin_pct", 17, FY, "an adjusted EBITDA margin of 17%"),
+      money("ebitda_sellers_adjusted", 1_394_000, FY, "Adjusted EBITDA for FY2026 was £1.394 million"),
+      pct("ebitda_sellers_margin_pct", 17, FY, "an adjusted EBITDA margin of 17%"),
       pct("recurring_revenue_pct", 78, FY, "Recurring revenue represented 78% of FY2026 revenue."),
       money("arr", 6_120_000, "30 June 2026", "Annual recurring revenue was £6.12 million at 30 June 2026."),
       pct("nrr_pct", 104, FY, "Net revenue retention for FY2026 was 104%, excluding one food hall customer that left during the year."),
@@ -48,7 +48,7 @@ export const EXTRACTION: Record<string, { facts: FactAnswer[]; gaps: Gap[] }> = 
     ],
   },
   "09-financial-due-diligence.docx": {
-    facts: [money("ebitda", 1_258_000, FY, "Our diligence-adjusted EBITDA for FY2026 is £1,258,000", "ESTIMATE"), pct("recurring_revenue_pct", 72, FY, "Contracted recurring revenue was 72% of FY2026 revenue.")],
+    facts: [money("ebitda_supported_adjusted", 1_258_000, FY, "Our diligence-adjusted EBITDA for FY2026 is £1,258,000", "ESTIMATE"), pct("recurring_revenue_pct", 72, FY, "Contracted recurring revenue was 72% of FY2026 revenue.")],
     gaps: [["FY2026 audit", "FY2026 is based on management accounts; the audit is not complete."], ["FY2027 forecast", "Trading is behind budget and there is no revised forecast."]],
   },
   "10-commercial-due-diligence.pdf": {

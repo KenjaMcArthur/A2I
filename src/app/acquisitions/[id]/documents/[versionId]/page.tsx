@@ -80,7 +80,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
             ← All documents
           </Link>
           {run && run.provider === "spreadsheet-template" && (
-            <span className="text-ink-muted">Read by code from the A2IK financial template ({run.promptVersion}). No AI was used.</span>
+            <span className="text-ink-muted">Read by code from a known workbook layout ({run.promptVersion}). No AI was used.</span>
           )}
           {run && run.provider !== "spreadsheet-template" && (
             <span className="text-ink-muted">

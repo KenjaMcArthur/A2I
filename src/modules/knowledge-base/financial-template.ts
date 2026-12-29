@@ -9,6 +9,7 @@ import {
   type Calculation,
   type CustomerRow,
 } from "@/modules/finance";
+import { auditStatus, ENGINE, gbpText as gbp, num, TemplateNotRecognisedError, toRows, type Chunk, type ProposedFact, type Row, type TemplateResult } from "./workbook";
 
 /**
  * Reads a workbook in the A2IK financial data template (fin-template.v1) with ordinary code. No AI.
@@ -21,52 +22,6 @@ import {
  */
 export const TEMPLATE_VERSION = "fin-template.v1";
 const TEMPLATE_TITLE = "A2IK financial data template";
-
-export type Chunk = { id: string; locator: string; text: string };
-
-export type ProposedFact = {
-  fieldKey: string;
-  valueText: string;
-  valueNumber: number | null;
-  unit: string | null;
-  period: string | null;
-  sourceType: "AUDITED" | "MANAGEMENT" | "ESTIMATE" | "ASSUMPTION" | "UNKNOWN" | "CALCULATED";
-  confidence: "HIGH" | "MEDIUM" | "LOW";
-  evidence: { chunkId: string; quote: string }[];
-  calculation?: Calculation & { engine: string };
-};
-
-export type TemplateResult = { facts: ProposedFact[]; checks: { topic: string; note: string; page: null }[] };
-
-export class TemplateNotRecognisedError extends Error {
-  constructor() {
-    super(
-      "This workbook doesn't follow the A2IK financial data template, so it can't be read without AI. AI extraction is switched off for now (decision D-11).",
-    );
-    this.name = "TemplateNotRecognisedError";
-  }
-}
-
-type Row = { chunk: Chunk; sheet: string; rowNumber: number; cells: string[] };
-
-/** Rebuild sheet rows from stored chunks (locator "Sheet!A5:D5", text "a | b | c | d"). */
-function toRows(chunks: Chunk[]): Row[] {
-  return chunks.map((chunk) => {
-    const match = chunk.locator.match(/^(.*)!A(\d+):[A-Z]+\d+$/);
-    if (!match) throw new TemplateNotRecognisedError();
-    return { chunk, sheet: match[1], rowNumber: Number(match[2]), cells: chunk.text.split(" | ") };
-  });
-}
-
-const num = (cell: string | undefined): number | null => {
-  if (cell === undefined || cell.trim() === "") return null;
-  const n = Number(cell);
-  return Number.isFinite(n) ? n : null;
-};
-
-const gbp = (n: number) => `GBP ${n.toLocaleString("en-GB")}`;
-
-const ENGINE = "finance-engine.v1";
 
 function calculated(fieldKey: string, period: string | null, calc: Calculation, rows: Row[]): ProposedFact | null {
   if (calc.value === null) return null;
@@ -95,7 +50,6 @@ export function readFinancialTemplate(chunks: Chunk[]): TemplateResult {
   const facts: ProposedFact[] = [];
   const checks: TemplateResult["checks"] = [];
   const basis = pnl.find((r) => r.cells[0] === "Basis")?.cells[1] ?? "";
-  const sourceType = /\baudited\b/i.test(basis) && !/unaudited/i.test(basis) ? "AUDITED" : "MANAGEMENT";
 
   // ---- P&L: header row "Key | Line item | FY2024 | FY2025", then one row per key ----
   const headerIndex = pnl.findIndex((r) => r.cells[0] === "Key");
@@ -116,7 +70,7 @@ export function readFinancialTemplate(chunks: Chunk[]): TemplateResult {
         valueNumber: v,
         unit: "GBP",
         period,
-        sourceType,
+        sourceType: auditStatus(period, basis),
         confidence: "HIGH",
         evidence: [{ chunkId: row.chunk.id, quote: row.chunk.text }],
       });
@@ -182,7 +136,7 @@ export function readFinancialTemplate(chunks: Chunk[]): TemplateResult {
           valueNumber: stated,
           unit: "GBP",
           period: endLabel,
-          sourceType,
+          sourceType: auditStatus(fy, basis),
           confidence: "HIGH",
           evidence: [{ chunkId: totalRow.chunk.id, quote: totalRow.chunk.text }],
         });

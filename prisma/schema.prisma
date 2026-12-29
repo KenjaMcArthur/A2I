@@ -231,7 +231,7 @@ model Fact {
   id              String           @id @default(cuid())
   acquisitionId   String
   acquisition     Acquisition      @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
-  fieldKey        String // from library/profile-fields/company-profile.v1.json
+  fieldKey        String // from library/profile-fields/company-profile.v2.json
   valueText       String // the value as a person would read it, e.g. "GBP 5.2 million"
   valueNumber     Decimal?         @db.Decimal(20, 4) // in base units: GBP, percent as 18 (not 0.18), counts
   unit            String? // "GBP", "%", "people", "customers", "year"

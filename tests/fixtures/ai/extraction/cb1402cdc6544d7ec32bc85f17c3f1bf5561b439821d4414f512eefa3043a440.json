@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/12-technology-due-diligence.docx. Prompt extract-company-profile.v1. Proposals for people to review.",
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/12-technology-due-diligence.docx. Prompt extract-company-profile.v2. Proposals for people to review.",
   "model": "recorded-fixture",
   "output": {
     "facts": [

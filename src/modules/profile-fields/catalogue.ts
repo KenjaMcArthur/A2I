@@ -1,4 +1,4 @@
-import catalogueJson from "../../../library/profile-fields/company-profile.v1.json";
+import catalogueJson from "../../../library/profile-fields/company-profile.v2.json";
 
 /**
  * The company profile field catalogue: the list of facts A2IK expects about an acquired company.

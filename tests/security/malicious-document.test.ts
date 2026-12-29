@@ -3,7 +3,7 @@ import { Document, Packer, Paragraph } from "docx";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import type { LlmProvider, StructuredRequest } from "@/ai";
-import { buildUserPrompt, SYSTEM_PROMPT } from "@/ai/prompts/extract-company-profile.v1";
+import { buildUserPrompt, SYSTEM_PROMPT } from "@/ai/prompts/extract-company-profile.v2";
 import { createAcquisition } from "@/modules/acquisitions/service";
 import { uploadDocument } from "@/modules/documents/service";
 import { runExtraction } from "@/modules/knowledge-base/extraction";
