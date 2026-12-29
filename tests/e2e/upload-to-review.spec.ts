@@ -16,6 +16,8 @@ test("a new acquisition opens on Documents; uploads are read straight away and l
   await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
   await expect(page.getByText(/No documents yet\. Upload everything you have/)).toBeVisible();
 
+  await expect(page.getByRole("heading", { name: "Upload documents", exact: true })).toBeVisible();
+
   // 2. Upload three at once. Each is read straight away: no "Extract facts" press per document.
   await page
     .getByLabel(/PDF, Word or Excel files/)
@@ -29,6 +31,16 @@ test("a new acquisition opens on Documents; uploads are read straight away and l
   // 3. The page says what to do next, and each document shows how many facts wait for review.
   const next = page.locator("section").filter({ has: page.getByRole("heading", { name: "Next steps" }) });
   await expect(next).toContainText(/facts are waiting for your review in 2 documents/);
+
+  // With documents in place, the library sits on the left, with next steps and "Upload more documents" on its right.
+  const box = async (heading: string) =>
+    (await page.locator("section").filter({ has: page.getByRole("heading", { name: heading, exact: true }) }).boundingBox())!;
+  const [library, nextSteps, uploadMore] = [await box("Document library"), await box("Next steps"), await box("Upload more documents")];
+  expect(nextSteps.x).toBeGreaterThanOrEqual(library.x + library.width);
+  expect(Math.abs(nextSteps.y - library.y)).toBeLessThan(2);
+  expect(uploadMore.x).toBe(nextSteps.x);
+  expect(uploadMore.y).toBeGreaterThanOrEqual(nextSteps.y + nextSteps.height);
+
   // A document with no recorded AI answer isn't offered for reading again: it would only fail again.
   await expect(next).toContainText("1 document has no recorded AI answer for facts");
   await expect(next.getByRole("button", { name: "Read this document" })).toHaveCount(0);

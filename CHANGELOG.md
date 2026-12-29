@@ -1,5 +1,9 @@
 # Changelog
 
+## Documents page layout (29 Dec 2026)
+
+- **Once a deal has documents:** the document library sits side by side with Next steps, and the upload box moves to the right as "Upload more documents". A deal with no documents still opens with the upload box at the top.
+
 ## Fuller financial picture, part 2: adjustments and debt-like items (29 Dec 2026)
 
 - **Why adjusted EBITDA differs:** the Financials tab lists each adjustment with the sellers' amount, the supported amount, the reason and an exact quote. Debt-like items work the same way.
