@@ -102,6 +102,9 @@ function periodsSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   }
 }
 
+/** Row height in inches: a heading and 16 rows end at 6.4, above the footnote at 6.6. */
+const COMPACT_ROW_H = 0.29;
+
 function tableSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   const table = content.table!;
   const toneColor = { critical: CRITICAL, warning: WARNING, good: GOOD } as const;
@@ -117,7 +120,8 @@ function tableSlide(slide: PptxGenJS.Slide, content: SlideContent) {
     })),
   );
   slide.addTable([head, ...body], {
-    x: 0.5, y: 1.45, w: 12.3, colW: table.widths, fontFace: FONT, fontSize: 11, valign: "middle",
+    x: 0.5, y: 1.45, w: 12.3, colW: table.widths, fontFace: FONT, fontSize: table.compact ? 10 : 11, valign: "middle",
+    ...(table.compact ? { rowH: COMPACT_ROW_H, margin: [0.02, 0.1, 0.02, 0.1] } : {}),
     border: { type: "solid", color: LINE, pt: 0.75 }, autoPage: false,
   });
   if (table.footnote) {

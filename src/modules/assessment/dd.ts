@@ -28,7 +28,10 @@ async function loadQuestion(acquisitionId: string, questionId: string) {
   return q;
 }
 
-/** Copy the priority workstream questions into the acquisition. Safe to run twice: existing questions are kept. */
+/**
+ * Copy the library questions into the acquisition. Safe to run again: questions already there keep their
+ * wording and answers, and only missing ones are added (for deals started with an earlier library).
+ */
 export async function startDueDiligence(actorId: string, acquisitionId: string) {
   await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
   const result = await db.ddQuestion.createMany({

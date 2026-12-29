@@ -38,6 +38,13 @@ export function completeness(questions: QuestionState[], today: Date): Completen
   };
 }
 
+/** Library questions this acquisition doesn't have yet, for example because it started with an earlier library version. */
+export function missingLibraryQuestions<Q extends { key: string; priority: QuestionState["priority"] }>(library: Q[], existingKeys: string[]) {
+  const existing = new Set(existingKeys);
+  const missing = library.filter((q) => !existing.has(q.key));
+  return { total: missing.length, critical: missing.filter((q) => q.priority === "CRITICAL").length };
+}
+
 /** Completeness for each workstream, in the order given. */
 export function completenessByWorkstream(questions: QuestionState[], workstreams: string[], today: Date) {
   return workstreams.map((ws) => ({ workstream: ws, ...completeness(questions.filter((q) => q.workstream === ws), today) }));

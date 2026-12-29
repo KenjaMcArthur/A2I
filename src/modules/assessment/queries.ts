@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { citationsVisibleTo, controlledRecordsVisibleTo, requireAcquisitionAccess, requireAcquisitionAccessWithLevels } from "@/security/access";
-import { completeness, completenessByWorkstream } from "./completeness";
-import { PRIORITY_WORKSTREAMS, WORKSTREAMS, workstreamName } from "./library";
+import { completeness, completenessByWorkstream, missingLibraryQuestions } from "./completeness";
+import { LIBRARY_QUESTIONS, WORKSTREAMS, workstreamName } from "./library";
 import { compareRisks, impactsOf, scoreRisk } from "./scoring";
 
 /**
@@ -63,12 +63,16 @@ export async function getAssessment(actorId: string, acquisitionId: string, toda
     return { workstream: w.key, name: w.name, approved: approved ? { ...approved, citations: citations(approved.citations) } : null, proposals: proposed.map((m) => ({ ...m, citations: citations(m.citations) })) };
   });
 
+  // Only workstreams that have questions in this acquisition: older deals may have started with four.
+  const ddWorkstreams = WORKSTREAMS.map((w) => w.key).filter((key) => questions.some((q) => q.workstream === key));
+
   return {
     thesis: thesis.map((t) => ({ ...t, inPlan: plannedIds.has(t.id), inGrowth: initiativeIds.has(t.id), citations: citations(t.citations) })),
     questions: questions.map((q) => ({ ...q, workstreamName: workstreamName(q.workstream) })),
     ddStarted: questions.length > 0,
     ddCompleteness: completeness(questions, today),
-    ddByWorkstream: completenessByWorkstream(questions, PRIORITY_WORKSTREAMS, today).map((c) => ({ ...c, name: workstreamName(c.workstream) })),
+    ddMissing: missingLibraryQuestions(LIBRARY_QUESTIONS, questions.map((q) => q.libraryKey)),
+    ddByWorkstream: completenessByWorkstream(questions, ddWorkstreams, today).map((c) => ({ ...c, name: workstreamName(c.workstream) })),
     findings: findings.map((f) => ({ ...f, workstreamName: workstreamName(f.workstream), citations: citations(f.citations) })),
     risks: scoredRisks,
     maturity: maturityRows,

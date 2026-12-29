@@ -43,7 +43,8 @@ Time for section 1: start ____ end ____ = ____ minutes.
 | 2.2 | Check the top risks against the fact sheet | Same titles and scores | | |
 | 2.3 | Approve the risks and findings you agree with | Only approved records feed the plan | | |
 | 2.4 | Integration: generate the plan, then open the Gantt | Activities follow the approved records; dates count from completion | | |
-| 2.5 | Integration, Approval tab, as Sam Patel | Gates that fail say why; approval is refused until they pass | | |
+| 2.5 | Business Analysis, Due diligence: start the questionnaires and open two workstreams | 88 questions across 16 workstreams, 18 of them critical; the Approval tab lists the open critical ones | | |
+| 2.6 | Integration, Approval tab, as Sam Patel | Gates that fail say why; approval is refused until they pass | | |
 
 Time for section 2: start ____ end ____ = ____ minutes.
 

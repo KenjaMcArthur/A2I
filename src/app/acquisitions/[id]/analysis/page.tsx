@@ -13,7 +13,7 @@ import { ANSWER_ROLES } from "@/modules/assessment/dd";
 import { MATURITY_LEVELS, RISK_SCORING, maturityLabel } from "@/modules/assessment/library";
 import { getField } from "@/modules/profile-fields/catalogue";
 import { loadAcquisitionForPage } from "../data";
-import { ApproveReject, DdQuestionControls, MaturityReview, ProposeButton, RiskReview, StartDdButton } from "./review-controls";
+import { AddMissingDdButton, ApproveReject, DdQuestionControls, MaturityReview, ProposeButton, RiskReview, StartDdButton } from "./review-controls";
 import { BulkApprove, BulkTick } from "@/components/bulk-approve";
 import { approveTickedAction } from "@/modules/assessment/actions";
 import { AcceptRisk, ObligationReview, ProposeObligations } from "./obligation-controls";
@@ -199,7 +199,7 @@ function DdTab({ a, id, canEdit, canAnswer, options }: { a: Assessment; id: stri
   if (!a.ddStarted) {
     return (
       <Card>
-        <Empty>Questionnaires for four priority workstreams (finance, leadership, cybersecurity and customer retention) are ready to add from the A2IK question library.</Empty>
+        <Empty>{a.ddMissing.total} questions across all 16 workstreams are ready to add from the A2IK question library. Only the {a.ddMissing.critical} critical ones must be closed before the plan can be approved; the rest can be answered as information arrives.</Empty>
         {canEdit && <div className="mt-4"><StartDdButton acquisitionId={id} /></div>}
       </Card>
     );
@@ -226,44 +226,57 @@ function DdTab({ a, id, canEdit, canAnswer, options }: { a: Assessment; id: stri
           </tbody>
         </table>
       </Card>
+      {canEdit && a.ddMissing.total > 0 && (
+        <Card>
+          <SectionTitle title="Questions not in this deal yet" />
+          <AddMissingDdButton acquisitionId={id} total={a.ddMissing.total} critical={a.ddMissing.critical} />
+        </Card>
+      )}
       {a.ddByWorkstream.map((w) => (
         <Card key={w.workstream}>
-          <SectionTitle title={`${w.workstream} ${w.name}`} />
-          <ul className="divide-y divide-line">
-            {a.questions.filter((q) => q.workstream === w.workstream).map((q) => (
-              <li key={q.id} className="py-4" data-testid={`question-${q.libraryKey}`}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-ink-subtle">{q.libraryKey}</span>
-                  {q.priority === "CRITICAL" && <Badge tone="critical">Critical</Badge>}
-                  {q.priority === "HIGH" && <Badge tone="warning">High</Badge>}
-                  <Badge tone={ddTone[q.status]}>{ddLabel[q.status]}</Badge>
-                  {q.owner && <span className="text-xs text-ink-muted">Owner: {q.owner.name}</span>}
-                  {q.dueDate && <span className="text-xs text-ink-muted">Due {q.dueDate.toISOString().slice(0, 10)}</span>}
-                </div>
-                <p className="mt-1 font-medium text-ink">{q.text}</p>
-                {q.guidance && <p className="text-sm text-ink-subtle">{q.guidance}</p>}
-                {q.answer && (
-                  <div className="mt-2 rounded-lg bg-surface p-3 text-sm text-ink">
-                    {q.answer}
-                    {q.supportingFacts.length > 0 && (
-                      <p className="mt-1 text-ink-muted">Evidence: {q.supportingFacts.map((f) => `${getField(f.fieldKey)?.label ?? f.fieldKey}: ${f.valueText}`).join("; ")}</p>
-                    )}
-                    {q.answeredBy && <p className="mt-1 text-xs text-ink-subtle">Answered by {q.answeredBy.name}{q.acceptedBy ? `, accepted by ${q.acceptedBy.name}` : ""}</p>}
+          <details data-testid={`dd-questions-${w.workstream}`}>
+            <summary className="cursor-pointer font-semibold text-ink">
+              {w.workstream} {w.name}
+              <span className="ml-2 text-sm font-normal text-ink-muted">
+                {w.complete} of {w.total} complete{w.criticalOutstanding > 0 ? `, ${w.criticalOutstanding} critical outstanding` : ""}
+              </span>
+            </summary>
+            <ul className="mt-2 divide-y divide-line">
+              {a.questions.filter((q) => q.workstream === w.workstream).map((q) => (
+                <li key={q.id} className="py-4" data-testid={`question-${q.libraryKey}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-ink-subtle">{q.libraryKey}</span>
+                    {q.priority === "CRITICAL" && <Badge tone="critical">Critical</Badge>}
+                    {q.priority === "HIGH" && <Badge tone="warning">High</Badge>}
+                    <Badge tone={ddTone[q.status]}>{ddLabel[q.status]}</Badge>
+                    {q.owner && <span className="text-xs text-ink-muted">Owner: {q.owner.name}</span>}
+                    {q.dueDate && <span className="text-xs text-ink-muted">Due {q.dueDate.toISOString().slice(0, 10)}</span>}
                   </div>
-                )}
-                <DdQuestionControls
-                  acquisitionId={id}
-                  id={q.id}
-                  status={q.status}
-                  canAnswer={canAnswer}
-                  canAccept={canEdit}
-                  facts={factOptions}
-                  members={options.members}
-                  initial={{ answer: q.answer ?? "", factIds: q.supportingFacts.map((f) => f.id), ownerId: q.owner?.id ?? "", dueDate: q.dueDate?.toISOString().slice(0, 10) ?? "" }}
-                />
-              </li>
-            ))}
-          </ul>
+                  <p className="mt-1 font-medium text-ink">{q.text}</p>
+                  {q.guidance && <p className="text-sm text-ink-subtle">{q.guidance}</p>}
+                  {q.answer && (
+                    <div className="mt-2 rounded-lg bg-surface p-3 text-sm text-ink">
+                      {q.answer}
+                      {q.supportingFacts.length > 0 && (
+                        <p className="mt-1 text-ink-muted">Evidence: {q.supportingFacts.map((f) => `${getField(f.fieldKey)?.label ?? f.fieldKey}: ${f.valueText}`).join("; ")}</p>
+                      )}
+                      {q.answeredBy && <p className="mt-1 text-xs text-ink-subtle">Answered by {q.answeredBy.name}{q.acceptedBy ? `, accepted by ${q.acceptedBy.name}` : ""}</p>}
+                    </div>
+                  )}
+                  <DdQuestionControls
+                    acquisitionId={id}
+                    id={q.id}
+                    status={q.status}
+                    canAnswer={canAnswer}
+                    canAccept={canEdit}
+                    facts={factOptions}
+                    members={options.members}
+                    initial={{ answer: q.answer ?? "", factIds: q.supportingFacts.map((f) => f.id), ownerId: q.owner?.id ?? "", dueDate: q.dueDate?.toISOString().slice(0, 10) ?? "" }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </details>
         </Card>
       ))}
     </>

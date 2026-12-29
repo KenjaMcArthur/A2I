@@ -7,6 +7,7 @@ import { createAcquisition } from "@/modules/acquisitions/service";
 import { uploadDocument } from "@/modules/documents/service";
 import { proposeAssessment, proposeFromAllDocuments } from "@/modules/assessment/proposals";
 import { AssessmentReviewError, approveFinding, approveMaturity, approveRisk, approveThesisItem, rejectAssessmentRecord } from "@/modules/assessment/review";
+import { loadGateInputs } from "@/modules/planning/gates";
 import { acceptAnswer, answerQuestion, assignQuestion, DdError, markNotApplicable, startDueDiligence } from "@/modules/assessment/dd";
 import { getAssessment } from "@/modules/assessment/queries";
 import { impactsOf } from "@/modules/assessment/scoring";
@@ -162,6 +163,29 @@ describe("due diligence questionnaires", () => {
     expect(a.ddCompleteness).toMatchObject({ total: LIBRARY_QUESTIONS.length, complete: 0, percent: 0 });
   });
 
+  it("adds only the missing questions to a deal that started with the first library, and keeps its answers", async () => {
+    const first = LIBRARY_QUESTIONS.filter((x) => ["WS02", "WS05", "WS07", "WS11"].includes(x.workstream));
+    expect(first).toHaveLength(35);
+    await db.ddQuestion.createMany({
+      data: first.map((x) => ({ acquisitionId, workstream: x.workstream, libraryKey: x.key, text: `Old wording ${x.key}`, priority: x.priority, status: "ACCEPTED" as const, answer: "Kept" })),
+    });
+    const before = await getAssessment(users.im.id, acquisitionId);
+    expect(before.ddMissing).toEqual({ total: 53, critical: 9 });
+    expect(before.ddByWorkstream.map((w) => w.workstream)).toEqual(["WS02", "WS05", "WS07", "WS11"]); // no empty rows
+    expect((await loadGateInputs(acquisitionId)).ddCriticalOpen).toEqual([]);
+
+    await expect(startDueDiligence(users.pd.id, acquisitionId)).rejects.toBeInstanceOf(AccessDeniedError); // a functional lead here
+    expect(await startDueDiligence(users.im.id, acquisitionId)).toBe(53);
+    expect(await startDueDiligence(users.im.id, acquisitionId)).toBe(0);
+
+    const after = await getAssessment(users.im.id, acquisitionId);
+    expect(after.ddMissing).toEqual({ total: 0, critical: 0 });
+    expect(after.ddByWorkstream).toHaveLength(16);
+    expect(after.ddCompleteness).toMatchObject({ total: 88, complete: 35, percent: 39, criticalOutstanding: 9 });
+    expect(after.questions.find((x) => x.libraryKey === "WS02-01")).toMatchObject({ text: "Old wording WS02-01", answer: "Kept", status: "ACCEPTED" });
+    expect((await loadGateInputs(acquisitionId)).ddCriticalOpen).toHaveLength(9); // the plan is blocked until these close
+  });
+
   it("answers with approved facts as evidence, accepts, and updates completeness", async () => {
     await startDueDiligence(users.im.id, acquisitionId);
     const qa = await upload("Management Q&A", "04-management-qa.docx");
@@ -232,7 +256,8 @@ describe("assessment slides 3, 8, 9 and 10", () => {
 
     await startDueDiligence(users.im.id, acquisitionId);
     const dd = await slide(10);
-    expect(dd.title).toBe("Due diligence is 0% complete, with 9 critical questions outstanding");
+    expect(dd.title).toBe("Due diligence is 0% complete, with 18 critical questions outstanding");
+    expect(dd.table!.rows).toHaveLength(16);
 
     const { file } = await exportDeck(users.im.id, acquisitionId);
     const JSZip = (await import("jszip")).default;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareRisks, InvalidRiskScoreError, scoreRisk } from "@/modules/assessment/scoring";
-import { completeness, completenessByWorkstream } from "@/modules/assessment/completeness";
+import { completeness, completenessByWorkstream, missingLibraryQuestions } from "@/modules/assessment/completeness";
 import { LIBRARY_QUESTIONS, PRIORITY_WORKSTREAMS, WORKSTREAMS, isWorkstream, maturityLabel } from "@/modules/assessment/library";
 
 describe("risk scoring: likelihood x highest impact (PRD section 4)", () => {
@@ -96,18 +96,33 @@ describe("due diligence completeness", () => {
   });
 });
 
+describe("missing library questions", () => {
+  const library = [{ key: "WS01-01", priority: "CRITICAL" as const }, { key: "WS02-01", priority: "HIGH" as const }];
+
+  it("counts only questions the deal doesn't have, and ignores the deal's own extra questions", () => {
+    expect(missingLibraryQuestions(library, [])).toEqual({ total: 2, critical: 1 });
+    expect(missingLibraryQuestions(library, ["WS02-01", "WS02-99"])).toEqual({ total: 1, critical: 1 });
+    expect(missingLibraryQuestions(library, ["WS01-01", "WS02-01"])).toEqual({ total: 0, critical: 0 });
+  });
+});
+
 describe("assessment library", () => {
   it("has the 16 PRD workstreams and four priority ones", () => {
     expect(WORKSTREAMS).toHaveLength(16);
     expect(PRIORITY_WORKSTREAMS).toEqual(["WS02", "WS05", "WS07", "WS11"]);
   });
 
-  it("has unique question keys, each in a priority workstream, with at least one critical question per workstream", () => {
+  it("has 88 questions covering all 16 workstreams, with unique keys and at least one critical question per priority workstream", () => {
+    expect(LIBRARY_QUESTIONS).toHaveLength(88);
+    expect(LIBRARY_QUESTIONS.filter((x) => x.priority === "CRITICAL")).toHaveLength(18);
+    expect(new Set(LIBRARY_QUESTIONS.map((x) => x.workstream))).toEqual(new Set(WORKSTREAMS.map((w) => w.key)));
+    expect(new Set(LIBRARY_QUESTIONS.map((x) => x.text)).size).toBe(88);
     const keys = LIBRARY_QUESTIONS.map((x) => x.key);
     expect(new Set(keys).size).toBe(keys.length);
     for (const question of LIBRARY_QUESTIONS) {
       expect(isWorkstream(question.workstream)).toBe(true);
-      expect(PRIORITY_WORKSTREAMS).toContain(question.workstream);
+      // Worded for any software company: payroll appears only as the company's own payroll (tax and HR).
+      if (!["WS03", "WS04"].includes(question.workstream)) expect(`${question.text} ${question.guidance}`).not.toMatch(/payroll/i);
       expect(question.key.startsWith(question.workstream)).toBe(true);
     }
     for (const ws of PRIORITY_WORKSTREAMS) {
