@@ -29,6 +29,7 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | D-26 | Third synthetic case | Small UK HR and payroll case (about 8 documents) for on-hold, abandoned and malicious-document tests | Approved | 2026-12-23 |
 | D-27 | PDF export | Tables-only PDF with pdf-lib (free, already installed); Gantts as Excel sheets | Approved | 2026-12-23 |
 | D-28 | Routine batch review | Tick boxes and "Approve ticked" for facts, thesis items, findings and risks (as proposed). Nothing is ticked until a person ticks it; each record still gets its own decision and audit event under the reviewer's name. Facts with conflicting values, records with an unverified quote, risk rating changes, maturity ratings and obligations stay one at a time. A refused batch approves nothing; at most 100 per batch | Approved (Kenja, via the coordinator: "don't wait for approvals") | 2026-12-23 |
+| D-29 | Live AI accuracy run on Project Brij | One paid run with the model the app is set to use (`claude-opus-5-5`), started on Kenja's PC with a US$5 limit. Measurement only: the app stays on recorded answers (D-11), and any prompt change goes to Kenja first. Would replace "Not measured" in D-25 for Brij | Proposed | 2026-12-29 |
 
 ## Implementation notes (made within approved decisions)
 

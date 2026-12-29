@@ -14,6 +14,13 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Live AI accuracy on Project Brij (29 Dec 2026)
+
+- Measuring tool `pnpm eval:brij`: Implemented. Its scoring is Verified in the development container: recorded answers
+  score full marks on every document, all 7 conflicts and all 5 gaps.
+- Live run: Proposed (D-29). It costs money and needs Kenja's approval and API key. Live AI accuracy: Not measured.
+- Method and limits: `docs/testing/live-accuracy.md`.
+
 ## Acceptance run and fixes (23 Dec 2026)
 
 **What happened.** Claude worked through `docs/testing/uat.md` sections 1 to 5 in the development container

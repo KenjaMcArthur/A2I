@@ -48,3 +48,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# accuracy run: self-check output (recorded answers), not a result
+/docs/testing/live-runs/brij-recorded/
