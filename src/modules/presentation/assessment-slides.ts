@@ -139,6 +139,7 @@ function ddSlide(a: Assessment): SlideContent {
       columns: ["Workstream", "Complete", "Questions", "Critical outstanding", "Overdue"],
       widths: [4.3, 1.7, 2.1, 2.3, 1.9],
       rows,
+      compact: rows.length > 12, // all 16 workstreams must fit above the footnote
       footnote: "Complete = answer accepted by an Integration Manager or Portfolio Director, or marked not applicable. Calculated by code.",
     },
     notes: ["Outstanding critical questions:", ...critical.map((q) => `- ${q.libraryKey} ${q.text} (${q.status === "OPEN" ? "open" : "answered, awaiting acceptance"})`)],

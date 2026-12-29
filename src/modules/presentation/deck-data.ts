@@ -47,7 +47,7 @@ export type SlideContent = {
   periods: string[]; // for "periods" layout, oldest first
   chart?: { fields: string[] };
   /** For "table" slides (milestone 3 assessment slides). */
-  table?: { columns: string[]; widths: number[]; rows: TableRow[]; footnote?: string };
+  table?: { columns: string[]; widths: number[]; rows: TableRow[]; footnote?: string; compact?: boolean }; // compact: up to 16 one-line rows
   /** For the "gantt" layout (slide 16, the 100-day roadmap). */
   gantt?: GanttContent;
   /** Speaker notes lines; when absent, notes are built from `values`. */

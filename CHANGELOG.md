@@ -1,5 +1,12 @@
 # Changelog
 
+## Due diligence questions for all workstreams (29 Dec 2026)
+
+- **88 questions:** every one of the 16 workstreams now has due diligence questions (it was 35 questions across four). 18 are critical and must be closed before the plan can be approved.
+- **Easier to scan:** each workstream's questions open and close on the Due diligence tab.
+- **Add missing questions:** deals that already started change only when an Integration Manager or Portfolio Director adds the new questions. Existing answers stay.
+- **Slide 10:** fits all 16 workstreams.
+
 ## Acceptance fixes (23 Dec 2026)
 
 - **Approve ticked:** tick routine facts, thesis items, findings or risks and approve them together. Each approval is still recorded under your name; conflicting values and unverified quotes stay one at a time.

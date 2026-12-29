@@ -55,6 +55,21 @@ export function StartDdButton({ acquisitionId }: { acquisitionId: string }) {
   );
 }
 
+/** For deals started before the library grew. Says what will be added, because new critical questions block plan approval. */
+export function AddMissingDdButton({ acquisitionId, total, critical }: { acquisitionId: string; total: number; critical: number }) {
+  const [state, action, pending] = useActionState<ActionState>(startDueDiligenceAction.bind(null, acquisitionId), {});
+  return (
+    <form action={action}>
+      <p className="text-sm text-ink-muted">
+        The library has {total} question{total === 1 ? "" : "s"} this deal doesn&apos;t have, {critical} of them critical. Adding them keeps every existing answer,
+        but lowers the completeness figure, and open critical questions stop the plan being approved.
+      </p>
+      <Button type="submit" variant="secondary" className="mt-3" disabled={pending}>{pending ? "Adding…" : "Add missing questions"}</Button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
 function RejectForm({ acquisitionId, kind, id, onCancel }: { acquisitionId: string; kind: RecordKind; id: string; onCancel: () => void }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(rejectRecordAction.bind(null, acquisitionId, kind, id), {});
   return (

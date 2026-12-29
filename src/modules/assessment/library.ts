@@ -1,5 +1,5 @@
 import workstreamsJson from "../../../library/workstreams/workstreams.v1.json";
-import questionsJson from "../../../library/questionnaires/priority-workstreams.v1.json";
+import questionsJson from "../../../library/questionnaires/due-diligence.v2.json";
 import assessmentJson from "../../../library/assessment/assessment.v1.json";
 
 /**
@@ -22,6 +22,7 @@ export const QUESTIONNAIRE_VERSION: string = questionsJson.version;
 export const ASSESSMENT_VERSION: string = assessmentJson.version;
 
 export const WORKSTREAMS = workstreamsJson.workstreams as Workstream[];
+/** The four workstreams whose maturity ratings slide 8 needs, and which the AI prompt marks as priority. Not the questionnaires: those cover all 16. */
 export const PRIORITY_WORKSTREAMS = workstreamsJson.milestone3Priority as string[];
 export const LIBRARY_QUESTIONS = questionsJson.questions as LibraryQuestion[];
 

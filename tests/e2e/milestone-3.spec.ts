@@ -68,6 +68,8 @@ test("thesis, risks, maturity and due diligence are proposed, reviewed by a pers
   await page.getByRole("link", { name: "Due diligence" }).click();
   await page.getByRole("button", { name: "Start due diligence questionnaires" }).click();
   await expect(page.getByTestId("dd-WS07")).toContainText("0% (0 of 9)");
+  await expect(page.getByTestId("dd-WS01")).toContainText("0% (0 of 5)"); // all 16 workstreams
+  await page.getByTestId("dd-questions-WS07").locator("summary").click();
   const q = page.getByTestId("question-WS07-02");
   await q.getByRole("button", { name: "Answer" }).click();
   await q.getByLabel("Answer").fill("One misdirected payslip email in August 2025, assessed as not reportable.");
@@ -93,7 +95,7 @@ test("thesis, risks, maturity and due diligence are proposed, reviewed by a pers
   await expect(s9).toContainText("Risk assessment"); // no conclusion title while six risks await review
   await expect(s9).toContainText("Large customers may terminate on change of control");
   await expect(s9).toContainText("Draft: data pending");
-  await expect(page.getByTestId("slide-10")).toContainText("Due diligence is 2% complete");
+  await expect(page.getByTestId("slide-10")).toContainText("Due diligence is 1% complete");
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PowerPoint" }).click();
   expect((await download).suggestedFilename()).toBe("Project-Atlas-Assessment-executive-deck.pptx");
