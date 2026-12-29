@@ -27,7 +27,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Hidden from people who may not see the source document | Verified | integration test |
 
 **Tests performed** (29 Dec 2026, development container): 400 unit, integration and security tests, 15 end-to-end tests,
-lint, type check and the results scorecard all pass. Kenja's PC: pending.
+lint, type check and the results scorecard all pass. Also on Kenja's PC the same day: 400 and 15, all passed.
 
 **Known limitations.** Only Brij document 09 has a recorded answer; other reports need items added by hand. Real AI accuracy is
 Not measured. An item's year, name and sellers' amount can't be edited: reject it and add it again. The deck shows the approved
