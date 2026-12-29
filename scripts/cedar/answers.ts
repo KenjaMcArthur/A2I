@@ -32,8 +32,8 @@ export const EXTRACTION: Record<string, { facts: FactAnswer[]; gaps: GapAnswer[]
       money("revenue", 3_400_000, FY, "Revenue in FY2026 was £3.4 million"),
       money("revenue", 3_100_000, "FY2025", "£3.1 million in FY2025"),
       pct("revenue_growth_pct", 9.7, FY, "up 9.7% from £3.1 million in FY2025"),
-      money("ebitda", 680_000, FY, "Adjusted EBITDA for FY2026 was £680,000"),
-      pct("ebitda_margin_pct", 20, FY, "an adjusted EBITDA margin of 20%"),
+      money("ebitda_sellers_adjusted", 680_000, FY, "Adjusted EBITDA for FY2026 was £680,000"),
+      pct("ebitda_sellers_margin_pct", 20, FY, "an adjusted EBITDA margin of 20%"),
       pct("recurring_revenue_pct", 81, FY, "Recurring revenue represented 81% of FY2026 revenue."),
       money("arr", 2_750_000, "31 March 2026", "Annual recurring revenue was £2.75 million at 31 March 2026."),
       pct("grr_pct", 94, FY, "Gross revenue retention for FY2026 was 94%"),
@@ -135,8 +135,6 @@ export const LIFECYCLE = {
 /** Fields where the documents disagree once all of them have been read. */
 export const CONFLICTS = [
   { field: "employee_count", label: "Employees", values: "41 (02) or 38 (06)", answer: "38 employees. 41 includes three contractors." },
-  { field: "ebitda", label: "EBITDA, FY2026", values: "£680,000 adjusted (02) or £578,000 reported (05)", answer: "£578,000 reported; the add-backs are costs that continue." },
-  { field: "ebitda_margin_pct", label: "EBITDA margin, FY2026", values: "20% (02) or 17% (05)", answer: "17% on reported EBITDA." },
   { field: "grr_pct", label: "Gross revenue retention, FY2026", values: "94% (02) or 90% (05)", answer: "90%. Three accountancy firms left." },
 ];
-export const MISSING_FROM_IM = ["gross_profit", "logo_churn_pct", "top5_customer_concentration_pct", "security_certification"];
+export const MISSING_FROM_IM = ["ebitda", "ebitda_margin_pct", "gross_profit", "logo_churn_pct", "top5_customer_concentration_pct", "security_certification"];

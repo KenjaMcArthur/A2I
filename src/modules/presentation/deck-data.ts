@@ -1,4 +1,4 @@
-import specsJson from "../../../library/slides/executive-deck.v5.json";
+import specsJson from "../../../library/slides/executive-deck.v6.json";
 import type { Profile } from "@/modules/knowledge-base/profile";
 import { formatNumber } from "@/modules/knowledge-base/values";
 import { getField } from "@/modules/profile-fields/catalogue";
@@ -19,6 +19,7 @@ type SlideSpec = {
   fallbackTitle: string;
   titleTemplate: string;
   fields: string[];
+  optionalFields?: string[]; // "periods" layout: a row appears only once approved, and never makes the slide a draft
   chart?: { type: "bar"; fields: string[] };
 };
 export const SLIDE_SPECS = specsJson.slides as SlideSpec[];
@@ -109,9 +110,21 @@ export function buildDeckContent(profile: Profile): SlideContent[] {
           } else values.push({ ...v, period: p });
         });
       }
-      // The title speaks about the latest period.
-      const latestValues = spec.fields.map((k) => toValue(rows.get(k), k, latest(rows.get(k))));
-      const hasAll = periods.length > 0 && values.every((v) => v.approved);
+      const requiredValues = [...values];
+      for (const k of spec.optionalFields ?? []) {
+        const row = rows.get(k);
+        const cells = periods.map((p) => ({ p, fact: row?.approved.find((f) => f.period === p) }));
+        if (!cells.some((c) => c.fact)) continue;
+        for (const { p, fact } of cells) {
+          const v = toValue(row, k, fact);
+          // Some years have no figure (cash conversion needs two balance sheets); others are still waiting for review.
+          const waiting = row?.proposed.some((f) => f.period === p);
+          values.push(fact ? v : { ...v, period: p, display: waiting ? "Not approved" : "n/a", approved: !waiting });
+        }
+      }
+      // The title speaks about the latest period only, so it never mixes one year's growth with another year's revenue.
+      const latestValues = requiredValues.filter((v) => v.period === (periods.at(-1) ?? null));
+      const hasAll = periods.length > 0 && requiredValues.every((v) => v.approved);
       return {
         number: spec.number,
         key: spec.key,

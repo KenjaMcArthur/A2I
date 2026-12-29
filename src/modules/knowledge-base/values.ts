@@ -15,7 +15,7 @@ export function slotKey(fact: { fieldKey: string; period: string | null }): stri
 export function formatNumber(value: Prisma.Decimal | number | null, unit: string | null): string | null {
   if (value === null) return null;
   const n = Number(value);
-  if (unit === "GBP") return `£${n.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
+  if (unit === "GBP") return `${Math.round(n) < 0 ? "-" : ""}£${Math.abs(n).toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
   if (unit === "%") return `${n.toLocaleString("en-GB", { maximumFractionDigits: 1 })}%`;
   if (unit === "year") return String(n);
   return n.toLocaleString("en-GB", { maximumFractionDigits: 2 });

@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/security/session";
 import { AccessDeniedError } from "@/security/access";
 import { AiNotConfiguredError, AiOutputError, NoRecordedAnswerError } from "@/ai";
 import { runExtraction } from "@/modules/knowledge-base/extraction";
-import { TemplateNotRecognisedError } from "@/modules/knowledge-base/financial-template";
+import { TemplateNotRecognisedError } from "@/modules/knowledge-base/workbook";
 import { uploadDocument, UploadRejectedError } from "./service";
 
 export type FormState = { error?: string; message?: string };

@@ -1,4 +1,4 @@
-import type { ExtractionOutput } from "@/ai/prompts/extract-company-profile.v1";
+import type { ExtractionOutput } from "@/ai/prompts/extract-company-profile.v2";
 import { quoteAppearsIn } from "./quote";
 
 /**

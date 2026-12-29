@@ -1,6 +1,6 @@
 {
-  "version": "executive-deck.v5",
-  "description": "Slide specifications for the executive PowerPoint. Each slide reads approved facts only. A title template is filled only when every field it names is approved; otherwise the fallback title is used and the slide is marked as draft. Assessment slides (3, 8, 9, 10) read approved thesis items, maturity ratings and risks, and accepted due diligence answers; their content rules are in src/modules/presentation/assessment-slides.ts. v3 (milestone 4): numbering aligned with the PRD's 27-slide outline (financial performance is now slide 5, commercial slide 6), and integration slides 4, 11, 12, 14, 16 and 17 read approved integration records; their rules are in src/modules/presentation/integration-slides.ts. v4 (milestone 5): value creation slides 19 to 24 read approved opportunities, their business cases, the six-month roadmap and the investment envelope; they stay draft until the Portfolio Director has approved the current envelope. Their rules are in src/modules/presentation/value-slides.ts. v5 (milestone 7): the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27 complete the PRD's 27-slide deck. Slides 7, 13 and 15 read approved findings and risks in the workstreams listed; 18 and 27 read the 100-day plan and stay draft until its current version is approved; 25 reads the approval records; 26 approved objectives and initiatives; 1 is built last from the other slides (D-22). Their rules are in src/modules/presentation/closing-slides.ts.",
+  "version": "executive-deck.v6",
+  "description": "Slide specifications for the executive PowerPoint. Each slide reads approved facts only. A title template is filled only when every field it names is approved; otherwise the fallback title is used and the slide is marked as draft. Assessment slides (3, 8, 9, 10) read approved thesis items, maturity ratings and risks, and accepted due diligence answers; their content rules are in src/modules/presentation/assessment-slides.ts. v3 (milestone 4): numbering aligned with the PRD's 27-slide outline (financial performance is now slide 5, commercial slide 6), and integration slides 4, 11, 12, 14, 16 and 17 read approved integration records; their rules are in src/modules/presentation/integration-slides.ts. v4 (milestone 5): value creation slides 19 to 24 read approved opportunities, their business cases, the six-month roadmap and the investment envelope; they stay draft until the Portfolio Director has approved the current envelope. Their rules are in src/modules/presentation/value-slides.ts. v5 (milestone 7): the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27 complete the PRD's 27-slide deck. Slides 7, 13 and 15 read approved findings and risks in the workstreams listed; 18 and 27 read the 100-day plan and stay draft until its current version is approved; 25 reads the approval records; 26 approved objectives and initiatives; 1 is built last from the other slides (D-22). Their rules are in src/modules/presentation/closing-slides.ts. v6 (D-30): slide 5 can also show the optionalFields, each only once it is approved; a missing optional field never makes the slide a draft.",
   "slides": [
     {
       "number": 2,
@@ -33,6 +33,12 @@
         "gross_profit",
         "ebitda",
         "ebitda_margin_pct"
+      ],
+      "optionalFields": [
+        "ebitda_supported_adjusted",
+        "cash_conversion_pct",
+        "working_capital",
+        "net_cash"
       ],
       "chart": {
         "type": "bar",

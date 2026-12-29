@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getProvider } from "@/ai";
 import { estimateCostUsd } from "@/ai/pricing";
-import { SYSTEM_PROMPT, buildUserPrompt, extractionOutputSchema, PROMPT_VERSION } from "@/ai/prompts/extract-company-profile.v1";
+import { SYSTEM_PROMPT, buildUserPrompt, extractionOutputSchema, PROMPT_VERSION } from "@/ai/prompts/extract-company-profile.v2";
 import { parsePdfPages } from "@/modules/documents/parse";
 import { textFingerprint } from "@/modules/documents/storage";
 import { evaluateExtraction } from "@/modules/knowledge-base/evaluate";

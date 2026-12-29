@@ -1,0 +1,197 @@
+{
+  "document": "06-balance-sheet-and-cash-flow.xlsx",
+  "facts": [
+    {
+      "field": "cash_balance",
+      "value": 612000,
+      "period": "FY2024",
+      "page": null
+    },
+    {
+      "field": "cash_balance",
+      "value": 781400,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "cash_balance",
+      "value": 870400,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "bank_loan",
+      "value": 480000,
+      "period": "FY2024",
+      "page": null
+    },
+    {
+      "field": "bank_loan",
+      "value": 360000,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "bank_loan",
+      "value": 240000,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "deferred_income",
+      "value": 1310000,
+      "period": "FY2024",
+      "page": null
+    },
+    {
+      "field": "deferred_income",
+      "value": 1400000,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "deferred_income",
+      "value": 1520000,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "net_assets",
+      "value": 72000,
+      "period": "FY2024",
+      "page": null
+    },
+    {
+      "field": "net_assets",
+      "value": 406400,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "net_assets",
+      "value": 808400,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "working_capital",
+      "value": -875000,
+      "period": "FY2024",
+      "page": null
+    },
+    {
+      "field": "working_capital",
+      "value": -920000,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "working_capital",
+      "value": -890000,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "net_cash",
+      "value": 132000,
+      "period": "FY2024",
+      "page": null
+    },
+    {
+      "field": "net_cash",
+      "value": 421400,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "net_cash",
+      "value": 630400,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "capitalised_development",
+      "value": 310000,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "capitalised_development",
+      "value": 420000,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "operating_cash",
+      "value": 1017400,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "operating_cash",
+      "value": 1118000,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "investment_spending",
+      "value": 395000,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "investment_spending",
+      "value": 510000,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "cash_after_spending",
+      "value": 622400,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "cash_after_spending",
+      "value": 608000,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "cash_conversion_before_pct",
+      "value": 104.6,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "cash_conversion_before_pct",
+      "value": 97.4,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "cash_conversion_pct",
+      "value": 64,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "cash_conversion_pct",
+      "value": 53,
+      "period": "FY2026",
+      "page": null
+    },
+    {
+      "field": "profit_after_tax",
+      "value": 534400,
+      "period": "FY2025",
+      "page": null
+    },
+    {
+      "field": "profit_after_tax",
+      "value": 652000,
+      "period": "FY2026",
+      "page": null
+    }
+  ]
+}

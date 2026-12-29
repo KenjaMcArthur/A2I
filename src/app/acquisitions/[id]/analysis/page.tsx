@@ -13,6 +13,8 @@ import { ANSWER_ROLES } from "@/modules/assessment/dd";
 import { MATURITY_LEVELS, RISK_SCORING, maturityLabel } from "@/modules/assessment/library";
 import { getField } from "@/modules/profile-fields/catalogue";
 import { loadAcquisitionForPage } from "../data";
+import { FinancialsTab } from "./financials-tab";
+import { getFinancials } from "@/modules/knowledge-base/financials";
 import { AddMissingDdButton, ApproveReject, DdQuestionControls, MaturityReview, ProposeButton, RiskReview, StartDdButton } from "./review-controls";
 import { BulkApprove, BulkTick } from "@/components/bulk-approve";
 import { approveTickedAction } from "@/modules/assessment/actions";
@@ -25,6 +27,7 @@ import { getObligations, obligationSourceDocuments, type ObligationView } from "
  */
 const TABS = [
   { key: "thesis", label: "Investment thesis" },
+  { key: "financials", label: "Financials" },
   { key: "dd", label: "Due diligence" },
   { key: "risks", label: "Findings and risks" },
   { key: "maturity", label: "Maturity" },
@@ -52,11 +55,12 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
   const tab: Tab = TABS.some((t) => t.key === requested) ? (requested as Tab) : "thesis";
   const { acquisition, role } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
-  const [a, options, obligations, obligationDocs] = await Promise.all([
+  const [a, options, obligations, obligationDocs, financials] = await Promise.all([
     getAssessment(user.id, id),
     getDdOptions(user.id, id),
     getObligations(user.id, id),
     obligationSourceDocuments(user.id, id),
+    tab === "financials" ? getFinancials(user.id, id) : null,
   ]);
   const canEdit = EDITOR_ROLES.includes(role);
 
@@ -113,6 +117,7 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
         </nav>
 
         {tab === "thesis" && <ThesisTab a={a} id={id} canEdit={canEdit} />}
+        {financials && <FinancialsTab f={financials} id={id} />}
         {tab === "dd" && <DdTab a={a} id={id} canEdit={canEdit} canAnswer={ANSWER_ROLES.includes(role)} options={options} />}
         {tab === "risks" && <RisksTab a={a} id={id} canEdit={canEdit} isPd={role === "PORTFOLIO_DIRECTOR"} />}
         {tab === "maturity" && <MaturityTab a={a} id={id} canEdit={canEdit} />}

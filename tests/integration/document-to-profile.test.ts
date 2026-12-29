@@ -110,7 +110,7 @@ describe("extracting facts (recorded AI response)", () => {
     expect(facts.some((f) => f.fieldKey === "revenue" && Number(f.valueNumber) === 9800000)).toBe(false);
 
     const run = await db.extractionRun.findUniqueOrThrow({ where: { id: result.runId } });
-    expect(run).toMatchObject({ status: "SUCCEEDED", promptVersion: "extract-company-profile.v1", catalogueVersion: "company-profile.v1" });
+    expect(run).toMatchObject({ status: "SUCCEEDED", promptVersion: "extract-company-profile.v2", catalogueVersion: "company-profile.v2" });
   });
 
   it("works out missing fields and conflicts with code, matching the expected results", async () => {

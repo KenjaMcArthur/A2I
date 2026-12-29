@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { comparableValue, formatNumber, parseNumberInput, slotKey } from "@/modules/knowledge-base/values";
-import { extractionOutputSchema } from "@/ai/prompts/extract-company-profile.v1";
+import { extractionOutputSchema } from "@/ai/prompts/extract-company-profile.v2";
 import { FIELD_KEYS, PROFILE_FIELDS } from "@/modules/profile-fields/catalogue";
 import fixture from "../fixtures/ai/extraction/efeca94cf599ae1c4491ed086fbef791602cb049039feb3c6f883a0f86e17373.json";
 

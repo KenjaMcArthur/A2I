@@ -8,7 +8,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { extractionOutputSchema } from "@/ai/prompts/extract-company-profile.v1";
+import { extractionOutputSchema } from "@/ai/prompts/extract-company-profile.v2";
 import { assessmentOutputSchema } from "@/ai/prompts/propose-assessment.v1";
 import { obligationsOutputSchema } from "@/ai/prompts/propose-obligations.v1";
 import { compareRisks, scoreRisk } from "@/modules/assessment/scoring";
@@ -20,6 +20,7 @@ import { quoteAppearsIn } from "@/modules/knowledge-base/quote";
 import { ASSESSMENT, EXTRACTION, GROWTH, OBLIGATIONS } from "./brij/answers";
 import { DOCUMENTS } from "./brij/documents";
 import { CONFLICTS, factSheet, type Totals } from "./brij/fact-sheet";
+import { STATEMENT_FACTS } from "./brij/statement-facts";
 import { buildCustomers, checkFigures } from "./brij/figures";
 import { toPdf, toWord } from "./brij/render";
 import { balanceAndCash, customerSchedule, financialPack, managementAccounts, supplierRegister } from "./brij/workbooks";
@@ -84,7 +85,7 @@ async function main() {
   for (const [file, wb] of Object.entries(workbooks)) save(docs, file, new Uint8Array(await wb.xlsx.writeBuffer()));
 
   const totals: Totals = { documents: [], risks: [], obligations: [], growth: [] };
-  const conflictsAndGaps = { conflicts: CONFLICTS, missingFromInformationMemorandumAlone: ["gross_profit", "grr_pct", "logo_churn_pct", "top5_customer_concentration_pct", "security_certification"], missingAfterEveryDocument: [] };
+  const conflictsAndGaps = { conflicts: CONFLICTS, missingFromInformationMemorandumAlone: ["ebitda", "ebitda_margin_pct", "gross_profit", "grr_pct", "logo_churn_pct", "top5_customer_concentration_pct", "security_certification"], missingAfterEveryDocument: [] };
 
   for (const doc of DOCUMENTS) {
     const pdf = doc.file.endsWith(".pdf");
@@ -105,7 +106,7 @@ async function main() {
         facts: facts.facts.map((f) => ({ fieldKey: f.field, valueText: f.text, valueNumber: f.number ?? null, unit: f.unit ?? null, period: f.period ?? null, page: find(f.quote), quote: f.quote, sourceType: f.source ?? "MANAGEMENT", confidence: "HIGH" })),
         gapsNoticed: facts.gaps.map(([topic, note]) => ({ topic, note, page: null })),
       });
-      saveRecording("extraction", doc.file, chunks, "extract-company-profile.v1", output);
+      saveRecording("extraction", doc.file, chunks, "extract-company-profile.v2", output);
       save(keys, doc.file.replace(/\.\w+$/, ".facts.json"), json({ document: doc.file, facts: output.facts.map((f) => ({ field: f.fieldKey, value: f.valueNumber ?? f.valueText, period: f.period, page: f.page })) }));
     }
 
@@ -156,9 +157,10 @@ async function main() {
     totals.documents.push({ file: doc.file, use: USE[doc.file], facts: facts ? facts.facts.length : null, assessment: parts.join(", "), obligations: o ? o.length : null });
   }
 
-  for (const file of Object.keys(workbooks)) totals.documents.push({ file, use: USE[file], facts: file.startsWith("05") ? 23 : null, assessment: "", obligations: null });
+  for (const file of Object.keys(workbooks)) totals.documents.push({ file, use: USE[file], facts: file.startsWith("05") ? 23 : file.startsWith("06") ? STATEMENT_FACTS.length : null, assessment: "", obligations: null });
   totals.documents.sort((x, y) => x.file.localeCompare(y.file));
   totals.risks.sort((x, y) => y.score - x.score || x.title.localeCompare(y.title));
+  save(keys, "06-balance-sheet-and-cash-flow.facts.json", json({ document: "06-balance-sheet-and-cash-flow.xlsx", facts: STATEMENT_FACTS }));
   save(keys, "conflicts-and-gaps.json", json(conflictsAndGaps));
   const sheet = factSheet(totals);
   save(ROOT, sheet.file, new Uint8Array(await toWord(sheet)));

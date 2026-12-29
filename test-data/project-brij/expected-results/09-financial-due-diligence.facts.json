@@ -2,7 +2,7 @@
   "document": "09-financial-due-diligence.docx",
   "facts": [
     {
-      "field": "ebitda",
+      "field": "ebitda_supported_adjusted",
       "value": 1258000,
       "period": "FY2026",
       "page": 3

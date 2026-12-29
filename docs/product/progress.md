@@ -14,6 +14,26 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Fuller financial picture, part 1: the accounts (29 Dec 2026)
+
+**Objective.** Close gaps 2 and 3 from the M&A book review: cash, debt, working capital and the quality of the EBITDA figure (FR-06, D-30).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Balance sheet and cash flow workbook read by code, 32 facts, each citing its rows | Verified | integration tests against a hand-worked answer key |
+| Totals checked against each other; a wrong, missing or unknown row is reported | Verified | integration tests that alter the workbook |
+| Working capital, net cash and cash conversion worked out by tested functions | Verified | unit tests |
+| Reported, sellers' adjusted and supported adjusted EBITDA kept apart | Verified | Brij and Cedar pack tests, scorecard |
+| Financials tab; people see only figures from documents they may see | Verified | integration and e2e tests |
+| Slide 5's title uses the latest year only (before, it could pair one year's growth with another year's revenue) | Verified | integration test |
+| Slide 5 adds a row only once approved and never becomes a draft because of it | Verified | integration test; layout checked by eye |
+
+**Tests performed** (29 Dec 2026, development container): 375 unit, integration and security tests, 15 end-to-end tests,
+lint, type check and the results scorecard all pass. Kenja's PC: pending.
+
+**Known limitations.** Only this workbook layout is read. Row names must match. Deals read earlier keep their old EBITDA
+fields until the document is read again. Part 2 (adjustments and debt-like items) is Proposed.
+
 ## Due diligence questions for all workstreams (29 Dec 2026)
 
 **Objective.** Close the first gap from the M&A book review: 12 of the 16 workstreams had no due diligence questions (FR-05, D-29).
