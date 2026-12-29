@@ -18,7 +18,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 - Measuring tool `pnpm eval:brij`: Implemented. Its scoring is Verified in the development container: recorded answers
   score full marks on every document, all 7 conflicts and all 5 gaps.
-- Live run: Proposed (D-29). It costs money and needs Kenja's approval and API key. Live AI accuracy: Not measured.
+- Live run: not run. Kenja chose not to pay for AI (D-29, Rejected). Live AI accuracy: Not measured.
 - Method and limits: `docs/testing/live-accuracy.md`.
 
 ## Acceptance run and fixes (23 Dec 2026)

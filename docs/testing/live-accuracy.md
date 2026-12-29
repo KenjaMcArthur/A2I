@@ -1,7 +1,7 @@
 # Measuring live AI accuracy (Project Brij)
 
-Status: the measuring tool is **Implemented** and its scoring **Verified** with recorded answers. The live run itself is
-**Proposed** (D-29): live AI accuracy is still **Not measured**.
+Status: the measuring tool is **Implemented** and its scoring **Verified** with recorded answers. Kenja chose not
+to pay for the live run (D-29, 29 Dec 2026), so live AI accuracy is still **Not measured**. Ask Kenja before any paid run.
 
 ## What it does
 `pnpm eval:brij` uploads the 20 synthetic Brij documents to the test database and runs A2IK's own code over them with a
