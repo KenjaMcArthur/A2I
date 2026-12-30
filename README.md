@@ -14,7 +14,8 @@ permanent-capital software investors.
 - Acquisition-level access control: you only see deals you are a member of.
 - **Documents:** upload a PDF, extract facts with Claude, and review each fact against the exact quote on its page.
   Approve, edit (with a reason) or reject. Conflicts and missing information are flagged by code.
-- **Company profile** on the Acquisition Overview, built only from approved facts, each linked to its source page.
+- **Deal board** on the Acquisition Overview: a summary for Portfolio Directors and a four-column board of all the deal's work.
+- **Company profile** on the Acquisition Overview (Summary tab), built only from approved facts, each linked to its source page.
 - **Financial figures** from tested code only: an Excel financial pack in the A2IK template is read by code, and
   growth, margins, retention, churn and concentration are calculated with their formulas shown.
 - **Word documents** are split into sections for review.

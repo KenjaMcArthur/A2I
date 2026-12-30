@@ -5,6 +5,7 @@ import { impactsOf, scoreRisk } from "@/modules/assessment/scoring";
 import { requireAcquisitionAccess } from "@/security/access";
 import { scheduleConflicts } from "./dependencies";
 import { PlanningError } from "./errors";
+import { pausedLabel } from "./paused";
 import { isResolved } from "./readiness";
 import { envelopeApprovalStatus } from "@/modules/growth/economics";
 
@@ -158,11 +159,9 @@ export async function loadGateInputs(acquisitionId: string): Promise<GateInputs>
   };
 }
 
-const PAUSED_OR_CLOSED = { ON_HOLD: "on hold", ABANDONED: "abandoned", ARCHIVED: "archived" } as const;
-
 export async function getGates(actorId: string, acquisitionId: string) {
   const membership = await requireAcquisitionAccess(actorId, acquisitionId);
-  const paused = PAUSED_OR_CLOSED[membership.acquisition.stage as keyof typeof PAUSED_OR_CLOSED] ?? null;
+  const paused = pausedLabel(membership.acquisition.stage);
   const [inputs, approval] = await Promise.all([
     loadGateInputs(acquisitionId),
     db.planApproval.findFirst({ where: { acquisitionId }, orderBy: { createdAt: "desc" } }),
@@ -199,7 +198,7 @@ export async function acceptRisk(actorId: string, acquisitionId: string, riskId:
 export async function approvePlan(actorId: string, acquisitionId: string, note: string) {
   const membership = await requireAcquisitionAccess(actorId, acquisitionId, PD_ONLY);
   // Approving would set the stage to "Plan approved" and quietly bring a paused or closed deal back (milestone 8).
-  const paused = PAUSED_OR_CLOSED[membership.acquisition.stage as keyof typeof PAUSED_OR_CLOSED];
+  const paused = pausedLabel(membership.acquisition.stage);
   if (paused) throw new PlanningError(`The deal is ${paused}, so the plan can't be approved. Record the stage the deal has returned to first.`);
   const gates = evaluateGates(await loadGateInputs(acquisitionId));
   const failing = gates.filter((x) => x.key !== "pd-approval" && !x.passed);

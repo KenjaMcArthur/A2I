@@ -36,6 +36,7 @@ test("the Excel financial pack is read by code, approved by a person, and appear
   await expect(gp).toContainText("Approved by");
 
   await page.getByRole("link", { name: "Acquisition Overview" }).click();
+  await page.getByRole("navigation", { name: "Overview sections" }).getByRole("link", { name: "Summary" }).click();
   await expect(page.getByTestId("profile-grr_pct")).toContainText("92%");
   await expect(page.getByTestId("profile-gross_profit")).toContainText("£3,796,000");
   await expect(page.getByTestId("profile-gross_profit").getByRole("link", { name: "P&L!A12:D12" })).toBeVisible();

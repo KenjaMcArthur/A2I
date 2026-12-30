@@ -67,7 +67,7 @@ test("team, stage permissions, decision register and history", async ({ page }) 
   // 5. After completion the Integration Manager releases access; then acquired leadership can open the deal.
   await signOut(page);
   await signIn(page);
-  await page.goto(base);
+  await page.goto(`${base}?view=summary`);
   await page.getByLabel("Milestone").selectOption({ label: "Completed" });
   await page.getByLabel("Date it happened").fill("2027-03-01");
   await page.getByRole("button", { name: "Record milestone" }).click();

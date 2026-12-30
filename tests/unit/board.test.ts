@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { activityColumn, daysUntil, filterCards, isPast, questionsColumn, questionsSummary, readinessColumn, reviewColumn, sortCards, summariseCards, type BoardCard } from "@/modules/board/columns";
+
+const card = (over: Partial<BoardCard>): BoardCard => ({
+  key: "k", kind: "activity", title: "Card", detail: null, column: "TODO", workstream: null, owners: [], mine: false,
+  critical: false, blocked: false, overdue: false, due: null, href: "/", count: 1, move: null, ...over,
+});
+
+describe("which column a card belongs in", () => {
+  it("plan activities", () => {
+    expect((["NOT_STARTED", "IN_PROGRESS", "BLOCKED", "DONE"] as const).map(activityColumn)).toEqual(["TODO", "IN_PROGRESS", "IN_PROGRESS", "DONE"]);
+  });
+
+  it("Day 1 items are done only when resolved, so a ready critical item without evidence is still in progress", () => {
+    expect(readinessColumn("UNKNOWN", false)).toBe("TODO");
+    expect(readinessColumn("NOT_STARTED", false)).toBe("TODO");
+    expect(readinessColumn("BLOCKED", false)).toBe("IN_PROGRESS");
+    expect(readinessColumn("READY", false)).toBe("IN_PROGRESS");
+    expect(readinessColumn("READY", true)).toBe("DONE");
+    expect(readinessColumn("NOT_APPLICABLE", true)).toBe("DONE");
+  });
+
+  it("due diligence: an answer to accept comes first, then done, in progress, to do", () => {
+    expect(questionsColumn(["OPEN", "OPEN"])).toBe("TODO");
+    expect(questionsColumn(["OPEN", "ACCEPTED"])).toBe("IN_PROGRESS");
+    expect(questionsColumn(["OPEN", "ACCEPTED", "ANSWERED"])).toBe("NEEDS_APPROVAL");
+    expect(questionsColumn(["ACCEPTED", "NOT_APPLICABLE"])).toBe("DONE");
+    expect(questionsColumn([])).toBe("TODO");
+  });
+
+  it("review requests", () => {
+    expect([reviewColumn("OPEN"), reviewColumn("DONE")]).toEqual(["TODO", "DONE"]);
+  });
+});
+
+describe("due dates", () => {
+  const today = new Date("2027-03-10T15:00:00Z");
+  it("work due today isn't late until tomorrow", () => {
+    expect(isPast(new Date("2027-03-10"), today)).toBe(false);
+    expect(isPast(new Date("2027-03-09"), today)).toBe(true);
+    expect(isPast(null, today)).toBe(false);
+    expect(daysUntil(new Date("2027-03-12"), today)).toBe(2);
+  });
+
+  it("uses the earliest date of a question that is still open", () => {
+    const s = questionsSummary([
+      { status: "ACCEPTED", priority: "CRITICAL", dueDate: new Date("2027-01-01") },
+      { status: "ANSWERED", priority: "NORMAL", dueDate: new Date("2027-04-01") },
+      { status: "OPEN", priority: "CRITICAL", dueDate: new Date("2027-03-01") },
+    ]);
+    expect(s).toEqual({ closed: 1, total: 3, waiting: 1, criticalOpen: 1, due: new Date("2027-03-01") });
+  });
+});
+
+describe("filters, order and counts", () => {
+  const cards = [
+    card({ key: "a", title: "A", workstream: "WS01", owners: ["HR lead"], due: new Date("2027-01-02") }),
+    card({ key: "b", title: "B", workstream: "WS01", column: "IN_PROGRESS", blocked: true, mine: true }),
+    card({ key: "c", title: "C", workstream: "WS02", column: "DONE", critical: true }),
+    card({ key: "d", title: "D", kind: "approval", column: "NEEDS_APPROVAL", count: 6, mine: true }),
+    card({ key: "e", title: "E", workstream: "WS02", overdue: true }),
+  ];
+  const keys = (c: BoardCard[]) => c.map((x) => x.key).join("");
+
+  it("filters by workstream, owner, type and mine together", () => {
+    expect(keys(filterCards(cards, {}))).toBe("abcde");
+    expect(keys(filterCards(cards, { workstream: "WS01" }))).toBe("ab");
+    expect(keys(filterCards(cards, { owner: "HR lead" }))).toBe("a");
+    expect(keys(filterCards(cards, { kind: "approval" }))).toBe("d");
+    expect(keys(filterCards(cards, { workstream: "WS01", mine: true }))).toBe("b");
+  });
+
+  it("puts blocked, then overdue, then critical work first, then the earliest date", () => {
+    expect(keys(sortCards(cards))).toBe("becad");
+  });
+
+  it("counts records behind grouped cards, and ignores finished work as trouble", () => {
+    const s = summariseCards(cards);
+    expect(s).toMatchObject({ planTotal: 4, planDone: 1, waiting: 6, troubled: 2 });
+    expect(keys(s.attention)).toBe("be");
+    expect(s.workstreams).toEqual([
+      { workstream: "WS01", todo: 1, inProgress: 1, needsApproval: 0, done: 0, troubled: 1 },
+      { workstream: "WS02", todo: 1, inProgress: 0, needsApproval: 0, done: 1, troubled: 1 },
+    ]);
+  });
+});

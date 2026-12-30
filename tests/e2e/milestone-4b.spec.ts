@@ -27,7 +27,7 @@ test("obligations, Day 1 readiness, milestones, date changes, handover, risk acc
   const base = page.url().replace(/\/documents$/, "");
 
   // 1. Deal milestones are recorded on the overview (A2IK records them; it never executes the transaction).
-  await page.goto(base);
+  await page.goto(`${base}?view=summary`);
   await page.getByLabel("Milestone").selectOption({ label: "SPA signed" });
   await page.getByLabel("Date it happened").fill("2027-02-15");
   await page.getByRole("button", { name: "Record milestone" }).click();
