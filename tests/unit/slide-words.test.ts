@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildPptx } from "@/modules/presentation/build-pptx";
 import { compareDecks } from "@/modules/presentation/compare-decks";
-import { commentBox, commentsOverFigures, drawSlide, wordsArea, type Shape } from "@/modules/presentation/draw-slide";
+import { commentBox, commentsOverFigures, drawSlide, tableTooLong, wordsArea, type Shape } from "@/modules/presentation/draw-slide";
 import { readPptx } from "@/modules/presentation/read-pptx";
 import { applySettings, deckHash, reviewWarnings, type Comment, type Setting } from "@/modules/presentation/studio";
 import { STANDARD_LOOKS } from "@/modules/presentation/themes";
@@ -97,6 +97,24 @@ describe("drawing the words", () => {
     const shapes = drawSlide(five([on5({ arrangement: "chart-left" })]), look, labels);
     const at = (kind: string) => shapes.find((s) => s.kind === kind)!.box;
     expect(at("chart").x + at("chart").w).toBeLessThanOrEqual(at("table").x);
+  });
+});
+
+describe("a long table with a takeaway in a low template", () => {
+  const long = { ...SAMPLE_SLIDES.find((s) => s.number === 9)!, takeaway: "Two risks need attention.", arrangement: "side" as const };
+  const low = (h: number) => ({ ...look, frame: { ...look.frame, content: { ...look.frame.content, h } } });
+
+  it("gives up the spare height in its rows before its words get smaller, and ends above the footnote", () => {
+    const t = drawSlide(long, low(4.2), { codeName: "Atlas", footer: "" }).find((s) => s.kind === "table")!;
+    if (t.kind !== "table") throw new Error("no table");
+    expect(t.size).toBe(8); // the starting size in a low template: only the spare height went
+    expect(t.rowHeight * t.rows.length).toBeLessThanOrEqual(t.box.h + 0.01);
+    expect(tableTooLong(long, low(4.2))).toBe(false);
+    expect(tableTooLong(long, low(3.4))).toBe(false); // about what PowerPoint's Facet leaves
+  });
+
+  it("is reported when even the smallest size doesn't fit", () => {
+    expect(tableTooLong(long, low(2))).toBe(true);
   });
 });
 

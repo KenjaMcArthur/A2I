@@ -130,33 +130,40 @@ const shrink = (look: Look) => Math.max(0.8, Math.min(1, look.frame.content.h / 
 
 const PADDING = { x: 0.1, y: 0.05 };
 
-/** About how tall a table will be, counting words that wrap onto more lines. Letters are about half as wide as tall. */
+/** About how tall a table will be, counting words that wrap onto more lines. Letters are about half as wide as tall; some fonts need 1.3 times their size for a line. */
 function tableHeight(t: TableShape): number {
   return t.rows.reduce((sum, row) => {
     const cells = row.map((c, i) => {
       const size = c.size ?? t.size;
       const lines = Math.max(1, Math.ceil((c.text.length * size * 0.5) / ((t.widths[i] - 2 * t.padding.x) * 72)));
-      return (lines * size * 1.2) / 72 + 2 * t.padding.y;
+      return (lines * size * 1.3) / 72 + 2 * t.padding.y;
     });
     return sum + Math.max(t.rowHeight, ...cells);
   }, 0);
 }
 
-/** Makes a table smaller, a little at a time, until it fits above the small print. Never below 7 points. */
+const tooTall = (t: TableShape) => tableHeight(t) > t.box.h + 0.01;
+
+/** Makes a table fit above the small print: first the spare height in its rows goes, then the words get smaller (never below 7 points), then the cell margins. */
 function fitTable(t: TableShape): TableShape {
   let fitted = t;
-  while (tableHeight(fitted) > t.box.h + 0.01 && fitted.size * 0.96 >= 7) {
-    const { size, rowHeight, padding, rows } = fitted;
+  while (tooTall(fitted) && fitted.rowHeight > 0.05) fitted = { ...fitted, rowHeight: fitted.rowHeight * 0.98 };
+  while (tooTall(fitted) && fitted.size * 0.96 >= 7) {
+    const { size, padding, rows } = fitted;
     fitted = {
       ...fitted,
       size: size * 0.96,
-      rowHeight: rowHeight * 0.96,
       padding: { ...padding, y: padding.y * 0.96 },
       rows: rows.map((row) => row.map((c) => (c.size ? { ...c, size: c.size * 0.96 } : c))),
     };
   }
+  while (tooTall(fitted) && fitted.padding.y > 0.005) fitted = { ...fitted, padding: { ...fitted.padding, y: fitted.padding.y * 0.9 } };
   return fitted;
 }
+
+/** Pure: whether the slide's table is still too tall for its space, so the Studio can say so. */
+export const tableTooLong = (slide: SlideContent, look: Look) => body(slide, arranged(slide, look)).some((s) => s.kind === "table" && tooTall(s));
+
 const valueColour = (v: SlideValue, look: Look) => (v.approved ? look.colours.ink : look.colours.warning);
 const heading = (text: string, look: Look, align?: Align): Cell => ({ text, bold: true, colour: look.colours.accentInk, fill: look.colours.accent, align });
 const footnote = (text: string, look: Look): Shape => ({ kind: "text", box: look.frame.footnote, text, size: 9, italic: true, colour: look.colours.muted, valign: "middle" });
@@ -220,7 +227,7 @@ function tiles(slide: SlideContent, look: Look): Shape[] {
     const inside = { x: x + 0.3, w: w - 0.6 };
     return [
       { kind: "rect", box: { x, y, w, h }, fill: look.colours.surface, line: look.colours.line, round: true },
-      { kind: "text", box: { ...inside, y: y + h * 0.1, h: 0.4 }, text: v.label, size: 12, colour: look.colours.muted, valign: "middle" },
+      { kind: "text", box: { ...inside, y: y + h * 0.1, h: 0.4 }, text: v.label, size: fitTitle(v.label, { ...inside, y, h: 0.36 }, 12, 9), colour: look.colours.muted, valign: "middle" },
       { kind: "text", box: { ...inside, y: y + h * 0.33, h: h * 0.36 }, text: v.display, size: v.approved ? 30 : 14, bold: v.approved, italic: !v.approved, colour: v.approved ? look.colours.figure : look.colours.warning, valign: "middle" },
       { kind: "text", box: { ...inside, y: y + h * 0.72, h: 0.35 }, text: v.period ?? "", size: 10, colour: look.colours.muted, valign: "middle" },
     ];

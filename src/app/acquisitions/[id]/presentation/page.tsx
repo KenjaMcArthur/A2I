@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/security/session";
 import { slideSources } from "@/modules/presentation/build-pptx";
 import { getStudio } from "@/modules/presentation/service";
 import { canOpenHere } from "@/modules/presentation/open-deck";
-import { commentsOverFigures } from "@/modules/presentation/draw-slide";
+import { commentsOverFigures, tableTooLong } from "@/modules/presentation/draw-slide";
 import { SECTIONS, type StudioSlide, type Warning } from "@/modules/presentation/studio";
 import { getDeckLook, listTemplates } from "@/modules/presentation/theme-service";
 import { STANDARD_LOOKS } from "@/modules/presentation/themes";
@@ -62,7 +62,12 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
   const included = slides.filter((s) => s.included);
   const drafts = included.filter((s) => s.isDraft).length;
   const covering = included.filter((s) => commentsOverFigures(s, theme.look).length > 0);
-  const warnings: Warning[] = [...covering.map((s) => ({ number: s.number, title: s.title, tone: "warning" as const, message: "A commentary box lies over the figures. Move it, or choose a layout with room for it." })), ...studio.warnings];
+  const tooLong = included.filter((s) => tableTooLong(s, theme.look));
+  const warnings: Warning[] = [
+    ...tooLong.map((s) => ({ number: s.number, title: s.title, tone: "warning" as const, message: "The table is too long for this slide and may run into the small print. Choose the standard layout, remove the takeaway or use another theme." })),
+    ...covering.map((s) => ({ number: s.number, title: s.title, tone: "warning" as const, message: "A commentary box lies over the figures. Move it, or choose a layout with room for it." })),
+    ...studio.warnings,
+  ];
   const blocking = included.filter((s) => s.problems.length > 0).length;
   const wanted = Number(slide);
   const links = [["deck", "Download PowerPoint"], ["workbook", "Download Excel tables"], ["pdf", "Download PDF tables"]];

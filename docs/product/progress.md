@@ -33,11 +33,11 @@ Speaker notes, commentary boxes, reordering, layouts and presenting are new scop
 
 **Database.** One migration adds `DeckComment` and six columns to `DeckSlideSetting`.
 
-**Tests performed** (30 Dec 2026, development container): 674 unit, integration and security tests, 24 end-to-end tests, lint and
+**Tests performed** (30 Dec 2026, development container): 676 unit, integration and security tests, 24 end-to-end tests, lint and
 type check all pass. The suites ran in parallel groups, each with its own database.
 
 **Known limitations.** The number check doesn't read numbers written as words and can't judge meaning. A person sees only a warning when
-a commentary box lies over the figures. Two people editing the same words at once: the last one saved wins. Slides keep their printed
+a commentary box lies over the figures, or when a long table doesn't fit its space. Two people editing the same words at once: the last one saved wins. Slides keep their printed
 number when moved. Excel and PDF tables follow the new order and titles, but leave out takeaways, commentary and notes.
 
 ## Presentation Studio, part 1: themes and slides you work on in the app (30 Dec 2026)
