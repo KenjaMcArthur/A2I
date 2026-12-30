@@ -30,7 +30,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 **Database.** One migration adds the tables `KeyRole`, `RetentionPackage` and `EmploymentCheck`, the HR lead role and the "HR and people" document setting.
 
 **Tests performed** (30 Dec 2026, development container): 471 unit, integration and security tests, 18 end-to-end tests, lint
-and type check all pass.
+and type check all pass. Also on Kenja's PC the same day: 471 and 18, all passed.
 
 **Known limitations.** Real AI accuracy is unmeasured. The employment questions are prompts for a lawyer, not legal advice, and the
 rules change during 2027, so the links need checking again. UK deals already in A2IK now need these questions answered before their
