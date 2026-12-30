@@ -15,7 +15,7 @@ permanent-capital software investors.
 - **Documents:** upload a PDF, extract facts with Claude, and review each fact against the exact quote on its page.
   Approve, edit (with a reason) or reject. Conflicts and missing information are flagged by code.
 - **Deal board** on the Acquisition Overview: a summary for Portfolio Directors and a four-column board of all the deal's work.
-- **People** (HR lead, Integration Manager and Portfolio Director only): key roles with gaps and stand-ins, retention offers, and UK employment questions for a lawyer.
+- **People** (HR lead, Integration Manager and Portfolio Director only): key roles with gaps and stand-ins, retention offers, UK employment questions for a lawyer, the communication plan, changes by team and staff check-ins.
 - **Company profile** on the Acquisition Overview (Summary tab), built only from approved facts, each linked to its source page.
 - **Financial figures** from tested code only: an Excel financial pack in the A2IK template is read by code, and
   growth, margins, retention, churn and concentration are calculated with their formulas shown.

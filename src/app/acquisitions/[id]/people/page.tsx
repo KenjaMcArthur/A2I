@@ -11,19 +11,26 @@ import { getCurrentUser } from "@/security/session";
 import { WORKSTREAMS } from "@/modules/assessment/library";
 import { formatNumber } from "@/modules/knowledge-base/values";
 import { GUIDANCE_CHECKED_ON } from "@/modules/people/library";
-import { getPeople, type People } from "@/modules/people/queries";
+import { getSharedMessages } from "@/modules/people/messages";
+import { getChangePlan, getPeople, type People } from "@/modules/people/queries";
+import { dayToDate } from "@/modules/planning/dependencies";
 import { RETENTION_LABELS } from "@/modules/people/roles";
 import { loadAcquisitionForPage } from "../data";
+import { ChangesTab, CheckInsTab, dayText, MessagesTab, MessageText } from "./change-tabs";
 import { AddRole, CheckControls, OfferDecision, ProposeOffer, ProposeRoles, RoleControls, StartChecks } from "./controls";
 
 /**
- * People (D-34): key roles, retention offers and employment checks. Only the HR lead, Integration Manager and
- * Portfolio Director can open it; anyone else sees "not found".
+ * People (D-34): key roles, retention, employment checks, the communication plan, changes and staff check-ins. Only the
+ * HR lead, Integration Manager and Portfolio Director can open it. The acquired company's leaders see only the messages
+ * shared with them, once their access is released. Anyone else sees "not found".
  */
 const TABS = [
   { key: "roles", label: "Key roles" },
   { key: "retention", label: "Retention" },
   { key: "checks", label: "Employment checks" },
+  { key: "messages", label: "Communication plan" },
+  { key: "changes", label: "Changes" },
+  { key: "check-ins", label: "Staff check-ins" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
@@ -50,9 +57,10 @@ async function PeopleView({ params, searchParams }: { params: Promise<{ id: stri
   try {
     p = await getPeople(user.id, id);
   } catch (e) {
-    if (e instanceof AccessDeniedError) notFound();
+    if (e instanceof AccessDeniedError) return <SharedMessages userId={user.id} id={id} codeName={acquisition.codeName} />;
     throw e;
   }
+  const plan = tab === "messages" || tab === "changes" || tab === "check-ins" ? await getChangePlan(user.id, id) : null;
   const tiles = [
     { label: "Approved key roles", value: String(p.summary.approved) },
     { label: "Critical roles with a gap", value: String(p.summary.criticalGaps) },
@@ -62,12 +70,13 @@ async function PeopleView({ params, searchParams }: { params: Promise<{ id: stri
 
   return (
     <>
-      <PageHero eyebrow={acquisition.codeName} title="People" subtitle="Key roles, retention and employment checks. Only the HR lead, Integration Manager and Portfolio Director can see this page." />
+      <PageHero eyebrow={acquisition.codeName} title="People" subtitle="Key roles, messages and change. Only the HR lead, Integration Manager and Portfolio Director can see this page." />
       <PageBody>
         {!p.canEdit && (
           <p role="status" className="rounded-lg bg-surface px-4 py-2 text-sm text-ink">
             {p.hasHrLead ? "The HR lead makes changes on this page." : "The Integration Manager makes changes on this page until an HR lead joins the team."}
-            {p.canApproveRetention && " You decide retention offers."}
+            {p.canApproveRetention && " You decide retention offers, messages up to Day 1 and changes to the mandate."}
+            {p.canDescribeChange && " You draft messages, describe changes and act on check-ins."}
           </p>
         )}
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-4" aria-label="People summary">
@@ -93,6 +102,42 @@ async function PeopleView({ params, searchParams }: { params: Promise<{ id: stri
         {tab === "roles" && <RolesTab p={p} id={id} />}
         {tab === "retention" && <RetentionTab p={p} id={id} />}
         {tab === "checks" && <ChecksTab p={p} id={id} />}
+        {plan && tab === "messages" && <MessagesTab plan={plan} rights={p} id={id} />}
+        {plan && tab === "changes" && <ChangesTab plan={plan} rights={p} id={id} />}
+        {plan && tab === "check-ins" && <CheckInsTab plan={plan} rights={p} id={id} />}
+      </PageBody>
+    </>
+  );
+}
+
+/** What the acquired company's leaders see: the messages they are asked to deliver, and nothing else from this page. */
+async function SharedMessages({ userId, id, codeName }: { userId: string; id: string; codeName: string }) {
+  let shared;
+  try {
+    shared = await getSharedMessages(userId, id);
+  } catch (e) {
+    if (e instanceof AccessDeniedError) notFound();
+    throw e;
+  }
+  return (
+    <>
+      <PageHero eyebrow={codeName} title="Messages to deliver" subtitle="Approved messages the deal team has shared with you." />
+      <PageBody>
+        <Card>
+          {shared.messages.length === 0 ? (
+            <p className="text-[15px] text-ink-muted">Nothing has been shared with you yet.</p>
+          ) : (
+            <ul className="divide-y divide-line" aria-label="Messages to deliver">
+              {shared.messages.map((m) => (
+                <li key={m.id} className="py-4" data-testid="shared-message">
+                  <span className="font-semibold text-ink">{m.title}</span>
+                  <p className="mt-1 text-sm text-ink">{dayText(m.day, shared.completion ? dayToDate(shared.completion, m.day) : null)}</p>
+                  <MessageText m={m} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
       </PageBody>
     </>
   );

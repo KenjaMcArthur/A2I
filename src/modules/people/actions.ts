@@ -1,46 +1,14 @@
 "use server";
 
-import { refresh } from "next/cache";
-import { AiNotConfiguredError, AiOutputError } from "@/ai";
 import type { RetentionStatus } from "@/generated/prisma/enums";
 import type { ActionState } from "@/modules/assessment/actions";
-import { parseNumberInput } from "@/modules/knowledge-base/values";
-import { AccessDeniedError } from "@/security/access";
-import { getCurrentUser } from "@/security/session";
 import { PeopleError } from "./access";
+import { dateFrom, handle, text, wholeNumber } from "./action-helpers";
 import { assignCheck, recordAnswer, reopenCheck, startEmploymentChecks } from "./checks";
 import { decideRetention, proposeRetention } from "./retention";
 import { addKeyRole, proposeKeyRoles, rejectKeyRole, saveKeyRole, type KeyRoleValues } from "./roles";
 
-/** Server actions for the People page. The services re-check the person's role and every rule. */
-async function handle(run: (userId: string) => Promise<string | void>): Promise<ActionState> {
-  const user = await getCurrentUser();
-  let message: string | void;
-  try {
-    message = await run(user.id);
-  } catch (e) {
-    if (e instanceof PeopleError || e instanceof AiNotConfiguredError || e instanceof AiOutputError) return { error: e.message };
-    if (e instanceof AccessDeniedError) return { error: "Your role on this acquisition can't do this." };
-    throw e;
-  }
-  refresh();
-  return message ? { message } : {};
-}
-
-const text = (form: FormData, name: string) => String(form.get(name) ?? "");
-
-function wholeNumber(form: FormData, name: string, what: string): number | null {
-  const n = parseNumberInput(text(form, name));
-  if (n === "invalid" || (n !== null && !Number.isInteger(n))) throw new PeopleError(`Enter ${what} as a whole number.`);
-  return n;
-}
-
-function dateFrom(form: FormData, name: string): Date | null {
-  const value = text(form, name);
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value) : null;
-  return date && !Number.isNaN(date.getTime()) ? date : null;
-}
-
+/** Server actions for key roles, retention and employment checks. The services re-check the person's role and every rule. */
 function roleValues(form: FormData): KeyRoleValues {
   return {
     title: text(form, "title"),

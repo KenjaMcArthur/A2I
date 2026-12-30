@@ -126,3 +126,8 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | 2026-12-30 | D-34 part 1: a retention offer covers at least two roles and holds one total, so it can't show one person's pay. |
 | 2026-12-30 | D-34 part 1: the 100-day plan is visible to everyone on the deal, so activities made from key roles never say who may leave. Approval gate 1 says employment checks are open but not how many. |
 | 2026-12-30 | D-34 part 1: Ask A2IK can't use People records. They are left out of its sources, not hidden after the answer. |
+| 2026-12-30 | D-34 part 2: a message needs two people: HR's check, then a different person's approval. The Portfolio Director approves everything dated up to Day 1; later messages can also be approved by the Integration Manager. Any edit takes back the check, the approval and the sharing. |
+| 2026-12-30 | D-34 part 2: message and change dates are stored as days from completion, so moving the completion date moves them all without a new approval. |
+| 2026-12-30 | D-34 part 2: slide 15 shows key-role gaps and messages only to people who can open the People page, because everyone on the deal can open the deck. For anyone else the slide is different, so their copy says "Not an approved version". Showing the rows to everyone was rejected. |
+| 2026-12-30 | D-34 part 2: acquired leadership reads only approved messages that someone chose to share, and only once their access is released. What they say will be hard is typed in by the Integration Manager. |
+| 2026-12-30 | D-34 part 2: a staff check-in keeps four statements with three totals each and refuses fewer than 5 answers. There is no comment box, because a comment could identify a person. |

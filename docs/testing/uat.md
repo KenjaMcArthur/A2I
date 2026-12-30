@@ -87,6 +87,8 @@ Time for section 4: start ____ end ____ = ____ minutes.
 | 5.4 | Add Rachel Hughes (acquired leadership) | She can't open the acquisition until completion is recorded and someone releases her access | | |
 | 5.5 | As Alex, mark the Brij organisation chart, management interviews and HR overview "HR and people" on Documents, and add Nadia Clarke as HR lead | Nadia sees a People page; Ben and Rachel don't, even with a copied link | | |
 | 5.6 | As Nadia, propose key roles from those documents and approve the Chief Technology Officer | Critical gap: leaves after nine months, no stand-in, six months of handover | | |
+| 5.7 | As Alex, draft a Day 1 message to employees and a message to customers two days earlier | A warning that customers would hear before employees. Neither can be approved until Nadia checks it, and then only by Sam | | |
+| 5.8 | As Sam, approve and share the employee message; open slide 15, then sign in as Ben and open it again | Sam sees the message and the approved key-role gaps; Ben sees neither | | |
 
 ## 6. Planning time compared with manual work
 

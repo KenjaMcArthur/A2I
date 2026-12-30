@@ -1,0 +1,22 @@
+{
+  "version": "change-plan.v1",
+  "note": "Original A2IK lists for the change plan (D-34): the teams a change can affect, and the staff check-in statements. Answers are company-wide totals only.",
+  "teams": [
+    { "key": "leadership", "name": "Leadership" },
+    { "key": "sales", "name": "Sales" },
+    { "key": "marketing", "name": "Marketing" },
+    { "key": "customer", "name": "Customer success and support" },
+    { "key": "product", "name": "Product and engineering" },
+    { "key": "operations", "name": "Operations and IT" },
+    { "key": "finance", "name": "Finance" },
+    { "key": "hr", "name": "HR" }
+  ],
+  "checkInDays": [30, 60, 100],
+  "minimumResponses": 5,
+  "statements": [
+    { "key": "informed", "text": "I know what is changing and when." },
+    { "key": "help", "text": "I know who to ask when I have a question." },
+    { "key": "equipped", "text": "I have what I need to do my job well." },
+    { "key": "future", "text": "I can see a future for myself here." }
+  ]
+}

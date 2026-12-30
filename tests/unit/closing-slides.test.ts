@@ -23,6 +23,7 @@ function inputs(over: Partial<ClosingSlideInputs> = {}): ClosingSlideInputs {
     planApproval: null,
     envelopeApproval: null,
     handoverAck: null,
+    people: null,
     ...over,
   };
 }
@@ -128,8 +129,49 @@ describe("closing slides (milestone 7)", () => {
       "Leadership and people: 1 risk to manage, led by: Founder retires",
     );
     expect(bySlide(slides, 15).table!.footnote).toContain(
-      "communication and change plan (FR-24) is not built",
+      "your role can't open the People page",
     );
+  });
+
+  it("slide 15 shows approved key-role gaps and messages, and is draft while any still wait", () => {
+    const people = {
+      pending: false,
+      gaps: [
+        {
+          title: "Chief Technology Officer",
+          workstream: "WS08",
+          critical: true,
+          gaps: ["Nobody is named to stand in."],
+        },
+      ],
+      messages: Array.from({ length: 12 }, (_, n) => ({
+        title: `Message ${n}`,
+        audience: "EMPLOYEES" as const,
+        senderRole: "Chief Executive Officer",
+        day: n,
+        date: null,
+      })),
+    };
+    const risks = [risk("WS05", "Founder retires", 12)];
+    const slide = bySlide(buildClosingSlides(inputs({ people, risks })), 15);
+    expect(slide.isDraft).toBe(false);
+    expect(slide.title).toBe(
+      "Leadership and people: 1 key role with a gap to close, led by: Chief Technology Officer",
+    );
+    const items = slide.table!.rows.map((r) => r.cells[2]);
+    expect(items).toHaveLength(9);
+    expect(items.slice(0, 3)).toEqual([
+      "Chief Technology Officer",
+      "Founder retires",
+      "Message 0",
+    ]);
+    expect(slide.table!.footnote).toContain("5 more in the notes");
+    const waiting = bySlide(
+      buildClosingSlides(inputs({ people: { ...people, pending: true } })),
+      15,
+    );
+    expect(waiting.isDraft).toBe(true);
+    expect(waiting.title).toBe("Leadership and change");
   });
 
   it("slide 18 adds effort by workstream and counts cross-workstream dependencies, draft until the plan is approved", () => {
