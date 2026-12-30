@@ -37,6 +37,8 @@ test("People: HR lead finds the CTO gap, the director approves retention, and a 
     await expect(page.getByText(`Uploaded "${title}".`)).toBeVisible();
     await page.getByLabel(`Who can see ${title}`).selectOption("PEOPLE");
     await expect(page.getByLabel(`Who can see ${title}`)).toHaveValue("PEOPLE");
+    // Reloading before the save finishes would show the old setting.
+    await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
     await page.reload();
     await expect(page.getByLabel(`Who can see ${title}`)).toHaveValue("PEOPLE");
   }
