@@ -39,6 +39,8 @@ export default defineConfig({
     timeout: 240_000,
     reuseExistingServer: false,
     // Test database, a temporary upload folder, and recorded AI answers (no API key, no cost).
-    env: { DATABASE_URL: testDb, A2IK_AI_PROVIDER: "fixture", A2IK_STORAGE_DIR: path.join(os.tmpdir(), "a2ik-e2e-storage") },
+    env: { DATABASE_URL: testDb, A2IK_AI_PROVIDER: "fixture", A2IK_STORAGE_DIR: path.join(os.tmpdir(), "a2ik-e2e-storage"),
+      // Decks are saved to a temporary folder and PowerPoint is not started during tests.
+      A2IK_DECK_FOLDER: path.join(os.tmpdir(), "a2ik-e2e-decks"), A2IK_DECK_OPEN: "off" },
   },
 });

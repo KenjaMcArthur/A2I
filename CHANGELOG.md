@@ -7,6 +7,16 @@
 - **Retention offers:** one total for two or more roles, never one person's pay. The Portfolio Director approves.
 - **UK employment checks:** six questions for a lawyer. The 100-day plan can't be approved while one is open, including on UK deals you already started.
 
+## Canva file (30 Dec 2026)
+
+- **Download for Canva:** once the deck is approved, the Studio gives you a version Canva can import, with the chart drawn as shapes and the sources on their own slides. The import steps are on the page.
+
+## PowerPoint link, part 1 (30 Dec 2026)
+
+- **Open in PowerPoint:** one button in the Studio saves a new copy of the deck on your PC and opens it. Earlier copies are never replaced.
+- **Check a returned deck:** choose a PowerPoint file someone edited and A2IK lists every changed word, figure and slide. It takes nothing in.
+- **A reference on every deck:** the footer now carries a short code, so A2IK can tell which copy came back.
+
 ## Deal board, part 2 (30 Dec 2026)
 
 - **Named owners:** Integration Managers and Portfolio Directors can assign a plan activity or Day 1 item to a team member from its card.

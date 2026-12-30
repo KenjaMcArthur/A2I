@@ -201,7 +201,7 @@ describe("obligations in the plan engine", () => {
   });
 });
 
-describe("key roles and retention in the plan engine (D-32)", () => {
+describe("key roles and retention in the plan engine (D-34)", () => {
   const cto = { id: "k1", title: "Chief Technology Officer", workstream: "WS08", critical: true, standIn: null, leavesAfterMonths: 9, handoverMonths: 6 };
   const people = (over: object) => generatePlan({ ...empty, keyRoles: [{ ...cto, ...over }] }).filter((a) => a.sourceType === "KEY_ROLE");
 

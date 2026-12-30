@@ -75,7 +75,7 @@ const DECISION_FILTER = {
   ],
 };
 
-/** Records that live on the People page. Their decisions are left out for anyone who can't open it (D-32). */
+/** Records that live on the People page. Their decisions are left out for anyone who can't open it (D-34). */
 const PEOPLE_ENTITIES = ["KeyRole", "RetentionPackage", "EmploymentCheck"];
 
 export type DecisionRow = { id: string; at: Date; kind: DecisionKind; action: string; label: string; detail: string; who: string; whoId: string; entityType: string; entityId: string };

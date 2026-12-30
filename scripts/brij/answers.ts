@@ -247,7 +247,7 @@ export const GROWTH: { typeKey: string; title: string; benefitType: "REVENUE" | 
 
 type KeyRoleAnswer = { title: string; ws: string; holder?: string; vacant?: boolean; critical?: boolean; why: string; notice?: number; leaves?: number; handover?: number; standIn?: string; retention?: "NONE" | "AGREED"; quotes: string[] };
 
-/** Key roles (D-32). What one role needs is spread over three documents, as it would be in a real deal. */
+/** Key roles (D-34). What one role needs is spread over three documents, as it would be in a real deal. */
 export const KEY_ROLES: Record<string, KeyRoleAnswer[]> = {
   "13-organisation-chart.docx": [
     { title: "Chief Executive Officer", ws: "WS05", holder: "Priya Nair", critical: true, why: "Leads the company and also acts as lead for group accounts.", quotes: ["Chief Executive Officer Priya Nair", "no agreed deputy for either founder"] },

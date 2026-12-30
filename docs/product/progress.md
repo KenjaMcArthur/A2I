@@ -16,7 +16,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 ## HR and key people, part 1: key roles, retention and employment checks (30 Dec 2026)
 
-**Objective.** Let the HR lead and Integration Manager see which roles the deal depends on, who could stand in, and what a UK employment lawyer must answer (D-32).
+**Objective.** Let the HR lead and Integration Manager see which roles the deal depends on, who could stand in, and what a UK employment lawyer must answer (D-34).
 
 | Capability | Status | Evidence |
 | --- | --- | --- |
@@ -29,13 +29,49 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 **Database.** One migration adds the tables `KeyRole`, `RetentionPackage` and `EmploymentCheck`, the HR lead role and the "HR and people" document setting.
 
-**Tests performed** (30 Dec 2026, development container): 452 unit, integration and security tests, 17 end-to-end tests, lint
+**Tests performed** (30 Dec 2026, development container): 471 unit, integration and security tests, 18 end-to-end tests, lint
 and type check all pass.
 
 **Known limitations.** Real AI accuracy is unmeasured. The employment questions are prompts for a lawyer, not legal advice, and the
 rules change during 2027, so the links need checking again. UK deals already in A2IK now need these questions answered before their
 plan can be approved. The Integration Manager must mark HR documents "HR and people" for the HR lead to read them. Acquired
 leadership can't enter stand-ins; the HR lead records them. The total cost of an approved offer shows on the plan.
+
+## Canva file, part 2 of the PowerPoint and Canva link (30 Dec 2026)
+
+**Objective.** Give a person a deck file that Canva can import by hand (D-32). A2IK sends nothing to Canva itself.
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| "Download for Canva": the chart as plain shapes, and every source on visible slides at the end | Verified | unit, integration and e2e tests |
+| Only an approved deck, by an Integration Manager or Portfolio Director who confirms the data is synthetic; audited | Verified | integration and e2e tests |
+| The file imports well into Canva | Not measured | needs a trial import by Kenja |
+
+**Tests performed** (30 Dec 2026, development container): 441 unit, integration and security tests, 17 end-to-end tests, lint and
+type check all pass.
+
+**Known limitations.** Canva may change fonts, tables or spacing; the trial import shows what survives. A direct link to Canva
+is not built and waits for that trial.
+
+## PowerPoint link, part 1 (30 Dec 2026)
+
+**Objective.** Go from the Studio straight into PowerPoint, and see what someone changed when a deck comes back (D-32).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| "Open in PowerPoint" saves a new file on the PC, never over an old one, with the same content as the download | Verified | unit, integration and e2e tests |
+| The saved file opens in PowerPoint on Windows | Verified | by hand on Kenja's PC with the app's own code; automated tests don't start PowerPoint |
+| Offered only when the page is opened on the PC that runs A2IK; anyone else gets the download | Verified | unit test |
+| "Check a returned deck" lists changed, removed and added words and figures (tables and chart included), and missing or added slides | Verified | unit, integration and e2e tests |
+| Checking changes no record and doesn't keep the file; every send and check is audited | Verified | integration tests |
+
+**Tests performed** (30 Dec 2026, development container): 436 unit, integration and security tests, 16 end-to-end tests, lint and
+type check all pass. Also on Kenja's PC the same day: 436 and 16, all passed. A figure changed in
+PowerPoint there was the only change the check listed.
+
+**Known limitations.** The check compares words and numbers, not pictures, colours, positions (such as a moved Gantt bar) or
+speaker notes. Decks exported before this change carry no reference and can't be checked. Saved decks stay on the PC until
+someone deletes them, even if the acquisition is deleted in A2IK.
 
 ## Deal board, part 2: named owners (30 Dec 2026)
 

@@ -3,7 +3,7 @@ import { citationsVisibleTo } from "@/security/access";
 import { PeopleError, requirePeopleAccess, requirePeopleEditor } from "./access";
 
 /**
- * Retention offers (D-32). The HR lead proposes, the Portfolio Director approves, and generating the plan then adds the
+ * Retention offers (D-34). The HR lead proposes, the Portfolio Director approves, and generating the plan then adds the
  * cost. An offer covers at least two roles and has one total, so no figure in A2IK is one person's pay.
  */
 export const MIN_ROLES = 2;

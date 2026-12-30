@@ -150,7 +150,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
   );
   cards.push(...reviewCards.filter((c) => c !== null), ...approvals);
 
-  // People work (D-32) becomes a card only for those who can open the People page.
+  // People work (D-34) becomes a card only for those who can open the People page.
   if (peopleWork) {
     const page = `/acquisitions/${acquisitionId}/people`;
     const { roles, offers, checks } = peopleWork;

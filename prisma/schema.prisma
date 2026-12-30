@@ -108,6 +108,7 @@ model Acquisition {
   notifications      Notification[]
   deckSlideSettings  DeckSlideSetting[]
   deckApprovals      DeckApproval[]
+  deckCopies         DeckCopy[]
   keyRoles           KeyRole[]
   retentionPackages  RetentionPackage[]
   employmentChecks   EmploymentCheck[]
@@ -773,7 +774,7 @@ enum Confidentiality {
   RESTRICTED
   CONTROLLED
   SHARED
-  /// HR and people documents: the deal team and the HR lead (D-32).
+  /// HR and people documents: the deal team and the HR lead (D-34).
   PEOPLE
 }
 
@@ -841,7 +842,7 @@ enum AcquisitionRole {
   FUNCTIONAL_LEAD
   ACQUIRED_LEADERSHIP
   VIEWER
-  /// The buyer's HR lead: owns the People page (D-32).
+  /// The buyer's HR lead: owns the People page (D-34).
   HR_LEAD
 }
 
@@ -1066,8 +1067,25 @@ model DeckApproval {
   @@unique([acquisitionId, version])
 }
 
+/// Every PowerPoint copy of the deck that left A2IK (downloaded, or saved and opened on this PC). `ref` is printed in
+/// the file, and `slides` keeps the words and numbers it held, so an edited deck that comes back can be compared
+/// with exactly what was sent. Nothing is ever read back into A2IK's records from a deck.
+model DeckCopy {
+  id            String      @id @default(cuid())
+  ref           String      @unique
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  fileName      String
+  versionLabel  String
+  slides        Json
+  createdById   String
+  createdAt     DateTime    @default(now())
+
+  @@index([acquisitionId, createdAt])
+}
+
 // ---------------------------------------------------------------------------
-// People (D-32): key roles, retention and employment checks. Read these only through src/modules/people, which
+// People (D-34): key roles, retention and employment checks. Read these only through src/modules/people, which
 // lets in the HR lead, Integration Manager and Portfolio Director. Never store individual pay, health, grievance
 // or performance data here.
 // ---------------------------------------------------------------------------

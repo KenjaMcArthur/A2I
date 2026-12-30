@@ -1,5 +1,5 @@
 /**
- * The gap check for key roles (D-32). Plain code, no AI and no database. It rates the gap in a role, never the
+ * The gap check for key roles (D-34). Plain code, no AI and no database. It rates the gap in a role, never the
  * person in it.
  */
 export type RoleForGaps = { critical: boolean; vacant: boolean; standIn: string | null; leavesAfterMonths: number | null; handoverMonths: number | null };

@@ -63,7 +63,7 @@ conflicts = same field and period with different values. All computed by code, n
 | `src/modules/advisor` | Milestone 3: Ask A2IK. Corpus filtered by acquisition, role and confidentiality; keyword evidence search; recorded answers checked against the corpus. Read-only |
 | `src/modules/planning` | Milestone 4: planning library loader, plan engine (pure, deterministic rules from approved records), dependency loop and conflict checks, mandate and operating model (Portfolio Director approves), plan service with regeneration that keeps people's edits; part 2: obligations, Day 1 readiness, deal stages and date change proposals, approval gates (pure) and plan approval, M&A handover |
 | `src/modules/growth` | Milestone 5: opportunity types library, opportunities and three-scenario business cases (Portfolio Director approves), priority scoring and overlap checks (pure), investment envelope with fingerprinted approval; part 2: six-month roadmap timing (pure) and dependencies, thesis coverage; all figures from `src/modules/finance` |
-| `src/modules/people` | D-32: restricted People records. Key roles proposed from documents and approved by the HR lead, gap rules (pure), retention offers (Portfolio Director approves), UK employment questions that hold approval gate 1 |
+| `src/modules/people` | D-34: restricted People records. Key roles proposed from documents and approved by the HR lead, gap rules (pure), retention offers (Portfolio Director approves), UK employment questions that hold approval gate 1 |
 | `src/security/{auth,password,session}.ts` | Sign-in, sessions and the `getCurrentUser` check used everywhere |
 
 ```

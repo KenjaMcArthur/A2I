@@ -24,7 +24,7 @@ export type GateInputs = {
   ddCriticalOpen: string[];
   readinessStarted: boolean;
   readinessCriticalOpen: string[];
-  /** UK deals only: is any employment check still without a specialist's answer? (D-32) */
+  /** UK deals only: is any employment check still without a specialist's answer? (D-34) */
   employmentChecksOpen: boolean;
   risksAwaitingReview: number;
   /** Approved risks that are High or flagged for escalation. */

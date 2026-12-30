@@ -7,7 +7,7 @@ import type { AcquisitionRole, Confidentiality, DealStage } from "@/generated/pr
  *   Even after completion, a person has to release their access: it is never opened automatically.
  * - Functional leads see controlled documents only from SPA signing; before that, shared documents only.
  *   Restricted documents stay with the deal team (Integration Manager, Portfolio Director, M&A team).
- * - The HR lead (D-32) sees HR and people documents and shared ones at every stage, never price or other deal papers.
+ * - The HR lead (D-34) sees HR and people documents and shared ones at every stage, never price or other deal papers.
  *
  * This file is the one place these rules live, so they can be read and tested together. A future legally
  * approved clean team would be one more row here.

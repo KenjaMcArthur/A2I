@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Prompt: propose key roles from one document (D-32). Everything it returns is a PROPOSAL: code checks every quote,
+ * Prompt: propose key roles from one document (D-34). Everything it returns is a PROPOSAL: code checks every quote,
  * that each number of months is in a quote and that a person is named only where a quote names them. The HR lead
  * approves, corrects or rejects each role. Change the wording only by creating a new version file.
  */

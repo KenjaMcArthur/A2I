@@ -12,7 +12,7 @@ import { citationsVisibleTo } from "@/security/access";
 import { PeopleError, requirePeopleEditor } from "./access";
 
 /**
- * Key roles (D-32). A document proposes them, or the HR lead adds one. Each carries a quote that code has found in the
+ * Key roles (D-34). A document proposes them, or the HR lead adds one. Each carries a quote that code has found in the
  * document, or is marked as a management statement. What one role needs is often spread over several documents, so
  * reading another document adds to a role still waiting for review instead of proposing it twice.
  */

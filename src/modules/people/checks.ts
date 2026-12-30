@@ -4,7 +4,7 @@ import { PeopleError, requirePeopleEditor } from "./access";
 import { checksApply, CHECKS_VERSION, EMPLOYMENT_CHECKS } from "./library";
 
 /**
- * Employment checks (D-32): questions for a UK employment lawyer. A2IK records who answered, when and what they said.
+ * Employment checks (D-34): questions for a UK employment lawyer. A2IK records who answered, when and what they said.
  * It never works out or suggests an answer. While one is open, approval gate 1 fails.
  */
 export async function startEmploymentChecks(actorId: string, acquisitionId: string) {

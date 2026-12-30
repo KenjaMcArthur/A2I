@@ -144,7 +144,7 @@ describe("approval gates, risk acceptance and plan approval", () => {
     for (const item of await db.readinessItem.findMany({ where: { acquisitionId, critical: true } })) {
       await updateReadinessItem(users.im.id, acquisitionId, item.id, { status: "NOT_APPLICABLE", ownerRole: item.ownerRole, dueDay: item.dueDay, evidence: null, contingency: null, escalation: null, statusReason: "Test" });
     }
-    // This is a UK deal, so every employment check also needs a specialist's answer (D-32).
+    // This is a UK deal, so every employment check also needs a specialist's answer (D-34).
     expect((await getGates(users.pd.id, acquisitionId)).gates[0].problems).toEqual(["The employment checks aren't finished. The HR lead has the details."]);
     await startEmploymentChecks(users.im.id, acquisitionId);
     for (const c of await db.employmentCheck.findMany({ where: { acquisitionId } })) {

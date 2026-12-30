@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { label: string; segment: string; icon: LucideIcon; milestone?: number; /** Shown only to people who may open the People page (D-32). */ peopleOnly?: boolean };
+export type NavItem = { label: string; segment: string; icon: LucideIcon; milestone?: number; /** Shown only to people who may open the People page (D-34). */ peopleOnly?: boolean };
 
 /** Sections inside one acquisition workspace, in the order of the brief. */
 export const ACQUISITION_SECTIONS: NavItem[] = [

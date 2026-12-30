@@ -10,7 +10,7 @@ export class PeopleError extends Error {
 }
 
 /**
- * Everything on the People page goes through here (D-32). Only the HR lead, Integration Manager and Portfolio
+ * Everything on the People page goes through here (D-34). Only the HR lead, Integration Manager and Portfolio
  * Director get in; anyone else gets the usual "not found".
  *
  * Each people decision has one owner: the HR lead edits. The Integration Manager stands in only while the deal has

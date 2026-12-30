@@ -17,7 +17,7 @@ import { loadAcquisitionForPage } from "../data";
 import { AddRole, CheckControls, OfferDecision, ProposeOffer, ProposeRoles, RoleControls, StartChecks } from "./controls";
 
 /**
- * People (D-32): key roles, retention offers and employment checks. Only the HR lead, Integration Manager and
+ * People (D-34): key roles, retention offers and employment checks. Only the HR lead, Integration Manager and
  * Portfolio Director can open it; anyone else sees "not found".
  */
 const TABS = [

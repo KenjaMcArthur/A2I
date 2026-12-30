@@ -87,7 +87,7 @@ export async function changeRole(actorId: string, acquisitionId: string, userId:
   await db.$transaction(async (tx) => {
     await tx.acquisitionMember.update({ where: { id: member.id }, data: { role, accessReleasedAt, accessReleasedById: accessReleasedAt ? member.accessReleasedById : null } });
     if (!canOwnWork({ role, accessReleasedAt })) await clearOwnership(tx, acquisitionId, userId);
-    // Employment checks can only be owned by someone who can open the People page (D-32).
+    // Employment checks can only be owned by someone who can open the People page (D-34).
     if (!PEOPLE_ROLES.includes(role)) await tx.employmentCheck.updateMany({ where: { acquisitionId, ownerId: userId }, data: { ownerId: null } });
     await audit(tx, acquisitionId, actorId, "member.role_changed", member.id, { name: member.user.name, role: member.role }, { name: member.user.name, role });
   });

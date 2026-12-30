@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import JSZip from "jszip";
 import { signIn } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -52,6 +54,29 @@ test("Presentation Studio: outline, sections, titles, warnings, Excel export and
   const pdf = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PDF tables" }).click();
   expect((await pdf).suggestedFilename()).toBe("Project-Atlas-Studio-deck-tables.pdf");
+
+  // ...and the deck is saved as a new file on this PC (tests don't start PowerPoint).
+  await page.getByRole("button", { name: "Open in PowerPoint" }).click();
+  const saved = page.getByRole("status").filter({ hasText: "The deck was saved" });
+  await expect(saved).toContainText(/Project-Atlas-Studio-deck-not-approved-.*-A2IK-[0-9A-F]{8}\.pptx/);
+  const deckPath = (await saved.innerText()).split("Open it yourself from ")[1].trim();
+
+  // An unedited copy comes back clean; an edited one lists what changed, and the Studio stays as it was.
+  const returned = page.getByLabel("Returned PowerPoint file");
+  await returned.setInputFiles(deckPath);
+  await page.getByRole("button", { name: "Check this deck" }).click();
+  await expect(page.getByText("No words or figures were changed.")).toBeVisible();
+  const zip = await JSZip.loadAsync(await readFile(deckPath));
+  for (const name of Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))) {
+    const xml = await zip.file(name)!.async("string");
+    zip.file(name, xml.replace("Risks the board should watch", "Only 2 small risks"));
+  }
+  await returned.setInputFiles({ name: "edited.pptx", mimeType: "application/octet-stream", buffer: await zip.generateAsync({ type: "nodebuffer" }) });
+  await page.getByRole("button", { name: "Check this deck" }).click();
+  await expect(page.getByRole("table", { name: "Changes in the returned deck" })).toContainText("Risks the board should watchOnly 2 small risks");
+  await page.screenshot({ path: "test-results/studio-tools.png" });
+  await page.reload();
+  await expect(s9.getByRole("heading", { name: "Risks the board should watch" })).toBeVisible();
 
   // 4. The Portfolio Director can't approve a deck that still has draft slides.
   await signOut(page);

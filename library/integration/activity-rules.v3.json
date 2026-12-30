@@ -1,6 +1,6 @@
 {
   "version": "activity-rules.v3",
-  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine; obligations added for FR-20). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion. v2 (milestone 5): each rule carries an illustrative effort (person-days) and external cost (GBP) estimate, so the cost and resource gate can be checked; people adjust them per activity. v3 (D-32): key role and retention rules. Every member can read the plan, so these activities name the role and the work, never why someone may leave.",
+  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine; obligations added for FR-20). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion. v2 (milestone 5): each rule carries an illustrative effort (person-days) and external cost (GBP) estimate, so the cost and resource gate can be checked; people adjust them per activity. v3 (D-34): key role and retention rules. Every member can read the plan, so these activities name the role and the work, never why someone may leave.",
   "phases": [
     {
       "key": "PRE_CLOSE",

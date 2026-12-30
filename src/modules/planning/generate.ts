@@ -53,7 +53,7 @@ export type PlanInputs = {
   tom: ApprovedTom[];
   /** Validated obligations (milestone 4 part 2). Optional so older callers and tests still work. */
   obligations?: ApprovedObligation[];
-  /** From the People page (D-32). Optional for the same reason. */
+  /** From the People page (D-34). Optional for the same reason. */
   keyRoles?: ApprovedKeyRole[];
   retention?: ApprovedRetention[];
 };
@@ -240,7 +240,7 @@ export function generatePlan(inputs: PlanInputs): DraftActivity[] {
     });
   }
 
-  // Key roles (D-32). Everyone on the deal can read the plan, so nothing here says who may leave, or when.
+  // Key roles (D-34). Everyone on the deal can read the plan, so nothing here says who may leave, or when.
   const standInRule = rule("KEY-ROLE-STANDIN");
   const handoverRule = rule("KEY-ROLE-HANDOVER");
   for (const r of inputs.keyRoles ?? []) {

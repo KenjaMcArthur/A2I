@@ -1,6 +1,6 @@
 import checksJson from "../../../library/people/employment-checks.v1.json";
 
-/** The employment questions to take to a UK lawyer (D-32), read from /library. They are not legal advice. */
+/** The employment questions to take to a UK lawyer (D-34), read from /library. They are not legal advice. */
 export type CheckQuestion = { key: string; question: string; guidance: string; dueDay: number; sources: { label: string; url: string }[] };
 
 export const EMPLOYMENT_CHECKS = checksJson.checks as CheckQuestion[];
