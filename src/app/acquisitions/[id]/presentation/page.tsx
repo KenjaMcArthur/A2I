@@ -152,6 +152,38 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
             </Card>
             {canEdit && (
               <Card>
+                <h2 className="text-base font-semibold text-ink">Use the deck in Canva</h2>
+                {approval?.current ? (
+                  <>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      This version draws the chart with shapes and adds visible sources slides, because Canva can&apos;t import PowerPoint charts and may drop
+                      speaker notes.
+                    </p>
+                    <form action={`/acquisitions/${id}/presentation/canva`} method="post" className="mt-4 flex flex-col items-start gap-3">
+                      <label className="flex items-start gap-2 text-sm text-ink">
+                        <input type="checkbox" name="synthetic" value="yes" required className="mt-1" />
+                        This deal holds synthetic data only. I know Canva will store the deck on its own servers.
+                      </label>
+                      <button type="submit" className={`${button} border border-line bg-card text-ink hover:bg-surface`}>
+                        <Download className="size-4" aria-hidden />
+                        Download for Canva
+                      </button>
+                    </form>
+                    <ol className="mt-4 list-decimal pl-5 text-sm text-ink-muted">
+                      <li>Open canva.com, sign in and choose Upload.</li>
+                      <li>Pick the downloaded file, then open it from your projects.</li>
+                      <li>Compare the figures with the Studio before you share it.</li>
+                    </ol>
+                  </>
+                ) : (
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Available once the Portfolio Director has approved this version of the deck. Drafts stay out of Canva, because Canva stores files on its own servers.
+                  </p>
+                )}
+              </Card>
+            )}
+            {canEdit && (
+              <Card>
                 <h2 className="text-base font-semibold text-ink">Check a returned deck</h2>
                 <p className="mt-1 mb-4 text-sm text-ink-muted">
                   Someone edited the PowerPoint? Choose their file to see which words, figures and slides differ from the copy A2IK sent. It doesn&apos;t

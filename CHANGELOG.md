@@ -1,5 +1,9 @@
 # Changelog
 
+## Canva file (30 Dec 2026)
+
+- **Download for Canva:** once the deck is approved, the Studio gives you a version Canva can import, with the chart drawn as shapes and the sources on their own slides. The import steps are on the page.
+
 ## PowerPoint link, part 1 (30 Dec 2026)
 
 - **Open in PowerPoint:** one button in the Studio saves a new copy of the deck on your PC and opens it. Earlier copies are never replaced.

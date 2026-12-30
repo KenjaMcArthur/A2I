@@ -1,4 +1,5 @@
 import PptxGenJS from "pptxgenjs";
+import { drawShapeChart, sourcesSlides } from "./canva-slides";
 import { DECK_VERSION, DRAFT, type SlideContent, type SlideValue } from "./deck-data";
 
 /**
@@ -64,7 +65,7 @@ function factsSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   });
 }
 
-function periodsSlide(slide: PptxGenJS.Slide, content: SlideContent) {
+function periodsSlide(slide: PptxGenJS.Slide, content: SlideContent, forCanva: boolean) {
   const periods = content.periods.length ? content.periods : ["Period"];
   const fields = [...new Set(content.values.map((v) => v.fieldKey))];
   const headerRow: PptxGenJS.TableRow = [
@@ -85,18 +86,23 @@ function periodsSlide(slide: PptxGenJS.Slide, content: SlideContent) {
     x: 0.5, y: 1.5, w: 6.4, fontFace: FONT, fontSize: 12, border: { type: "solid", color: LINE, pt: 0.75 }, rowH: 0.45,
   });
 
-  // A native (editable) bar chart, drawn only from approved numbers.
+  // A native (editable) bar chart, drawn only from approved numbers. Canva can't import charts, so its version uses shapes.
   const chartFields = content.chart?.fields ?? [];
   const series = chartFields
     .map((k) => {
       const cells = content.values.filter((v) => v.fieldKey === k);
       if (cells.length === 0 || cells.some((v) => !v.approved || v.number === null)) return null;
-      return { name: cells[0].label, labels: periods, values: cells.map((v) => v.number as number) };
+      return { name: cells[0].label, cells };
     })
-    .filter((s): s is { name: string; labels: string[]; values: number[] } => s !== null);
-  if (series.length && content.periods.length) {
-    slide.addChart("bar", series, {
-      x: 7.2, y: 1.5, w: 5.6, h: 4.8, barDir: "col", barGrouping: "clustered", chartColors: [TEAL, NAVY],
+    .filter((s) => s !== null);
+  const box = { x: 7.2, y: 1.5, w: 5.6, h: 4.8 };
+  const colors = [TEAL, NAVY];
+  if (series.length && content.periods.length && forCanva) {
+    const shapes = series.map((s, i) => ({ name: s.name, color: colors[i % colors.length], bars: s.cells.map((v) => ({ value: v.number as number, display: v.display })) }));
+    drawShapeChart(slide, shapes, periods, box, { font: FONT, ink: INK, muted: MUTED });
+  } else if (series.length && content.periods.length) {
+    slide.addChart("bar", series.map((s) => ({ name: s.name, labels: periods, values: s.cells.map((v) => v.number as number) })), {
+      ...box, barDir: "col", barGrouping: "clustered", chartColors: colors,
       showLegend: true, legendPos: "b", legendFontFace: FONT, catAxisLabelFontFace: FONT, valAxisLabelFontFace: FONT,
       valAxisLabelFormatCode: "£#,##0,K", showTitle: true, title: "GBP, approved figures only", titleFontSize: 11, titleColor: MUTED,
     });
@@ -190,22 +196,26 @@ function tilesSlide(slide: PptxGenJS.Slide, content: SlideContent) {
   });
 }
 
-export async function buildPptx(slides: SlideContent[], info: DeckInfo): Promise<Buffer> {
+const slideNotes = (content: SlideContent) => (content.notes ? content.notes.join("\n") : notes(content.values));
+
+/** `forCanva` makes the version Canva can import: the chart as shapes, and the sources on visible slides at the end. */
+export async function buildPptx(slides: SlideContent[], info: DeckInfo, { forCanva = false } = {}): Promise<Buffer> {
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE"; // 13.33 x 7.5 inches (16:9)
   pptx.title = `${info.codeName}: executive deck (synthetic)`;
   pptx.company = "A2IK proof of concept";
   if (info.ref) pptx.subject = info.ref;
 
-  for (const content of slides) {
+  const sources = forCanva ? sourcesSlides(slides.map((s) => ({ number: s.number, text: slideNotes(s) }))) : [];
+  for (const content of [...slides, ...sources]) {
     const slide = pptx.addSlide();
     header(slide, content, info);
     if (content.layout === "facts") factsSlide(slide, content);
-    if (content.layout === "periods") periodsSlide(slide, content);
+    if (content.layout === "periods") periodsSlide(slide, content, forCanva);
     if (content.layout === "tiles") tilesSlide(slide, content);
     if (content.layout === "table") tableSlide(slide, content);
     if (content.layout === "gantt") ganttSlide(slide, content);
-    slide.addNotes(content.notes ? content.notes.join("\n") : notes(content.values));
+    slide.addNotes(slideNotes(content));
   }
   return (await pptx.write({ outputType: "nodebuffer" })) as Buffer;
 }

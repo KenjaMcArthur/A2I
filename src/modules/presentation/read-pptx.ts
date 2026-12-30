@@ -108,7 +108,7 @@ export function chartTexts(xml: string): DeckText[] {
 }
 
 function slideNumber(text: string): number | null {
-  const m = text.match(/· SLIDE (\d{1,2})$/);
+  const m = text.match(/· SLIDE (\d{1,3})$/);
   return m ? Number(m[1]) : null;
 }
 

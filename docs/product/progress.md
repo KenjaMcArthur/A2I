@@ -14,6 +14,22 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Canva file, part 2 of the PowerPoint and Canva link (30 Dec 2026)
+
+**Objective.** Give a person a deck file that Canva can import by hand (D-32). A2IK sends nothing to Canva itself.
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| "Download for Canva": the chart as plain shapes, and every source on visible slides at the end | Verified | unit, integration and e2e tests |
+| Only an approved deck, by an Integration Manager or Portfolio Director who confirms the data is synthetic; audited | Verified | integration and e2e tests |
+| The file imports well into Canva | Not measured | needs a trial import by Kenja |
+
+**Tests performed** (30 Dec 2026, development container): 441 unit, integration and security tests, 17 end-to-end tests, lint and
+type check all pass.
+
+**Known limitations.** Canva may change fonts, tables or spacing; the trial import shows what survives. A direct link to Canva
+is not built and waits for that trial.
+
 ## PowerPoint link, part 1 (30 Dec 2026)
 
 **Objective.** Go from the Studio straight into PowerPoint, and see what someone changed when a deck comes back (D-32).
@@ -27,7 +43,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Checking changes no record and doesn't keep the file; every send and check is audited | Verified | integration tests |
 
 **Tests performed** (30 Dec 2026, development container): 436 unit, integration and security tests, 16 end-to-end tests, lint and
-type check all pass. On Kenja's PC the same day: 431 and 16, all passed, before the named owners were merged in. A figure changed in
+type check all pass. Also on Kenja's PC the same day: 436 and 16, all passed. A figure changed in
 PowerPoint there was the only change the check listed.
 
 **Known limitations.** The check compares words and numbers, not pictures, colours, positions (such as a moved Gantt bar) or
