@@ -40,6 +40,7 @@ change shows as changed if it includes the six-month roadmap, because the words 
 
 **Tests performed** (30 Dec 2026, development container): 541 unit, integration and security tests, 21 end-to-end tests, lint and
 type check all pass. The board's end-to-end test needed one correction and was then run on its own.
+Also on Kenja's PC the same day: 541 and 21, all passed.
 
 **Known limitations.** Rows can't be dragged; use Move.
 
