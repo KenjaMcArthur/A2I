@@ -1,5 +1,14 @@
 # Changelog
 
+## Investment case, part 1 (30 Dec 2026)
+
+- **Lock the case:** a new Investment case tab in Business Analysis. Once "Investment approval" is recorded, the Portfolio Director locks the approved objectives and assumptions as version 1.
+- **Targets as numbers:** give each objective a starting value, a target, a date and an owner.
+- **Assumptions:** code marks one Holding or Broken from the approved figures. For the rest, a person decides and links the evidence.
+- **Drift list:** broken assumptions, objectives with no activity, a mandate that asks for less than the target, and work with no link to the deal.
+- **Decisions:** the Portfolio Director chooses to get back on plan, change the case or accept it, with a reason. A changed case is a new version beside the old one.
+- **Ninth approval gate:** "Investment case still holds" is gate 8 and your approval is now gate 9. **Deals already in A2IK need their case locked before their plan can be approved.** A plan you approved earlier stays approved.
+
 ## New look, part 3 (30 Dec 2026)
 
 - **Decks and exports match the app:** PowerPoint, Canva, Excel and PDF files use the same colours. In Gantt charts red is critical, amber is high and purple is normal.

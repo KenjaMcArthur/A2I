@@ -14,6 +14,31 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Investment case, part 1: lock the case and spot the drift (30 Dec 2026)
+
+**Objective.** Keep a deal true to what it was approved on, or change that on purpose and say why (FR-18, D-36).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| The Portfolio Director locks approved objectives and assumptions as version 1, once investment approval is recorded | Verified | unit, integration and e2e tests |
+| A change is a new version with a reason; version 1 stays readable | Verified | integration and e2e tests |
+| Success measures as a starting value, target, date and owner | Verified | integration and e2e tests |
+| Assumption status: by code from approved figures (Brij's profit and retention show as Broken), otherwise by a person with linked evidence | Verified | unit, integration and e2e tests |
+| Drift list: broken assumptions, objectives with no activity, mandate clashes, work with no link | Verified | unit and integration tests |
+| Portfolio Director decisions with a reason, in the decision register; asked again if the figure moves | Verified | unit, integration and e2e tests |
+| Approval gate 8, "Investment case still holds"; plan approval is now gate 9 | Verified | unit, integration and e2e tests |
+| Functional leads and others see only the targets they own | Verified | integration, security and e2e tests |
+
+**Database.** One migration adds `CaseDraft`, `CaseVersion`, `CaseItem`, `CaseCheck` and `DriftDecision`.
+
+**Tests performed** (30 Dec 2026, development container): 576 unit, integration and security tests, 22 end-to-end tests, lint and
+type check all pass, together with parts 1 to 3 of the new look. In an earlier full browser run the milestone 0 test failed, because it expects an
+empty portfolio and the new test ran before it. The new test was renamed so it runs later (no app code changed).
+
+**Known limitations.** A person types the numbers: A2IK doesn't read them out of the thesis. The mandate check finds only numbers in the
+same unit, about the same subject. Gate 8 passes with a note while some assumptions are unchecked. Answering "accept" for an objective
+with no activity doesn't satisfy gate 3, which still needs an activity. Reviews after Day 1 come in part 2.
+
 ## New look, part 3: exported files (30 Dec 2026)
 
 **Objective.** Make the app and the deck it produces look like one product (D-35).
@@ -23,7 +48,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | PowerPoint, Canva, Excel and PDF files use the app's colours; a test fails if they differ | Verified | unit test, and slides checked by eye |
 
 **Tests performed** (30 Dec 2026, development container): 542 unit, integration and security tests, 21 end-to-end tests, lint and
-type check all pass.
+type check all pass. Also on Kenja's PC the same day: 542 and 21, all passed.
 
 **Known limitations.** The deck keeps the Calibri typeface, because Figtree isn't installed on most PCs. A deck approved before this
 change shows as changed if it includes the six-month roadmap, because the words of that slide's legend changed. Approve it again.

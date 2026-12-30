@@ -8,12 +8,13 @@ import { scheduleConflicts } from "./dependencies";
 import { PlanningError } from "./errors";
 import { pausedLabel } from "./paused";
 import { isResolved } from "./readiness";
+import { caseGate } from "@/modules/investment-case/queries";
 import { envelopeApprovalStatus } from "@/modules/growth/economics";
 
 /**
  * Approval gates for the 100-day plan (PRD "Approval gates", decision D-12). Each gate is checked by code from
- * the records; the Portfolio Director can approve the plan only when gates 1 to 7 pass, and gate 8 is that approval. Gate 6 (cost
- * and resource) was added in milestone 5.
+ * the records; the Portfolio Director can approve the plan only when gates 1 to 8 pass, and gate 9 is that approval. Gate 6 (cost
+ * and resource) was added in milestone 5, and gate 8 (investment case) with decision D-36.
  * Approval is tied to the plan's content: any later change to activities, dependencies or the completion date
  * means the plan must be approved again.
  */
@@ -39,15 +40,17 @@ export type GateInputs = {
   conflicts: number;
   dateChangeWaiting: boolean;
   approvalCurrent: boolean;
+  /** The investment case (D-36). */
+  investmentCase: { locked: boolean; undecided: boolean; unchecked: boolean };
 };
 
-export type Gate = { number: number; key: string; label: string; passed: boolean; problems: string[] };
+export type Gate = { number: number; key: string; label: string; passed: boolean; problems: string[]; /** Worth knowing, but doesn't stop the gate passing. */ notes: string[] };
 
 const list = (items: string[], max = 5) => (items.length > max ? `${items.slice(0, max).join("; ")} and ${items.length - max} more` : items.join("; "));
 
-/** Pure function: the eight gates and what each still needs. Tested in tests/unit/planning.test.ts. */
+/** Pure function: the nine gates and what each still needs. Tested in tests/unit/planning.test.ts. */
 export function evaluateGates(i: GateInputs): Gate[] {
-  const g = (number: number, key: string, label: string, problems: string[]): Gate => ({ number, key, label, passed: problems.length === 0, problems });
+  const g = (number: number, key: string, label: string, problems: string[], notes: string[] = []): Gate => ({ number, key, label, passed: problems.length === 0, problems, notes });
   const unhandled = i.seriousRisks.filter((r) => !r.accepted && !r.hasActivity).map((r) => r.title);
   const missing = i.required.filter((r) => !r.hasActivity).map((r) => `${r.kind}: ${r.title}`);
   const noOwner = i.activities.filter((a) => !a.ownerRole?.trim()).map((a) => a.ref);
@@ -88,7 +91,18 @@ export function evaluateGates(i: GateInputs): Gate[] {
           : ["The investment envelope has changed since the Portfolio Director approved it."]),
     ]),
     g(7, "success-criteria", "Success criteria defined", noCriteria.length ? [`Activities without success criteria: ${list(noCriteria, 8)}`] : []),
-    g(8, "pd-approval", "Portfolio Director approval", i.approvalCurrent ? [] : ["The Portfolio Director hasn't approved the current plan."]),
+    // Every member can read the gates and the case is restricted, so this names nothing in it.
+    g(
+      8,
+      "investment-case",
+      "Investment case still holds",
+      [
+        ...(i.investmentCase.locked ? [] : ["The investment case isn't locked yet. The Portfolio Director locks it in Business Analysis once investment approval is recorded."]),
+        ...(i.investmentCase.undecided ? ["The investment case has a point waiting for the Portfolio Director's decision."] : []),
+      ],
+      i.investmentCase.unchecked ? ["Some assumptions in the investment case haven't been checked yet. This doesn't stop the plan being approved."] : [],
+    ),
+    g(9, "pd-approval", "Portfolio Director approval", i.approvalCurrent ? [] : ["The Portfolio Director hasn't approved the current plan."]),
   ];
 }
 
@@ -135,7 +149,7 @@ export async function loadGateInputs(acquisitionId: string): Promise<GateInputs>
     planContent(acquisitionId),
     db.employmentCheck.count({ where: { acquisitionId, answer: { not: null } } }),
   ]);
-  const envelope = await envelopeApprovalStatus(acquisitionId);
+  const [envelope, investmentCase] = await Promise.all([envelopeApprovalStatus(acquisitionId), caseGate(acquisitionId)]);
   const covered = new Set(activities.filter((a) => a.sourceId).map((a) => `${a.sourceType}|${a.sourceId}`));
   return {
     ddStarted: questions.length > 0,
@@ -163,6 +177,7 @@ export async function loadGateInputs(acquisitionId: string): Promise<GateInputs>
     conflicts: scheduleConflicts(activities, edges).length,
     dateChangeWaiting: waitingDateChange > 0,
     approvalCurrent: Boolean(approval && approval.contentHash === content.hash),
+    investmentCase,
   };
 }
 
@@ -201,7 +216,7 @@ export async function acceptRisk(actorId: string, acquisitionId: string, riskId:
   await audit(acquisitionId, actorId, "risk.accepted", "Risk", riskId, { reason: reason.slice(0, 1000) });
 }
 
-/** The Portfolio Director approves the plan. Refused while any of gates 1 to 7 fails, or while the deal is paused or closed. */
+/** The Portfolio Director approves the plan. Refused while any of gates 1 to 8 fails, or while the deal is paused or closed. */
 export async function approvePlan(actorId: string, acquisitionId: string, note: string) {
   const membership = await requireAcquisitionAccess(actorId, acquisitionId, PD_ONLY);
   // Approving would set the stage to "Plan approved" and quietly bring a paused or closed deal back (milestone 8).

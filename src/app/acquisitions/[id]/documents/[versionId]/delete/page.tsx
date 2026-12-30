@@ -71,6 +71,7 @@ async function DeleteDocument({ params }: { params: Promise<{ id: string; versio
           <p className="mt-3 text-sm text-ink-muted">
             Records that also cite another document stay. Due diligence answers that lose all their facts go back for acceptance, plan activities
             that came from a deleted record are flagged, and approvals of the plan, the investment envelope or the deck may need giving again. The
+            locked investment case keeps its wording. The
             audit trail keeps the document&apos;s title and who deleted it.
           </p>
           <div className="mt-5">

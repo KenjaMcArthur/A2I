@@ -23,6 +23,9 @@ export const EDITOR_ROLES: AcquisitionRole[] = ["INTEGRATION_MANAGER", "PORTFOLI
 /** Roles that may open the People page and anything drawn from it (D-34). */
 export const PEOPLE_ROLES: AcquisitionRole[] = ["HR_LEAD", "INTEGRATION_MANAGER", "PORTFOLIO_DIRECTOR"];
 
+/** Roles that see the whole investment case and decisions about it: the deal team, who may read restricted papers (D-36). */
+export const CASE_ROLES: AcquisitionRole[] = ["INTEGRATION_MANAGER", "PORTFOLIO_DIRECTOR", "MA_TEAM"];
+
 export async function requireAcquisitionAccess(
   userId: string,
   acquisitionId: string,

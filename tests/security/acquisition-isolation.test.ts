@@ -16,6 +16,8 @@ import { runExtraction } from "@/modules/knowledge-base/extraction";
 import { getProfile } from "@/modules/knowledge-base/profile";
 import { listFactsForVersion } from "@/modules/knowledge-base/queries";
 import { approveFact } from "@/modules/knowledge-base/review";
+import { getInvestmentCase } from "@/modules/investment-case/queries";
+import { checkAssumption, decideDrift, linkActivity, lockCase, saveCaseDraft } from "@/modules/investment-case/service";
 import { getGates } from "@/modules/planning/gates";
 import { getHandover } from "@/modules/planning/handover";
 import { getObligations } from "@/modules/planning/obligations";
@@ -65,6 +67,7 @@ const reads: Call[] = [
   ["obligations", (u, a) => getObligations(u, a)],
   ["Day 1 readiness", (u, a) => getReadiness(u, a)],
   ["approval gates", (u, a) => getGates(u, a)],
+  ["investment case", (u, a) => getInvestmentCase(u, a)],
   ["handover", (u, a) => getHandover(u, a)],
   ["stage history", (u, a) => getStageHistory(u, a)],
   ["date change preview", (u, a) => getDateChangePreview(u, a)],
@@ -92,6 +95,11 @@ const writes: Call[] = [
   ["comment", (u, a) => addComment(u, a, "fact", factId, "hello", [])],
   ["ask for review", (u, a) => requestReview(u, a, "fact", factId, { assigneeId: users.im.id, dueOn: null, note: "" })],
   ["edit a slide title", (u, a) => setSlideTitle(u, a, 1, "Mine")],
+  ["lock the investment case", (u, a) => lockCase(u, a, "x", "")],
+  ["save a case target", (u, a) => saveCaseDraft(u, a, "x", { wording: "", fieldKey: "", unit: "", direction: null, startValue: null, targetValue: null, dueOn: null, ownerId: null })],
+  ["check an assumption", (u, a) => checkAssumption(u, a, "x", "x", { status: "BROKEN", evidence: ["x"], note: "" })],
+  ["decide on a drift", (u, a) => decideDrift(u, a, "x", { choice: "ACCEPT", reason: "x" })],
+  ["link an activity", (u, a) => linkActivity(u, a, "x", "RISK", "x")],
   ["delete the acquisition", (u, a) => deleteAcquisition(u, a, "Project Atlas")],
 ];
 

@@ -49,6 +49,7 @@ model User {
   activitiesOwned Activity[]          @relation("ActivityOwner")
   readinessOwned  ReadinessItem[]     @relation("ReadinessOwner")
   checksOwned     EmploymentCheck[]
+  targetsOwned    CaseDraft[]
 }
 
 /// A signed-in browser. The cookie holds a random token; only its SHA-256 hash is stored here,
@@ -119,6 +120,9 @@ model Acquisition {
   commsMessages      CommsMessage[]
   changeImpacts      ChangeImpact[]
   staffCheckIns      StaffCheckIn[]
+  caseVersions       CaseVersion[]
+  caseChecks         CaseCheck[]
+  driftDecisions     DriftDecision[]
 
   @@unique([organisationId, codeName])
 }
@@ -317,6 +321,7 @@ model ThesisItem {
   reviewedAt     DateTime?
   createdAt      DateTime       @default(now())
   citations      Citation[]
+  caseDraft      CaseDraft?
 
   @@index([acquisitionId])
 }
@@ -1269,4 +1274,120 @@ model StaffCheckIn {
   createdAt     DateTime    @default(now())
 
   @@unique([acquisitionId, day])
+}
+
+// ---------------------------------------------------------------------------
+// The investment case (D-36): what the deal was approved on, and where the evidence or the plan moves away from it.
+// Read these only through src/modules/investment-case, which shows the whole case to the deal team only.
+// ---------------------------------------------------------------------------
+
+/// People's working wording and numbers for one approved objective or assumption. Nothing here counts until the
+/// Portfolio Director locks it into a version. The owner is the exception: naming someone else needs no new version.
+model CaseDraft {
+  thesisItemId String         @id
+  thesisItem   ThesisItem     @relation(fields: [thesisItemId], references: [id], onDelete: Cascade)
+  /// A person's new wording, or null to use the thesis item's own.
+  wording      String?
+  /// The approved fact to compare with (library/profile-fields), or null when no profile field measures this.
+  fieldKey     String?
+  /// What the number counts when there is no field, for example "working days".
+  unit         String?
+  direction    CaseDirection?
+  startValue   Decimal?       @db.Decimal(20, 4)
+  targetValue  Decimal?       @db.Decimal(20, 4)
+  dueOn        DateTime?      @db.Date
+  ownerId      String?
+  owner        User?          @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  updatedAt    DateTime       @updatedAt
+}
+
+enum CaseDirection {
+  AT_LEAST
+  AT_MOST
+}
+
+/// One locked version of the investment case. Never edited or replaced: a change is a new version with a reason.
+model CaseVersion {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  version       Int
+  /// Why the case changed. Null only for version 1.
+  reason        String?
+  lockedById    String
+  lockedAt      DateTime    @default(now())
+  items         CaseItem[]
+
+  @@unique([acquisitionId, version])
+}
+
+/// One objective or assumption exactly as it was locked.
+model CaseItem {
+  id             String         @id @default(cuid())
+  versionId      String
+  version        CaseVersion    @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  /// The thesis item it came from. Kept as plain text, so the locked wording survives if the source is deleted.
+  thesisItemId   String
+  kind           ThesisKind
+  title          String
+  detail         String
+  successMeasure String?
+  /// True when a person changed the wording, so it no longer matches the quoted document.
+  reworded       Boolean        @default(false)
+  fieldKey       String?
+  unit           String?
+  direction      CaseDirection?
+  startValue     Decimal?       @db.Decimal(20, 4)
+  targetValue    Decimal?       @db.Decimal(20, 4)
+  dueOn          DateTime?      @db.Date
+  position       Int
+
+  @@unique([versionId, thesisItemId])
+}
+
+/// A person's judgement of an assumption that code can't compare, with the approved records behind it. Never edited.
+model CaseCheck {
+  id            String          @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition     @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  thesisItemId  String
+  /// Which wording and numbers were judged. If the case changes them, the assumption needs checking again.
+  statementKey  String
+  status        CaseCheckStatus
+  /// Approved records, each as "Finding:<id>", "Fact:<id>", "Obligation:<id>" or "Risk:<id>". At least one.
+  evidence      String[]
+  note          String?
+  checkedById   String
+  checkedAt     DateTime        @default(now())
+
+  @@index([acquisitionId, thesisItemId])
+}
+
+/// "Not checked" is worked out by code and never stored.
+enum CaseCheckStatus {
+  HOLDING
+  IN_DOUBT
+  BROKEN
+}
+
+/// The Portfolio Director's answer to one drift, with a reason. Never edited; the newest one for a drift counts.
+model DriftDecision {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  /// Describes exactly what was decided on, figures included. If they move, the drift needs a new decision.
+  driftKey      String
+  title         String
+  choice        DriftChoice
+  reason        String
+  decidedById   String
+  decidedAt     DateTime    @default(now())
+
+  @@index([acquisitionId, driftKey])
+}
+
+enum DriftChoice {
+  BACK_ON_PLAN
+  CHANGE_CASE
+  ACCEPT
 }
