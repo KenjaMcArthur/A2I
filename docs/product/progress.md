@@ -29,7 +29,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 **Database.** One migration adds `progress` and `progressNote` to `Activity`. Existing activities start as To do.
 
 **Tests performed** (30 Dec 2026, development container): 417 unit, integration and security tests, 16 end-to-end tests, lint
-and type check all pass. On Kenja's PC: not run yet.
+and type check all pass. Also on Kenja's PC the same day: 417 and 16, all passed.
 
 **Known limitations.** Owners of activities and Day 1 items are typed text until part 2, so "Only mine" covers due diligence questions,
 reviews and decisions. The page updates when it loads or a card moves, not live. Day 1 items have no workstream, so they are not in
