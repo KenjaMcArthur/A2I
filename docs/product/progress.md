@@ -28,7 +28,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 **Database.** One migration links the owner on `Activity` to a user and adds an owner to `ReadinessItem`.
 
 **Tests performed** (30 Dec 2026, development container): 422 unit, integration and security tests, 16 end-to-end tests, lint
-and type check all pass. On Kenja's PC: not run yet.
+and type check all pass. Also on Kenja's PC the same day: 422 and 16, all passed.
 
 **Known limitations.** The job role stays a separate typed field: it is what the Portfolio Director approves and what the deck shows.
 Assigning work sends no notification; it appears in My actions. M&A team members and acquired leadership can own work, but an
