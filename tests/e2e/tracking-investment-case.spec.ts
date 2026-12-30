@@ -9,7 +9,7 @@ const EBITDA = "Adjusted EBITDA of £1,394,000 is sustainable";
 const FOUNDERS = "Both founders stay for 24 months";
 const KEEP = "Keep existing customers";
 
-test("Investment case: lock it, spot Brij's broken assumptions, decide, change the case and keep version 1", async ({ page }) => {
+test("Investment case: lock it, spot Brij's broken assumptions, decide, change the case, keep version 1 and review a target after Day 1", async ({ page }) => {
   test.setTimeout(180_000);
   const signOut = async () => {
     await page.goto("/settings");
@@ -142,12 +142,36 @@ test("Investment case: lock it, spot Brij's broken assumptions, decide, change t
   await expect(page.getByTestId("gate-8")).not.toContainText("waiting for");
   await page.goto(`${base}/decisions`);
   await expect(page.getByText("A six-month handover is agreed")).toBeVisible();
+
+  // 6. Forty days after completion the Day 30 review is open. The gap is worked out by code, and a source is required.
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  await page.goto(`${base}?view=summary`);
+  await page.getByRole("combobox", { name: /milestone/i }).selectOption({ label: "Completed" });
+  await page.locator("input[type=date]").last().fill(daysAgo(40));
+  await page.getByRole("button", { name: "Record milestone" }).click();
+  await expect(page.getByRole("list", { name: "Recorded milestones" })).toContainText("Completed");
+  await expect(page.getByRole("list", { name: "Headline figures" })).toContainText("0Drift from the investment case to decide");
+  await page.goto(`${base}?view=board`);
+  await page.getByRole("link", { name: "Day 30 review of the investment case" }).click();
+  await page.getByRole("button", { name: `Enter figure for ${KEEP}` }).click();
+  form = page.getByRole("form", { name: `Enter figure for ${KEEP}` });
+  await form.getByLabel("Figure (%)").fill("90");
+  await form.getByLabel("Figure is from").fill(daysAgo(5));
+  await form.getByRole("button", { name: "Save figure" }).click();
+  await expect(form.getByRole("alert")).toContainText("Say where the figure comes from");
+  await form.getByLabel("Where it comes from").fill("Management accounts");
+  await form.getByRole("button", { name: "Save figure" }).click();
+  await expect(page.getByTestId("target-review")).toContainText("90%, 2 percentage points below the target of at least 92%.");
+  await expect(page.getByTestId("adds-up")).toContainText("Not calculable");
+  await page.goto(`${base}/presentation?slide=26`);
+  await expect(page.getByText("Position now")).toBeVisible();
   await signOut();
 
-  // 6. The functional lead sees the one target they own and nothing else of the case.
+  // 7. The functional lead sees the one target they own and nothing else of the case.
   await signIn(page, LEAD);
   await page.goto(caseTab);
   await expect(page.getByRole("list", { name: "Your targets" })).toContainText("from 89% to at least 92%");
+  await expect(page.getByRole("list", { name: "Your targets" })).toContainText("90%, 2 percentage points below");
   await expect(page.getByText("EBITDA")).toHaveCount(0);
   await page.goto(`${base}/decisions`);
   await expect(page.getByText("A six-month handover is agreed")).toHaveCount(0);

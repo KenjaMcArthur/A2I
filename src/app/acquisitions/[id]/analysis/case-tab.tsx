@@ -16,13 +16,17 @@ import {
 } from "@/modules/investment-case/drift";
 import type { getInvestmentCase, InvestmentCase } from "@/modules/investment-case/queries";
 import { getField } from "@/modules/profile-fields/catalogue";
-import { CheckAssumption, DecideDrift, EditDraft, LinkActivity, LockCase } from "./case-controls";
+import { REVIEW_DAYS, reviewLabel, TARGET_STATUS_LABELS, type TargetStatus } from "@/modules/investment-case/reviews";
+import { CheckAssumption, DecideDrift, EditDraft, EnterFigure, LinkActivity, LockCase } from "./case-controls";
 
 /** The investment case (D-36): what the deal was approved on, and every point where it has moved away from that. */
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const STATUS_TONE = { HOLDING: "good", IN_DOUBT: "warning", BROKEN: "critical", NOT_CHECKED: "neutral" } as const;
 const FIELDS = COMPARABLE_FIELDS.map((f) => ({ key: f.key, name: f.label }));
+const TARGET_TONE = { NO_FIGURE: "neutral", REACHED: "good", NOT_YET: "warning", MISSED: "critical" } as const;
 type Row = InvestmentCase["rows"][number];
+type Progress = InvestmentCase["progress"][number];
+type OwnProgress = Pick<Progress, "latest" | "position">;
 
 /** "Gross revenue retention (GRR): from 89% to at least 92% by 30 Jun 2028". Null when no number is set. */
 function numberText(s: CaseStatement): string | null {
@@ -54,7 +58,7 @@ export function CaseTab({ c, id }: { c: Awaited<ReturnType<typeof getInvestmentC
           <p className="text-[15px] text-ink-muted">You don&apos;t own any targets on this deal.</p>
         ) : (
           <ul className="divide-y divide-line" aria-label="Your targets">
-            {c.targets.map((s) => <li key={s.thesisItemId} className="py-4"><span className="font-semibold text-ink">{s.title}</span><Statement s={s} /></li>)}
+            {c.targets.map((s) => <li key={s.thesisItemId} className="py-4"><span className="font-semibold text-ink">{s.title}</span><Statement s={s} />{s.progress && <Position p={s.progress} />}</li>)}
           </ul>
         )}
       </Card>
@@ -66,6 +70,8 @@ export function CaseTab({ c, id }: { c: Awaited<ReturnType<typeof getInvestmentC
     <>
       <VersionCard c={c} id={id} />
       {current && <DriftCard c={c} id={id} />}
+      {current && <ReviewsCard c={c} id={id} />}
+      {current && c.progress.length > 0 && <AddsUpCard c={c} id={id} />}
       <Card>
         <SectionTitle title="Assumptions" description="What had to be true. Code compares numbers with the latest approved figure. For the rest, a person sets the status and links the evidence." />
         <Rows rows={rows("ASSUMPTION")} c={c} id={id} />
@@ -140,6 +146,86 @@ function DriftCard({ c, id }: { c: InvestmentCase; id: string }) {
           ))}
         </ul>
       )}
+    </Card>
+  );
+}
+
+function TargetBadge({ status }: { status: TargetStatus }) {
+  return <Badge tone={TARGET_TONE[status]}>{TARGET_STATUS_LABELS[status]}</Badge>;
+}
+
+/** Where one target stands on its latest figure. */
+function Position({ p }: { p: OwnProgress }) {
+  return (
+    <div className="mt-1 text-sm text-ink">
+      <TargetBadge status={p.position.status} />
+      {p.latest && (
+        <p className="mt-1">
+          {p.position.explanation} <span className="text-ink-muted">{reviewLabel(p.latest.day)} review, as of {dateFmt.format(p.latest.asOf)}. Source: {p.latest.source}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ReviewsCard({ c, id }: { c: InvestmentCase; id: string }) {
+  const due = c.reviewsDue.map((r) => ({ key: String(r.day), name: reviewLabel(r.day) }));
+  return (
+    <Card>
+      <SectionTitle title="Reviews after Day 1" description="Enter the latest figure for each target and say where it comes from. Code works out the gap." help="Reviews open at Day 30, 60 and 100 and at six months, counted from completion. Six months is the last one. To correct a figure, enter it again for the same review." />
+      {due.length === 0 && <p className="text-sm text-ink-muted">The first review opens 30 days into the deal, once completion is recorded.</p>}
+      {c.withoutTarget.length > 0 && <p className="mt-2 text-sm text-warning">No target number yet, so these can&apos;t be followed: {c.withoutTarget.join("; ")}.</p>}
+      <ul className="divide-y divide-line" aria-label="Target reviews">
+        {c.progress.map((p) => {
+          const unit = unitOf(p.target);
+          return (
+            <li key={p.target.thesisItemId} className="py-4" data-testid="target-review">
+              <span className="font-semibold text-ink">{p.target.title}</span>
+              <p className="mt-1 text-sm text-ink"><span className="font-medium">Target:</span> {numberText(p.target)}{p.target.dueOn && ` by ${dateFmt.format(p.target.dueOn)}`}</p>
+              <Position p={p} />
+              {p.readings.length > 0 && (
+                <details className="mt-2 text-sm">
+                  <summary className="cursor-pointer text-link">Every figure entered ({p.readings.length})</summary>
+                  <ul className="mt-1 list-disc pl-5 text-ink">
+                    {p.readings.map((r) => (
+                      <li key={r.id}>
+                        {reviewLabel(r.day)}: {r.measure === p.measure ? showNumber(r.value, unit) : r.value}, as of {dateFmt.format(r.asOf)}. Source: {r.source}. Entered by {r.by} on {dateFmt.format(r.recordedAt)}.{r.note && ` ${r.note}`}
+                        {!r.counts && <span className="text-ink-muted"> {r.measure === p.measure ? "Replaced by a later entry." : "No longer counts, because the target now measures something else."}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              {c.can.edit && due.length > 0 && <EnterFigure acquisitionId={id} target={{ id: p.target.thesisItemId, title: p.target.title, measure: p.measure, unit }} reviews={due} />}
+            </li>
+          );
+        })}
+      </ul>
+      {REVIEW_DAYS.length === due.length && <p className="mt-2 text-sm text-ink-muted">All reviews have opened. A2IK doesn&apos;t follow targets after six months.</p>}
+    </Card>
+  );
+}
+
+function AddsUpCard({ c, id }: { c: InvestmentCase; id: string }) {
+  return (
+    <Card>
+      <SectionTitle title="Does the work add up?" description="The benefit of the approved growth initiatives beside the rise each target needs." help="It uses each base case for a full year once everything runs, which may be after the target date. It counts the initiatives alone, not normal growth. Only revenue and EBITDA targets can be compared, because that is how initiatives are valued." />
+      <ul className="divide-y divide-line" aria-label="Does the work add up?">
+        {c.progress.map(({ target, work: w }) => (
+          <li key={target.thesisItemId} className="py-4" data-testid="adds-up">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-ink">{target.title}</span>
+              {w.comparable ? <Badge tone={w.gap >= 0 ? "good" : "critical"}>{w.gap >= 0 ? "Adds up" : "Falls short"}</Badge> : <Badge>Not calculable</Badge>}
+            </div>
+            <p className="mt-1 text-sm text-ink">
+              {w.comparable
+                ? `The target needs ${showNumber(w.needed, "GBP")} more. ${w.initiatives} approved ${w.initiatives === 1 ? "initiative brings" : "initiatives bring"} ${showNumber(w.benefit, "GBP")} of ${w.measure}${w.gap === 0 ? ", exactly enough" : `, ${showNumber(Math.abs(w.gap), "GBP")} ${w.gap > 0 ? "more than needed" : "too little"}`}.`
+                : w.why}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <Link href={`/acquisitions/${id}/value-creation?tab=opportunities`} className="mt-2 inline-block text-sm text-link underline">Open the growth initiatives</Link>
     </Card>
   );
 }

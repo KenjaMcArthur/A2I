@@ -14,6 +14,27 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Investment case, part 2: keep checking after Day 1 (30 Dec 2026)
+
+**Objective.** Show whether the deal is reaching what it was bought for, up to six months after completion (D-36; new scope beyond PRD v1.2, approved by Kenja).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Reviews at Day 30, 60, 100 and six months: a figure and its source for each target, with the gap worked out by code | Verified | unit, integration and e2e tests |
+| Corrections keep the first figure in the history | Verified | integration tests |
+| "Does the work add up?": approved initiatives' base-case benefit beside revenue and EBITDA targets, otherwise "Not calculable" with the reason | Verified | unit and integration tests |
+| Slide 26: original case, position now and decisions, for the deal team only | Verified | unit, integration and e2e tests |
+| Drift count on the Summary tab, and a card and My actions line when a review opens | Verified | integration and e2e tests |
+
+**Database.** One migration adds `CaseReading`.
+
+**Tests performed** (30 Dec 2026, development container): 596 unit, integration and security tests, 22 end-to-end tests, lint and
+type check all pass.
+
+**Known limitations.** People type the figures and their source; A2IK doesn't check them against a document. The benefit comparison is
+for a full year once everything runs and leaves out normal growth. A missed target is shown but isn't part of the drift list, so it
+needs no decision. Objectives without a target number can't be followed, and the page names them.
+
 ## Investment case, part 1: lock the case and spot the drift (30 Dec 2026)
 
 **Objective.** Keep a deal true to what it was approved on, or change that on purpose and say why (FR-18, D-36).
@@ -34,10 +55,11 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 **Tests performed** (30 Dec 2026, development container): 576 unit, integration and security tests, 22 end-to-end tests, lint and
 type check all pass, together with parts 1 to 3 of the new look. In an earlier full browser run the milestone 0 test failed, because it expects an
 empty portfolio and the new test ran before it. The new test was renamed so it runs later (no app code changed).
+Also on Kenja's PC the same day, in one complete run with no re-runs: 576 and 22.
 
 **Known limitations.** A person types the numbers: A2IK doesn't read them out of the thesis. The mandate check finds only numbers in the
 same unit, about the same subject. Gate 8 passes with a note while some assumptions are unchecked. Answering "accept" for an objective
-with no activity doesn't satisfy gate 3, which still needs an activity. Reviews after Day 1 come in part 2.
+with no activity doesn't satisfy gate 3, which still needs an activity. Reviews after Day 1 are in part 2.
 
 ## New look, part 3: exported files (30 Dec 2026)
 

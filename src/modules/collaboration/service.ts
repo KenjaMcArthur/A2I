@@ -6,6 +6,7 @@ import { dayToDate, endDay } from "@/modules/planning/dependencies";
 import { isResolved } from "@/modules/planning/readiness";
 import { NEEDS_RELEASE, stagesReached, visibleConfidentiality } from "@/security/stage-permissions";
 import { CASE_HREF, getCaseWork } from "@/modules/investment-case/queries";
+import { reviewLabel } from "@/modules/investment-case/reviews";
 import { getPeopleActions } from "@/modules/people/queries";
 import { findRecord, recordHref, RECORD_TYPES, type RecordSummary, type RecordType } from "./records";
 
@@ -267,9 +268,10 @@ export async function getMyActions(userId: string): Promise<MyAction[]> {
       const facts = await db.fact.count({ where: { acquisitionId: m.id, status: "PROPOSED" } });
       if (facts > 0) actions.push({ key: `facts-${m.id}`, text: `${facts} ${facts === 1 ? "fact waits" : "facts wait"} for review`, href: `/acquisitions/${m.id}/documents`, acquisition: acquisitions.get(m.id) ?? "" });
     }
+    const investmentCase = { href: CASE_HREF(m.id), acquisition: acquisitions.get(m.id) ?? "" };
+    const c = EDITOR_ROLES.includes(m.role) ? await getCaseWork(userId, m.id) : null;
+    if (c?.review) actions.push({ key: `case-review-${c.review.day}-${m.id}`, text: `Enter figures for the ${reviewLabel(c.review.day)} review of the investment case`, ...investmentCase, due: c.review.due });
     if (m.role === "PORTFOLIO_DIRECTOR") {
-      const c = await getCaseWork(userId, m.id);
-      const investmentCase = { href: CASE_HREF(m.id), acquisition: acquisitions.get(m.id) ?? "" };
       if (c?.readyToLock) actions.push({ key: `case-lock-${m.id}`, text: "Lock the investment case", ...investmentCase });
       if (c?.toDecide) actions.push({ key: `case-drift-${m.id}`, text: `${c.toDecide} ${c.toDecide === 1 ? "point" : "points"} away from the investment case ${c.toDecide === 1 ? "waits" : "wait"} for your decision`, ...investmentCase });
       const [mandate, tom, opportunities] = await Promise.all([

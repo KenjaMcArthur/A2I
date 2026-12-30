@@ -28,7 +28,7 @@ Scope: a local proof of concept holding synthetic data only. Status per rule as 
 | 21 | A deletion block, checked inside the deletion itself, stops a deal and its documents from being deleted | Verified (tests) |
 | 22 | The app listens on `localhost` only, so other devices on the network can't reach it | Implemented (checked by hand) |
 | 23 | People records (key roles, retention, employment checks, messages, changes and staff check-in totals) open only to the HR lead, Integration Manager and Portfolio Director; hidden from cards, counts, the decision register, Ask A2IK and slide 15 for everyone else; acquired leadership reads only messages shared with them after release; no individual pay is stored | Verified (tests) |
-| 24 | The investment case, its checks and its decisions open only to the Integration Manager, Portfolio Director and M&A team; hidden from cards and the decision register for everyone else, who read only targets they own; approval gate 8 gives no title, figure or count | Verified (tests) |
+| 24 | The investment case, its checks, review figures, decisions, slide 26 block and drift count open only to the Integration Manager, Portfolio Director and M&A team; hidden from cards and the decision register for everyone else, who read only targets they own; approval gate 8 gives no title, figure or count | Verified (tests) |
 
 **Known gaps:** no password reset, no user management screen, no multi-factor sign-in; demo users share one
 local password from `.env`. ExcelJS dependency advisories are accepted for local use (see decisions).

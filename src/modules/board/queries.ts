@@ -10,6 +10,7 @@ import { mayMove, possibleOwners } from "@/modules/planning/owners";
 import { pausedLabel } from "@/modules/planning/paused";
 import { isResolved } from "@/modules/planning/readiness";
 import { CASE_HREF, getCaseWork } from "@/modules/investment-case/queries";
+import { reviewLabel } from "@/modules/investment-case/reviews";
 import { getPeopleWork } from "@/modules/people/queries";
 import {
   activityColumn,
@@ -58,7 +59,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
     getGates(userId, acquisitionId),
     canAssign ? possibleOwners(acquisitionId) : [],
     getPeopleWork(userId, acquisitionId),
-    getCaseWork(userId, acquisitionId),
+    getCaseWork(userId, acquisitionId, today),
   ]);
   const cards: BoardCard[] = [];
 
@@ -200,6 +201,8 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
     const card = { ...base, kind: "approval" as const, column: "NEEDS_APPROVAL" as const, owners: [PD_LABEL], mine: caseWork.mine, href: CASE_HREF(acquisitionId) };
     if (caseWork.readyToLock) cards.push({ ...card, key: "lock-case", title: "Lock the investment case" });
     if (caseWork.toDecide) cards.push({ ...card, key: "decide-drift", title: `${caseWork.toDecide} ${caseWork.toDecide === 1 ? "point" : "points"} away from the investment case to decide`, count: caseWork.toDecide });
+    const r = caseWork.review;
+    if (r) cards.push({ ...card, key: `case-review-${r.day}`, kind: "case", title: `${reviewLabel(r.day)} review of the investment case`, detail: `${r.entered} of ${r.total} figures entered`, column: r.entered ? "IN_PROGRESS" : "TODO", owners: [EDITORS_LABEL], mine: caseWork.canReview, overdue: late(r.due), due: r.due, day: dayOf(r.due) });
   }
 
   if (gates.readyForApproval && !gates.approved) {
@@ -228,6 +231,8 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
       completion,
       gatesPassed: gates.gates.filter((g) => g.passed).length,
       gatesTotal: gates.gates.length,
+      /** Serious points away from the investment case with no decision. Null for anyone outside the deal team. */
+      drift: caseWork && { locked: caseWork.locked, toDecide: caseWork.toDecide },
       /** Decisions this person can make. An abandoned or archived deal asks nothing more of anyone (as in My actions). */
       decisions: acquisition.stage === "ABANDONED" || acquisition.stage === "ARCHIVED" ? [] : cards.filter((c) => c.column === "NEEDS_APPROVAL" && c.mine),
     },

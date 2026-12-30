@@ -123,6 +123,7 @@ model Acquisition {
   caseVersions       CaseVersion[]
   caseChecks         CaseCheck[]
   driftDecisions     DriftDecision[]
+  caseReadings       CaseReading[]
 
   @@unique([organisationId, codeName])
 }
@@ -1371,6 +1372,26 @@ enum CaseCheckStatus {
 }
 
 /// The Portfolio Director's answer to one drift, with a reason. Never edited; the newest one for a drift counts.
+/// The latest figure for one target at a review after Day 1 (D-36 part 2). Never edited: a correction is a new row, and the newest one counts.
+model CaseReading {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  thesisItemId  String
+  /// What was measured ("grr_pct" or "working days"). If the target later measures something else, this figure stops counting.
+  measure       String
+  day           Int // 30, 60, 100 or 180
+  value         Decimal     @db.Decimal(20, 4)
+  asOf          DateTime    @db.Date
+  /// Where the figure comes from, for example "Management accounts, March 2027".
+  source        String
+  note          String?
+  recordedById  String
+  recordedAt    DateTime    @default(now())
+
+  @@index([acquisitionId, thesisItemId])
+}
+
 model DriftDecision {
   id            String      @id @default(cuid())
   acquisitionId String

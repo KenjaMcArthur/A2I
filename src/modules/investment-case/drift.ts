@@ -44,6 +44,12 @@ export function showNumber(value: number, unit: string | null): string {
   return unit && unit !== "GBP" && unit !== "%" ? `${n} ${unit}` : n;
 }
 
+/** A difference between two percentages is in percentage points. */
+export function showGap(gap: number, unit: string | null): string {
+  const size = Math.abs(gap);
+  return showNumber(size, unit).replace("%", size === 1 ? " percentage point" : " percentage points");
+}
+
 /** Changes whenever the locked wording or numbers do. The owner isn't part of it. */
 export function statementKey(s: CaseStatement): string {
   const parts = [s.title, s.detail, s.successMeasure, s.fieldKey, s.unit, s.direction, s.startValue, s.targetValue, s.dueOn?.toISOString().slice(0, 10) ?? null];
@@ -98,8 +104,7 @@ export function assumptionState(s: CaseStatement, figures: ApprovedFigure[], jud
     if (!actual) return { status: "NOT_CHECKED", byCode: true, explanation: `No approved figure for ${label} yet.`, basis: "none" };
     const { met, gap } = compareWithTarget(actual.value, s.targetValue!, s.direction!);
     const unit = unitOf(s);
-    const size = showNumber(Math.abs(gap), unit).replace("%", Math.abs(gap) === 1 ? " percentage point" : " percentage points");
-    const difference = gap === 0 ? "exactly as assumed" : `${size} ${gap < 0 ? "below" : "above"} the assumption`;
+    const difference = gap === 0 ? "exactly as assumed" : `${showGap(gap, unit)} ${gap < 0 ? "below" : "above"} the assumption`;
     return {
       status: met ? "HOLDING" : "BROKEN",
       byCode: true,

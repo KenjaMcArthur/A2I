@@ -1,5 +1,12 @@
 # Changelog
 
+## Investment case, part 2 (30 Dec 2026)
+
+- **Reviews after Day 1:** at Day 30, 60 and 100 and at six months, enter the latest figure for each target and say where it comes from. A2IK works out the gap. Six months is the last review.
+- **Does the work add up?** The approved growth initiatives' yearly benefit beside the rise a revenue or EBITDA target needs. Other targets say "Not calculable" and why.
+- **Slide 26:** adds the original case, the position now and the decisions taken, for the deal team only.
+- **Deal board:** the Summary tab counts drift that still needs a decision, and a card appears when a review opens.
+
 ## Investment case, part 1 (30 Dec 2026)
 
 - **Lock the case:** a new Investment case tab in Business Analysis. Once "Investment approval" is recorded, the Portfolio Director locks the approved objectives and assumptions as version 1.
