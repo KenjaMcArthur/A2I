@@ -16,24 +16,24 @@ export function StageTimeline({ stage }: { stage: DealStage }) {
             {i > 0 && (
               <span
                 aria-hidden
-                className={cn("absolute top-3 right-1/2 h-0.5 w-full -translate-y-1/2", done || current ? "bg-teal-600" : "bg-line")}
+                className={cn("absolute top-3 right-1/2 h-0.5 w-full -translate-y-1/2", done || current ? "bg-primary" : "bg-line")}
               />
             )}
             <span
               className={cn(
                 "relative z-10 flex size-6 items-center justify-center rounded-full border-2 bg-card",
                 done && "border-good bg-good text-white",
-                current && "border-teal-600 ring-4 ring-teal-50",
+                current && "border-link ring-4 ring-tint",
                 !done && !current && "border-ink-subtle",
               )}
             >
               {done && <Check className="size-3.5" aria-hidden />}
-              {current && <span className="size-2.5 rounded-full bg-teal-600" />}
+              {current && <span className="size-2.5 rounded-full bg-primary" />}
             </span>
             <span className={cn("mt-2 px-1 text-xs", current ? "font-semibold text-ink" : "text-ink-muted")}>
               {DEAL_STAGE_LABELS[s]}
             </span>
-            <span className={cn("text-[11px]", current ? "text-teal-700" : "text-ink-subtle")}>
+            <span className={cn("text-[11px]", current ? "text-link" : "text-ink-subtle")}>
               {done ? "Recorded" : current ? "Current" : "Upcoming"}
             </span>
           </li>

@@ -9,6 +9,12 @@
 - **Decisions:** the Portfolio Director chooses to get back on plan, change the case or accept it, with a reason. A changed case is a new version beside the old one.
 - **Ninth approval gate:** "Investment case still holds" is gate 8 and your approval is now gate 9. **Deals already in A2IK need their case locked before their plan can be approved.** A plan you approved earlier stays approved.
 
+## New look, part 1 (30 Dec 2026)
+
+- **Workboard look:** navigation moves to the top, so pages get the full width. New typeface, large headline figures, and sections under strong rules instead of grey boxes.
+- **Status you can see at a glance:** solid blocks of colour, each with its word. The deal board's columns are coloured too.
+- **Colours in one place:** the whole scheme is one short list in `src/app/globals.css`, ready for the final colours.
+
 ## HR and key people, part 2 (30 Dec 2026)
 
 - **Communication plan:** draft who hears what, from whom and when. HR checks each message and a different person approves it. A2IK never sends anything.

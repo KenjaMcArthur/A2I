@@ -39,7 +39,7 @@ async function Retention({ params }: { params: Promise<{ id: string }> }) {
           </p>
           <ReviewDateForm acquisitionId={id} reviewOn={reviewOn?.toISOString().slice(0, 10) ?? ""} due={due} />
           <p className="mt-4 flex flex-wrap gap-4 text-sm">
-            <Link href={`/acquisitions/${id}?view=summary`} className="text-teal-700 underline">
+            <Link href={`/acquisitions/${id}?view=summary`} className="text-link underline">
               Archive: record the Archived stage
             </Link>
             <Link href={`/acquisitions/${id}/delete`} className="text-critical underline">

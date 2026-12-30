@@ -54,7 +54,7 @@ async function DeleteDocument({ params }: { params: Promise<{ id: string; versio
                       {g.label}: {g.rows.length} ({approvedRows.length} approved)
                       {approvedRows.length > 0 && (
                         <details className="mt-1 text-sm text-ink-muted">
-                          <summary className="cursor-pointer text-teal-700">Show the approved ones</summary>
+                          <summary className="cursor-pointer text-link">Show the approved ones</summary>
                           <ul className="mt-1 max-h-60 list-disc overflow-auto pl-5">
                             {approvedRows.map((r) => (
                               <li key={r.id}>{r.title}</li>
@@ -81,7 +81,7 @@ async function DeleteDocument({ params }: { params: Promise<{ id: string; versio
               <DeleteDocumentForm acquisitionId={id} versionId={versionId} title={deletion.title} />
             )}
           </div>
-          <Link href={`/acquisitions/${id}/documents`} className="mt-4 inline-block text-sm text-teal-700 underline">
+          <Link href={`/acquisitions/${id}/documents`} className="mt-4 inline-block text-sm text-link underline">
             Cancel and go back
           </Link>
         </Card>

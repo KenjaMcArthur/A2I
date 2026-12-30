@@ -96,9 +96,9 @@ function VersionCard({ c, id }: { c: InvestmentCase; id: string }) {
       <SectionTitle title={current ? `Investment case, version ${current.version}` : "The investment case isn't locked yet"} description="What the deal was approved on. A2IK compares the evidence and the plan with the locked version, never with today's thesis." />
       {current && <p className="text-sm text-ink">Locked by {current.lockedBy} on {dateFmt.format(current.lockedAt)}.{current.reason && ` Reason for the change: ${current.reason}`}</p>}
       {c.paused && <p role="status" className="mt-2 text-sm text-warning">The deal is {c.paused}, so its case can&apos;t be changed.</p>}
-      {c.rows.length === 0 && <p className="text-sm text-ink">Approve the objectives and assumptions on the <Link href={`/acquisitions/${id}/analysis?tab=thesis`} className="text-teal-700 underline">Investment thesis tab</Link> first.</p>}
+      {c.rows.length === 0 && <p className="text-sm text-ink">Approve the objectives and assumptions on the <Link href={`/acquisitions/${id}/analysis?tab=thesis`} className="text-link underline">Investment thesis tab</Link> first.</p>}
       {!current && c.rows.length > 0 && !c.investmentApproved && (
-        <p className="text-sm text-ink">Record “Investment approval” on the <Link href={`/acquisitions/${id}?view=summary`} className="text-teal-700 underline">Acquisition Overview</Link> before locking. Until then, set the numbers below.</p>
+        <p className="text-sm text-ink">Record “Investment approval” on the <Link href={`/acquisitions/${id}?view=summary`} className="text-link underline">Acquisition Overview</Link> before locking. Until then, set the numbers below.</p>
       )}
       {!current && c.rows.length > 0 && c.investmentApproved && !c.can.decide && <p className="text-sm text-ink">Ready for the Portfolio Director to lock.</p>}
       {c.proposed > 0 && <p className="mt-2 text-sm text-warning">{c.proposed} {c.proposed === 1 ? "objective or assumption still waits" : "objectives or assumptions still wait"} for review, so {c.proposed === 1 ? "it isn't" : "they aren't"} in the case.</p>}

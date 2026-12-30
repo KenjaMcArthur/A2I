@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
+import { Stat } from "@/components/ui/stat";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { CONFIDENCE_LABELS } from "@/lib/labels";
@@ -90,10 +91,7 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
             { label: "High risks (approved)", value: String(approvedRisks.filter((r) => r.band === "HIGH").length) },
             { label: "Awaiting your review", value: String(awaiting) },
           ].map((s) => (
-            <Card key={s.label} className="p-4">
-              <div className="text-2xl font-semibold text-ink">{s.value}</div>
-              <div className="text-sm text-ink-muted">{s.label}</div>
-            </Card>
+            <Stat key={s.label} value={s.value} label={s.label} />
           ))}
         </div>
 
@@ -115,7 +113,7 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
               aria-current={t.key === tab ? "page" : undefined}
               className={cn(
                 "-mb-px border-b-2 px-4 py-2 text-sm font-semibold",
-                t.key === tab ? "border-teal-700 text-teal-800" : "border-transparent text-ink-muted hover:text-ink",
+                t.key === tab ? "border-primary text-link" : "border-transparent text-ink-muted hover:text-ink",
               )}
             >
               {t.label}
@@ -147,7 +145,7 @@ function Citations({ citations, id }: { citations: CitationView[]; id: string })
             <AlertTriangle className="mr-1 inline size-4 text-critical" aria-label="Quote not found in source" />
           )}
           &ldquo;{c.quote}&rdquo;{" "}
-          <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-teal-700 underline">
+          <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-link underline">
             {c.documentTitle}, {c.locator}
           </Link>
         </li>
@@ -319,7 +317,7 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
                   <span className="font-semibold text-ink">{r.title}</span>
                   <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge>
                   {r.escalate && <Badge tone="critical">Escalate</Badge>}
-                  {r.acceptedAt && <Badge tone="teal">Accepted by the Portfolio Director</Badge>}
+                  {r.acceptedAt && <Badge tone="accent">Accepted by the Portfolio Director</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">{r.workstreamName} · {r.formula} · urgency {r.urgency} · confidence {CONFIDENCE_LABELS[r.confidence].toLowerCase()}</p>
                 <p className="mt-1 text-sm text-ink">{r.description}</p>
@@ -327,7 +325,7 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
                 <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Mitigation:</span> {r.mitigation}{r.ownerRole ? ` (owner: ${r.ownerRole})` : ""}</p>
                 {r.finding && <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">From finding:</span> {r.finding.title}</p>}
                 <Citations citations={r.citations} id={id} />
-                <Link href={`/acquisitions/${id}/records/risk/${r.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
+                <Link href={`/acquisitions/${id}/records/risk/${r.id}`} className="mt-1 inline-block text-xs text-link underline">Comments and history</Link>
                 {canEdit && <Tick form="approve-ticked-risks" record={r} />}
                 {canEdit && r.status === "PROPOSED" && (
                   <RiskReview acquisitionId={id} id={r.id} title={r.title} verified={r.citations.every((c) => c.quoteVerified)} initial={{ likelihood: r.likelihood, urgency: r.urgency, impacts: r.impacts, mitigation: r.mitigation }} />
@@ -357,7 +355,7 @@ function RisksTab({ a, id, canEdit, isPd }: { a: Assessment; id: string; canEdit
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">{f.workstreamName} · {f.detail}</p>
                 <Citations citations={f.citations} id={id} />
-                <Link href={`/acquisitions/${id}/records/finding/${f.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
+                <Link href={`/acquisitions/${id}/records/finding/${f.id}`} className="mt-1 inline-block text-xs text-link underline">Comments and history</Link>
                 {canEdit && <Tick form="approve-ticked-findings" record={f} />}
                 {canEdit && f.status === "PROPOSED" && (
                   <ApproveReject acquisitionId={id} kind="finding" id={f.id} title={f.title} verified={f.citations.every((c) => c.quoteVerified)} />
@@ -388,7 +386,7 @@ function MaturityTab({ a, id, canEdit }: { a: Assessment; id: string; canEdit: b
               {m.approved ? (
                 <>
                   <Badge tone="good">Current: {m.approved.currentLevel ?? "?"} {maturityLabel(m.approved.currentLevel)}</Badge>
-                  <Badge tone="teal">Target: {m.approved.targetLevel} {maturityLabel(m.approved.targetLevel)}</Badge>
+                  <Badge tone="accent">Target: {m.approved.targetLevel} {maturityLabel(m.approved.targetLevel)}</Badge>
                 </>
               ) : m.proposals.length === 0 ? (
                 <Badge>Unknown: insufficient evidence</Badge>
@@ -450,7 +448,7 @@ function ObligationsTab({ obligations, documents, id, canEdit }: { obligations: 
                       <span className="font-semibold text-ink">{o.title}</span>
                       <Badge tone={o.status === "APPROVED" ? "good" : statusTone[o.status]}>{o.status === "APPROVED" ? "Validated" : statusLabel[o.status]}</Badge>
                       {o.discretionary && <Badge>Discretionary</Badge>}
-                      {o.activityRef && <Badge tone="teal">In the plan: {o.activityRef}</Badge>}
+                      {o.activityRef && <Badge tone="accent">In the plan: {o.activityRef}</Badge>}
                     </div>
                     <p className="mt-1 text-sm text-ink">{o.detail}</p>
                     <p className="mt-1 text-sm text-ink-muted">
@@ -459,7 +457,7 @@ function ObligationsTab({ obligations, documents, id, canEdit }: { obligations: 
                     </p>
                     {o.validationNote && <p className="mt-1 text-sm text-ink-muted">Changed on validation: {o.validationNote}</p>}
                     <Citations citations={o.citations} id={id} />
-                    <Link href={`/acquisitions/${id}/records/obligation/${o.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
+                    <Link href={`/acquisitions/${id}/records/obligation/${o.id}`} className="mt-1 inline-block text-xs text-link underline">Comments and history</Link>
                     {canEdit && o.status === "PROPOSED" && (
                       <ObligationReview acquisitionId={id} id={o.id} title={o.title} verified={o.citations.every((c) => c.quoteVerified)} dueDay={o.dueDay} ownerRole={o.ownerRole} />
                     )}

@@ -66,7 +66,7 @@ export function CompanyProfileCard({ acquisitionId, profile }: { acquisitionId: 
                                 <>
                                   {" · "}
                                   <Link
-                                    className="text-teal-700 underline"
+                                    className="text-link underline"
                                     href={`/acquisitions/${acquisitionId}/documents/${ev.chunk.versionId}#page-${ev.chunk.index}`}
                                   >
                                     {ev.chunk.locator}

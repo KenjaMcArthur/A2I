@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { ActionState } from "@/modules/assessment/actions";
 
 /** Pieces every form on the People page shares. */
-export const input = "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+export const input = "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 export const label = "text-sm font-medium text-ink";
 export const panel = "mt-3 grid gap-3 rounded-lg bg-surface p-4";
 type Action = (prev: ActionState, form: FormData) => Promise<ActionState>;

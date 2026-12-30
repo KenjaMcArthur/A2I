@@ -35,7 +35,7 @@ export function FinancialsTab({ f, id }: { f: Financials; id: string }) {
                     {r.cells.map((c, i) => (
                       <td key={f.periods[i]} className="px-3 py-2 text-right tabular-nums">
                         {c.source ? (
-                          <Link href={`/acquisitions/${id}/documents/${c.source.versionId}`} title={c.source.label} className="text-ink underline decoration-line underline-offset-4 hover:text-teal-700">{c.display}</Link>
+                          <Link href={`/acquisitions/${id}/documents/${c.source.versionId}`} title={c.source.label} className="text-ink underline decoration-line underline-offset-4 hover:text-link">{c.display}</Link>
                         ) : (
                           <span className="text-ink-subtle">{c.display}</span>
                         )}
@@ -72,7 +72,7 @@ export function FinancialsTab({ f, id }: { f: Financials; id: string }) {
               {failed.map((c, i) => (
                 <li key={i}>
                   <span className="font-medium">{c.topic}:</span> {c.note}{" "}
-                  {c.versionId && <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-teal-700 underline">{c.title}</Link>}
+                  {c.versionId && <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-link underline">{c.title}</Link>}
                 </li>
               ))}
             </ul>

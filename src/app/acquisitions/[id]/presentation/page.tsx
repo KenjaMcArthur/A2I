@@ -61,11 +61,11 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            {canOpen && <OpenInPowerPoint acquisitionId={id} className={`${button} bg-teal-800 text-white hover:bg-teal-700`} />}
+            {canOpen && <OpenInPowerPoint acquisitionId={id} className={`${button} bg-primary text-white hover:bg-primary-hover`} />}
             <a
               href={`/acquisitions/${id}/presentation/deck`}
               download
-              className={`${button} ${canOpen ? "border border-line bg-card text-ink hover:bg-surface" : "bg-teal-800 text-white hover:bg-teal-700"}`}
+              className={`${button} ${canOpen ? "border border-line bg-card text-ink hover:bg-surface" : "bg-primary text-white hover:bg-primary-hover"}`}
             >
               <Download className="size-4" aria-hidden />
               Download PowerPoint
@@ -211,12 +211,12 @@ function SlidePreview({ slide, acquisitionId, canEdit }: { slide: StudioSlide; a
       aria-label={`Slide ${slide.number}`}
       data-testid={`slide-${slide.number}`}
     >
-      <div className="flex items-start justify-between gap-4 bg-navy-900 px-6 py-4 text-white">
+      <div className="flex items-start justify-between gap-4 bg-bar px-6 py-4 text-white">
         <div>
-          <div className="text-xs font-semibold tracking-[0.14em] text-teal-50/80 uppercase">Slide {slide.number}</div>
+          <div className="text-xs font-semibold tracking-[0.14em] text-white/80 uppercase">Slide {slide.number}</div>
           <h2 className="mt-1 text-xl font-semibold">{slide.title}</h2>
-          {slide.titleEditedBy && <div className="mt-1 text-xs text-teal-50/80">Title written by {slide.titleEditedBy}</div>}
-          {!slide.included && <div className="mt-1 text-xs text-teal-50/80">Left out of exports</div>}
+          {slide.titleEditedBy && <div className="mt-1 text-xs text-white/80">Title written by {slide.titleEditedBy}</div>}
+          {!slide.included && <div className="mt-1 text-xs text-white/80">Left out of exports</div>}
           {canEdit && (
             <div className="mt-2">
               <TitleEditor acquisitionId={acquisitionId} slideNumber={slide.number} title={slide.title} edited={Boolean(slide.titleEditedBy)} />
@@ -298,7 +298,7 @@ function SlidePreview({ slide, acquisitionId, canEdit }: { slide: StudioSlide; a
   );
 }
 
-const BAR: Record<string, string> = { CRITICAL: "bg-critical", HIGH: "bg-warning", NORMAL: "bg-teal-700" };
+const BAR: Record<string, string> = { CRITICAL: "bg-critical", HIGH: "bg-warning-solid", NORMAL: "bg-info" };
 
 /** A preview of the slide 16 Gantt. The PowerPoint version is drawn with native, editable shapes. */
 function GanttPreview({ gantt }: { gantt: GanttContent }) {
@@ -322,8 +322,8 @@ function GanttPreview({ gantt }: { gantt: GanttContent }) {
               <span className="font-mono text-xs text-ink-subtle">{r.ref}</span> {r.title}
             </div>
             <div className="relative border-t border-line">
-              <span className="absolute top-1/2 h-0 border-l-2 border-dashed border-navy-900/50" style={{ left: `${pct(0)}%`, height: "100%", transform: "translateY(-50%)" }} aria-hidden />
-              <span className={`absolute top-1/2 h-3 -translate-y-1/2 rounded-sm ${BAR[r.priority] ?? "bg-teal-700"}`} style={{ left: `${pct(r.startDay)}%`, width: `${Math.max(0.8, pct(r.endDay + 1) - pct(r.startDay))}%` }} />
+              <span className="absolute top-1/2 h-0 border-l-2 border-dashed border-ink/50" style={{ left: `${pct(0)}%`, height: "100%", transform: "translateY(-50%)" }} aria-hidden />
+              <span className={`absolute top-1/2 h-3 -translate-y-1/2 rounded-sm ${BAR[r.priority] ?? "bg-info"}`} style={{ left: `${pct(r.startDay)}%`, width: `${Math.max(0.8, pct(r.endDay + 1) - pct(r.startDay))}%` }} />
             </div>
           </div>
         ))}
@@ -331,7 +331,7 @@ function GanttPreview({ gantt }: { gantt: GanttContent }) {
       <p className="mt-3 text-xs text-ink-subtle">
         {gantt.legend
           ? `${gantt.legend}${gantt.hidden ? ` ${gantt.hidden} more not drawn.` : ""}`
-          : `Red = critical, amber = high, teal = normal priority. Dashed line = Day 1 (completion).${gantt.hidden ? ` ${gantt.hidden} lower-priority activities not drawn.` : ""}`}
+          : `Red = critical, amber = high, purple = normal priority. Dashed line = Day 1 (completion).${gantt.hidden ? ` ${gantt.hidden} lower-priority activities not drawn.` : ""}`}
       </p>
     </div>
   );

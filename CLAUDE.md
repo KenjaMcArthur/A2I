@@ -32,8 +32,8 @@ Kenja has deep experience in acquisitions, strategy and vertical market software
   generated client in `src/generated/prisma` (git-ignored; `pnpm db:generate`). Use the shared client in `src/lib/db.ts`.
 - AI through `src/ai` only: a provider interface with an Anthropic implementation. Outputs are validated with Zod.
   Prompts are versioned files; each extraction run records model, prompt version, tokens and cost.
-- Tailwind + shadcn/ui; design tokens in the design system doc. Navy shell, light workspace, teal/blue accents,
-  semantic colours only for status. Progressive disclosure: summary first, detail behind tabs.
+- Tailwind + shadcn/ui; all colours in `src/app/globals.css`, named by their job (`docs/ux/design-system.md`); never
+  a colour in a page. "Workboard" look: top bar, white page, solid status blocks. Semantic colours only for status. Progressive disclosure: summary first, detail behind tabs.
 - No microservices, multi-agent systems, AI frameworks, vector databases, queues or paid infrastructure unless a
   decision in `docs/product/decisions.md` approves it.
 

@@ -6,7 +6,7 @@ import { extractOneOfManyAction, uploadDocumentAction } from "@/modules/document
 import { Button } from "@/components/ui/button";
 
 const inputClass =
-  "mt-1.5 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+  "mt-1.5 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 
 /** One file's outcome: refused at upload (error), or uploaded and then read (readError if it couldn't be read). */
 type Result = { file: string; error?: string; message?: string; readError?: string };
@@ -108,7 +108,7 @@ export function UploadForm({ acquisitionId, narrow = false }: { acquisitionId: s
         }}
         onDrop={drop}
         data-testid="drop-area"
-        className={`rounded-lg border-2 border-dashed p-3 transition-colors ${dragging ? "border-teal-600 bg-teal-50" : "border-line"}`}
+        className={`rounded-lg border-2 border-dashed p-3 transition-colors ${dragging ? "border-link bg-tint" : "border-line"}`}
       >
         <label htmlFor="file" className="block text-sm font-medium text-ink">
           PDF, Word or Excel files (up to 20 MB each; choose several at once if you like)

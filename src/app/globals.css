@@ -1,44 +1,54 @@
 @import "tailwindcss";
 
 /*
- * A2IK design tokens (see docs/ux/design-system.md).
- * Sampled from the PRD v1.2 mock-ups. Use these names in components, never raw hex values.
- * Semantic colours (good / warning / critical) are for status only, never decoration.
+ * A2IK's colours, all in this one place (docs/ux/design-system.md). To try another colour scheme, change the values
+ * below: nothing else in the app holds a colour. Each name says what the colour is for, not what it looks like.
+ * A test (tests/unit/theme.test.ts) checks that text stays readable and that no page uses a colour of its own.
  */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Only the names below exist: Tailwind's own palette (slate, teal and so on) is switched off. */
+  --color-*: initial;
+  --color-white: #ffffff;
 
-  --color-navy-950: #0b1f30;
-  --color-navy-900: #112e49;
-  --color-navy-800: #17395a;
-  --color-navy-700: #235c73;
+  /* Brand: the top bar, main buttons and links. */
+  --color-bar: #4a1a45;
+  --color-highlight: #ff9ecb;
+  --color-highlight-ink: #3a1136;
+  --color-primary: #4a1a45;
+  --color-primary-hover: #6b2a64;
+  --color-link: #7a2470;
+  --color-tint: #f4ebf3;
 
-  --color-surface: #f6f8fb;
+  /* Page and text. */
+  --color-surface: #f8f5f8;
   --color-card: #ffffff;
-  --color-line: #e2e8f0;
+  --color-line: #e3dbe5;
+  --color-ink: #241a26;
+  --color-ink-muted: #5f5463;
+  --color-ink-subtle: #756a79;
 
-  --color-teal-600: #04948f;
-  --color-teal-700: #077b78;
-  --color-teal-800: #0a5159;
-  --color-teal-50: #e6f6f5;
+  /* Status only, never decoration, and always next to a word. */
+  --color-good: #0b7a55;
+  --color-warning: #945400; /* amber text on a light background */
+  --color-warning-solid: #ffb52e; /* solid amber blocks, with warning-ink on top */
+  --color-warning-ink: #2b1c00;
+  --color-critical: #c9253f;
+  --color-info: #5a4bd1;
+  --color-todo: #6f6673;
 
-  --color-accent-blue: #2563eb;
-
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
-  --color-ink-subtle: #94a3b8;
-
-  --color-good: #169657;
-  --color-warning: #d97706;
-  --color-critical: #dc2626;
-
-  --radius-card: 12px;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 6px;
 }
 
 html,
 body {
-  background: var(--color-surface);
+  background: var(--color-card);
   color: var(--color-ink);
+}
+
+/* Links to a place in a page stop below the top bar. */
+html {
+  scroll-padding-top: 7.5rem;
 }
 
 /* Figures line up in tables and cards. */

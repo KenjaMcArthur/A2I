@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowRight, CheckCircle2, CircleHelp, XCircle } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
+import { Stat } from "@/components/ui/stat";
 import { Badge } from "@/components/ui/badge";
 import { CONFIDENCE_LABELS, FACT_STATUS_LABELS, SOURCE_TYPE_LABELS } from "@/lib/labels";
 import { EDITOR_ROLES } from "@/security/access";
@@ -78,7 +79,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
       />
       <PageBody>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <Link href={`/acquisitions/${id}/documents`} className="text-teal-700 underline">
+          <Link href={`/acquisitions/${id}/documents`} className="text-link underline">
             ← All documents
           </Link>
           {run && run.provider === "spreadsheet-template" && (
@@ -100,10 +101,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
             { label: "Rejected", value: count("REJECTED"), tone: "text-critical" },
             { label: "Missing required fields", value: profile.missing.length, tone: "text-ink" },
           ].map((s) => (
-            <Card key={s.label} className="p-4">
-              <div className={`text-2xl font-semibold ${s.tone}`}>{s.value}</div>
-              <div className="text-sm text-ink-muted">{s.label}</div>
-            </Card>
+            <Stat key={s.label} value={s.value} label={s.label} tone={s.tone} />
           ))}
         </div>
 
@@ -128,7 +126,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
         {run && count("PROPOSED") > 0 && next && (
           <p className="text-sm text-ink-muted">
             After this one:{" "}
-            <Link href={`/acquisitions/${id}/documents/${next.versionId}`} className="text-teal-700 underline">
+            <Link href={`/acquisitions/${id}/documents/${next.versionId}`} className="text-link underline">
               {next.title} ({next.count} to review)
             </Link>
           </p>
@@ -200,8 +198,8 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
           </div>
 
           <div>
-            <div className="lg:sticky lg:top-6">
-              <Card className="p-0">
+            <div className="lg:sticky lg:top-32">
+              <Card className="rounded-card border border-line pt-0">
                 <div className="border-b border-line px-5 py-3 text-sm font-semibold text-ink">Source document</div>
                 <div className="max-h-[75vh] overflow-y-auto px-5 py-3">
                   {version.chunks.map((chunk) => (
@@ -210,7 +208,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
                       <p className="text-sm leading-relaxed whitespace-pre-wrap text-ink-muted">
                         {highlightSegments(chunk.text, quotesByPage.get(chunk.index) ?? []).map((seg, i) =>
                           seg.highlighted ? (
-                            <mark key={i} className="rounded bg-teal-50 px-0.5 text-ink">
+                            <mark key={i} className="rounded bg-tint px-0.5 text-ink">
                               {seg.text}
                             </mark>
                           ) : (
@@ -247,7 +245,7 @@ function FactRow({ fact, acquisitionId, canEdit, inConflict }: { fact: VersionFa
             {fact.period && <span className="ml-2 text-sm font-normal text-ink-muted">{fact.period}</span>}
           </div>
           {display !== fact.valueText && <div className="text-sm text-ink-muted">As stated: {fact.valueText}</div>}
-          <Link href={`/acquisitions/${acquisitionId}/records/fact/${fact.id}`} className="text-xs text-teal-700 underline">
+          <Link href={`/acquisitions/${acquisitionId}/records/fact/${fact.id}`} className="text-xs text-link underline">
             Comments and history
           </Link>
         </div>
@@ -268,7 +266,7 @@ function FactRow({ fact, acquisitionId, canEdit, inConflict }: { fact: VersionFa
         <blockquote key={ev.id} className="mt-2 border-l-2 border-line pl-3 text-sm text-ink-muted">
           &ldquo;{ev.quote}&rdquo;
           <div className="mt-1 flex items-center gap-2 text-xs">
-            <a href={`#page-${ev.chunk.index}`} className="text-teal-700 underline">
+            <a href={`#page-${ev.chunk.index}`} className="text-link underline">
               {ev.chunk.locator}
             </a>
             {ev.quoteVerified ? (

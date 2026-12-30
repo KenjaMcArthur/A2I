@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
  * user's role and every rule (verified quotes, 1-5 ratings, reasons) before anything changes.
  */
 const input =
-  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 const label = "text-sm font-medium text-ink";
 
 function Feedback({ state }: { state: ActionState }) {

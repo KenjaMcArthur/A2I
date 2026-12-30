@@ -5,7 +5,7 @@ import type { ActionState } from "@/modules/assessment/actions";
 import { approveDeckAction, setIncludedAction, setSlideTitleAction } from "@/modules/presentation/actions";
 import { Button } from "@/components/ui/button";
 
-const input = "rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+const input = "rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 const small = "rounded-md border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface disabled:opacity-50";
 
 function Feedback({ state }: { state: ActionState }) {
@@ -34,7 +34,7 @@ export function TitleEditor({ acquisitionId, slideNumber, title, edited }: { acq
   const [state, action, pending] = useActionState<ActionState, FormData>(setSlideTitleAction.bind(null, acquisitionId, slideNumber), {});
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-xs font-medium text-teal-50/90 hover:text-white">Edit title</summary>
+      <summary className="cursor-pointer text-xs font-medium text-white/90 hover:text-white">Edit title</summary>
       <form action={action} className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-card p-3 text-ink">
         <input name="title" defaultValue={title} maxLength={160} aria-label={`Title for slide ${slideNumber}`} className={`min-w-80 flex-1 ${input}`} />
         <Button type="submit" disabled={pending}>Save title</Button>

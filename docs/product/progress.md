@@ -31,11 +31,29 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 **Database.** One migration adds `CaseDraft`, `CaseVersion`, `CaseItem`, `CaseCheck` and `DriftDecision`.
 
-**Tests performed** TESTS_HERE
+**Tests performed** (30 Dec 2026, development container): 573 unit, integration and security tests, 22 end-to-end tests, lint and
+type check all pass, together with the new look. In an earlier full browser run the milestone 0 test failed, because it expects an
+empty portfolio and the new test ran before it. The new test was renamed so it runs later (no app code changed).
 
 **Known limitations.** A person types the numbers: A2IK doesn't read them out of the thesis. The mandate check finds only numbers in the
 same unit, about the same subject. Gate 8 passes with a note while some assumptions are unchecked. Answering "accept" for an objective
 with no activity doesn't satisfy gate 3, which still needs an activity. Reviews after Day 1 come in part 2.
+
+## New look, part 1: the shared foundation (30 Dec 2026)
+
+**Objective.** Give A2IK a look of its own, with colours that are easy to change (D-35).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Every colour in one file, named by its job; pages can't use their own | Verified | unit test |
+| Text stays readable on every colour it is used on (contrast 4.5 to 1 or better) | Verified | unit test |
+| Top navigation, new typeface, solid status blocks, coloured board columns | Verified | e2e tests, and every main page checked by eye |
+
+**Tests performed** (30 Dec 2026, development container): 539 unit, integration and security tests, 21 end-to-end tests, lint and
+type check all pass, together with the HR and key people work.
+
+**Known limitations.** The colours are a first version. The deal board as grouped rows and the other main screens come in part 2.
+The PowerPoint deck keeps its old colours until a later part. Built for computer screens; small phones aren't designed for.
 
 ## HR and key people, part 2: communication and change plan (30 Dec 2026)
 
@@ -102,6 +120,7 @@ leadership can't enter stand-ins; the HR lead records them. The total cost of an
 | Deletion block for a deal and its documents, in the decision register | Verified | integration and e2e tests |
 
 **Tests performed** (30 Dec 2026, development container): 467 unit, integration and security tests, 19 end-to-end tests, lint and type check all pass.
+Also on Kenja's PC the same day: 467 and 19, all passed, and a deal backed up there was restored into an empty A2IK.
 
 **Known limitations.** Backups run when someone presses the button, not on a schedule. The default backup folder is on the same
 disk as A2IK, and Settings says so until another is chosen. A backup can't be opened without the document key. Backups made

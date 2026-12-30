@@ -18,7 +18,7 @@ export default function DecisionsPage({ params, searchParams }: PageProps<"/acqu
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-const KIND_TONE = { Approval: "good", Rejection: "critical", "Risk acceptance": "warning", Permission: "teal", "Other decision": "neutral" } as const;
+const KIND_TONE = { Approval: "good", Rejection: "critical", "Risk acceptance": "warning", Permission: "accent", "Other decision": "neutral" } as const;
 
 async function Decisions({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
@@ -57,7 +57,7 @@ async function Decisions({ params, searchParams }: { params: Promise<{ id: strin
             <button type="submit" className="rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-ink hover:bg-surface">
               Filter
             </button>
-            <a href={csv} className="ml-auto inline-flex items-center gap-1.5 text-sm text-teal-700 underline" download>
+            <a href={csv} className="ml-auto inline-flex items-center gap-1.5 text-sm text-link underline" download>
               <Download className="size-4" aria-hidden /> Download CSV
             </a>
           </form>
@@ -77,7 +77,7 @@ async function Decisions({ params, searchParams }: { params: Promise<{ id: strin
                     </div>
                     {r.detail && <p className="mt-1 text-sm text-ink-muted">{r.detail}</p>}
                     {recordTypeOfEntity(r.entityType) && (
-                      <Link href={recordHref(id, recordTypeOfEntity(r.entityType)!, r.entityId)} className="text-xs text-teal-700 underline">
+                      <Link href={recordHref(id, recordTypeOfEntity(r.entityType)!, r.entityId)} className="text-xs text-link underline">
                         Comments and history
                       </Link>
                     )}

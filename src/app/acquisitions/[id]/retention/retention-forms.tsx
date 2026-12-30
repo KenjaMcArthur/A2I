@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { setDeletionLockAction, setReviewDateAction, type RetentionState } from "@/modules/acquisitions/actions";
 import { Button } from "@/components/ui/button";
 
-const input = "mt-1 block rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+const input = "mt-1 block rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 
 function Feedback({ state }: { state: RetentionState }) {
   if (state.error) return <p role="alert" className="mt-2 text-sm text-critical">{state.error}</p>;
