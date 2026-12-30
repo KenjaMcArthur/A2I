@@ -1,6 +1,6 @@
 {
-  "version": "activity-rules.v2",
-  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine; obligations added for FR-20). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion. v2 (milestone 5): each rule carries an illustrative effort (person-days) and external cost (GBP) estimate, so the cost and resource gate can be checked; people adjust them per activity.",
+  "version": "activity-rules.v3",
+  "note": "Original A2IK rules that turn approved records into draft plan activities (PRD section 5, planning engine; obligations added for FR-20). Each rule names what triggers it; the engine in src/modules/planning/generate.ts applies them. Placeholders in braces are filled from the triggering record. Days are counted from completion (day 0 = Day 1); negative days are before completion. v2 (milestone 5): each rule carries an illustrative effort (person-days) and external cost (GBP) estimate, so the cost and resource gate can be checked; people adjust them per activity. v3 (D-32): key role and retention rules. Every member can read the plan, so these activities name the role and the work, never why someone may leave.",
   "phases": [
     {
       "key": "PRE_CLOSE",
@@ -233,6 +233,53 @@
       },
       "effortDays": 5,
       "costGbp": 2000
+    },
+    {
+      "key": "KEY-ROLE-STANDIN",
+      "trigger": "KEY_ROLE",
+      "when": "approved critical role with no stand-in",
+      "phase": "DAYS_1_30",
+      "startDay": 1,
+      "durationDays": 14,
+      "priority": "CRITICAL",
+      "mandatory": false,
+      "ownerRole": "HR lead",
+      "title": "Name a stand-in for {title}",
+      "successCriteria": "A stand-in is named and has agreed to the role.",
+      "effortDays": 3,
+      "costGbp": 0
+    },
+    {
+      "key": "KEY-ROLE-HANDOVER",
+      "trigger": "KEY_ROLE",
+      "when": "approved role that needs a handover and is critical or due to change hands",
+      "phase": "DAYS_1_30",
+      "startDay": 15,
+      "durationDays": 30,
+      "priority": "CRITICAL",
+      "mandatory": false,
+      "ownerRole": "HR lead",
+      "title": "{title} and stand-in work side by side for {months}",
+      "description": "Passes on what only this role knows today.",
+      "successCriteria": "The stand-in has run the role alone for two weeks.",
+      "effortDays": 20,
+      "costGbp": 0
+    },
+    {
+      "key": "RETENTION-DELIVER",
+      "trigger": "RETENTION",
+      "workstream": "WS04",
+      "when": "approved by the Portfolio Director",
+      "phase": "DAY_1",
+      "startDay": 0,
+      "durationDays": 14,
+      "priority": "HIGH",
+      "mandatory": false,
+      "ownerRole": "HR lead",
+      "title": "Put the agreed team continuity arrangements in place",
+      "successCriteria": "Every arrangement is confirmed in writing.",
+      "effortDays": 3,
+      "costGbp": 0
     }
   ]
 }

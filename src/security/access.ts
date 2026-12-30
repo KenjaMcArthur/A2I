@@ -20,6 +20,9 @@ export class AccessDeniedError extends Error {
 /** Roles allowed to change acquisition data (approvals come in milestone 1). */
 export const EDITOR_ROLES: AcquisitionRole[] = ["INTEGRATION_MANAGER", "PORTFOLIO_DIRECTOR"];
 
+/** Roles that may open the People page and anything drawn from it (D-32). */
+export const PEOPLE_ROLES: AcquisitionRole[] = ["HR_LEAD", "INTEGRATION_MANAGER", "PORTFOLIO_DIRECTOR"];
+
 export async function requireAcquisitionAccess(
   userId: string,
   acquisitionId: string,

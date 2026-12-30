@@ -14,6 +14,29 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## HR and key people, part 1: key roles, retention and employment checks (30 Dec 2026)
+
+**Objective.** Let the HR lead and Integration Manager see which roles the deal depends on, who could stand in, and what a UK employment lawyer must answer (D-32).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| HR lead role and a restricted People page; others get "not found" and no menu link, card or count | Verified | unit, integration and e2e tests |
+| Key roles proposed from documents with exact quotes checked by code; the HR lead approves, corrects or rejects | Verified with recorded AI answers | integration and e2e tests |
+| Gaps by code: Brij's CTO is a critical gap (leaves after nine months, no stand-in, six months of handover) | Verified | unit, integration and e2e tests |
+| Retention offers: one total for two or more roles, approved by the Portfolio Director | Verified | integration and e2e tests |
+| Six UK employment questions with official links; the plan can't be approved while one is open | Verified | integration and e2e tests |
+| Approved roles and offers become 100-day plan activities | Verified | integration and e2e tests |
+
+**Database.** One migration adds the tables `KeyRole`, `RetentionPackage` and `EmploymentCheck`, the HR lead role and the "HR and people" document setting.
+
+**Tests performed** (30 Dec 2026, development container): 452 unit, integration and security tests, 17 end-to-end tests, lint
+and type check all pass.
+
+**Known limitations.** Real AI accuracy is unmeasured. The employment questions are prompts for a lawyer, not legal advice, and the
+rules change during 2027, so the links need checking again. UK deals already in A2IK now need these questions answered before their
+plan can be approved. The Integration Manager must mark HR documents "HR and people" for the HR lead to read them. Acquired
+leadership can't enter stand-ins; the HR lead records them. The total cost of an approved offer shows on the plan.
+
 ## Deal board, part 2: named owners (30 Dec 2026)
 
 **Objective.** Name the person responsible for each plan activity and Day 1 item, and let functional leads keep their own work up to date (D-31).

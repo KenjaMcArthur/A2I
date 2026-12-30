@@ -15,6 +15,7 @@ import { editActivity, generateActivities } from "@/modules/planning/plan";
 import { getReadiness, startReadinessChecklist, updateReadinessItem } from "@/modules/planning/readiness";
 import { changeCompletionDate, decideDateChange, getDateChangePreview, recordStage } from "@/modules/planning/stages";
 import { AccessDeniedError } from "@/security/access";
+import { recordAnswer, startEmploymentChecks } from "@/modules/people/checks";
 import { resetDatabase } from "../support/fixtures";
 
 const docs = path.join(process.cwd(), "test-data/project-atlas");
@@ -143,6 +144,13 @@ describe("approval gates, risk acceptance and plan approval", () => {
     for (const item of await db.readinessItem.findMany({ where: { acquisitionId, critical: true } })) {
       await updateReadinessItem(users.im.id, acquisitionId, item.id, { status: "NOT_APPLICABLE", ownerRole: item.ownerRole, dueDay: item.dueDay, evidence: null, contingency: null, escalation: null, statusReason: "Test" });
     }
+    // This is a UK deal, so every employment check also needs a specialist's answer (D-32).
+    expect((await getGates(users.pd.id, acquisitionId)).gates[0].problems).toEqual(["The employment checks aren't finished. The HR lead has the details."]);
+    await startEmploymentChecks(users.im.id, acquisitionId);
+    for (const c of await db.employmentCheck.findMany({ where: { acquisitionId } })) {
+      await recordAnswer(users.im.id, acquisitionId, c.id, { answer: "Test answer", answeredBy: "Fictional Law LLP", answeredOn: new Date("2026-12-01") });
+    }
+    expect((await getGates(users.pd.id, acquisitionId)).gates[0].passed).toBe(true);
     // Gate 2: removing the mitigation activity leaves the risk unhandled until the PD accepts it.
     const mitigation = await db.activity.findFirstOrThrow({ where: { sourceId: risk.id } });
     await db.activity.update({ where: { id: mitigation.id }, data: { removed: true } });

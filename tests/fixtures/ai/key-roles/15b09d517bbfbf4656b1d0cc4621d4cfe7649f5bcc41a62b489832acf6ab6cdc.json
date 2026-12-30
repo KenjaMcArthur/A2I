@@ -1,0 +1,54 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/19-hr-overview.docx. Prompt propose-key-roles.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "roles": [
+      {
+        "title": "Senior engineers",
+        "workstream": "WS08",
+        "holderName": null,
+        "vacant": false,
+        "critical": false,
+        "why": "Turnover in product and engineering is higher than in the rest of the company.",
+        "noticeMonths": 1,
+        "standIn": null,
+        "leavesAfterMonths": null,
+        "handoverMonths": null,
+        "retention": "NONE",
+        "evidence": [
+          {
+            "section": 5,
+            "quote": "Notice periods are three months for the founders and one month for all other staff, including senior engineers."
+          },
+          {
+            "section": 4,
+            "quote": "There are no retention agreements for key employees."
+          },
+          {
+            "section": 3,
+            "quote": "Voluntary turnover in the 12 months to 30 November 2026 was 14% across the Company and 21% in product and engineering."
+          }
+        ]
+      },
+      {
+        "title": "Head of product",
+        "workstream": "WS08",
+        "holderName": null,
+        "vacant": true,
+        "critical": false,
+        "why": "One of three vacant roles.",
+        "noticeMonths": null,
+        "standIn": null,
+        "leavesAfterMonths": null,
+        "handoverMonths": null,
+        "retention": "UNKNOWN",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Three roles are vacant: head of product, senior cloud engineer and support team leader."
+          }
+        ]
+      }
+    ]
+  }
+}

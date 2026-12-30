@@ -13,7 +13,8 @@ describe("stage permissions", () => {
   it("gives each role the documents it may see at each stage", () => {
     const before = stagesReached("LOI");
     const after = stagesReached("SPA_SIGNED");
-    expect(visibleConfidentiality("INTEGRATION_MANAGER", before)).toEqual(["RESTRICTED", "CONTROLLED", "SHARED"]);
+    expect(visibleConfidentiality("INTEGRATION_MANAGER", before)).toEqual(["RESTRICTED", "CONTROLLED", "PEOPLE", "SHARED"]);
+    for (const stage of [before, after]) expect(visibleConfidentiality("HR_LEAD", stage)).toEqual(["PEOPLE", "SHARED"]);
     expect(visibleConfidentiality("FUNCTIONAL_LEAD", before)).toEqual(["SHARED"]);
     expect(visibleConfidentiality("FUNCTIONAL_LEAD", after)).toEqual(["CONTROLLED", "SHARED"]);
     expect(visibleConfidentiality("ACQUIRED_LEADERSHIP", stagesReached("COMPLETED"))).toEqual(["SHARED"]);

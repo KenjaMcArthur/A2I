@@ -1,0 +1,50 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/14-management-interviews.docx. Prompt propose-key-roles.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "roles": [
+      {
+        "title": "Chief Executive Officer",
+        "workstream": "WS05",
+        "holderName": null,
+        "vacant": false,
+        "critical": true,
+        "why": "Looks after the ten largest customers personally.",
+        "noticeMonths": null,
+        "standIn": null,
+        "leavesAfterMonths": null,
+        "handoverMonths": null,
+        "retention": "UNKNOWN",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "I speak to all ten of them myself, and they would call me before anyone else."
+          }
+        ]
+      },
+      {
+        "title": "Chief Technology Officer",
+        "workstream": "WS08",
+        "holderName": null,
+        "vacant": false,
+        "critical": true,
+        "why": "The only person who can run the synchronisation engine today.",
+        "noticeMonths": null,
+        "standIn": null,
+        "leavesAfterMonths": 9,
+        "handoverMonths": 6,
+        "retention": "UNKNOWN",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "I expect to leave about nine months after completion."
+          },
+          {
+            "section": 3,
+            "quote": "nobody could today. Samira Holt could learn it, but we would need at least six months working side by side."
+          }
+        ]
+      }
+    ]
+  }
+}

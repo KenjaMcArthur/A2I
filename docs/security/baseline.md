@@ -18,6 +18,7 @@ Scope: a local proof of concept holding synthetic data only. Status per rule as 
 | 11 | Sign-in: scrypt password hashes; session tokens random (256-bit) and stored only as SHA-256 hashes; httpOnly, SameSite=Lax cookie (Secure in production); 8-hour sessions; lockout after 5 failures; one message for unknown email and wrong password; sign-in events audited | Verified (tests) |
 | 12 | Every page, server action and download checks the session close to the data (`getCurrentUser`) | Implemented; covered by e2e for pages and the deck download |
 | 13 | Deck export reads approved facts only and is audited | Verified (tests) |
+| 14 | People records (key roles, retention, employment checks) open only to the HR lead, Integration Manager and Portfolio Director; hidden from cards, counts, the decision register and Ask A2IK for everyone else; no individual pay is stored | Verified (tests) |
 
 **Known gaps:** no password reset, no user management screen, no multi-factor sign-in; demo users share one
 local password from `.env`. ExcelJS dependency advisories are accepted for local use (see decisions).

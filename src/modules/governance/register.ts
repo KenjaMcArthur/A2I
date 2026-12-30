@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { requireAcquisitionAccess } from "@/security/access";
+import { PEOPLE_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { RECORD_TYPES, type RecordType } from "@/modules/collaboration/records";
 
 /**
@@ -17,6 +17,9 @@ const OTHER_DECISIONS = new Set([
   "deal.stage_recorded",
   "envelope.contingency_set",
   "acquisition.completion_date_set",
+  "key_role.updated",
+  "employment_check.answer_recorded",
+  "employment_check.reopened",
 ]);
 
 /** Which kind of decision an audit action is, or null for routine activity (uploads, sign-ins, proposals). */
@@ -72,13 +75,16 @@ const DECISION_FILTER = {
   ],
 };
 
+/** Records that live on the People page. Their decisions are left out for anyone who can't open it (D-32). */
+const PEOPLE_ENTITIES = ["KeyRole", "RetentionPackage", "EmploymentCheck"];
+
 export type DecisionRow = { id: string; at: Date; kind: DecisionKind; action: string; label: string; detail: string; who: string; whoId: string; entityType: string; entityId: string };
 
 /** Every decision on the acquisition, newest first, optionally filtered by kind and by who made it. */
 export async function getDecisionRegister(actorId: string, acquisitionId: string, filter: { kind?: string; who?: string } = {}) {
-  await requireAcquisitionAccess(actorId, acquisitionId);
+  const { role } = await requireAcquisitionAccess(actorId, acquisitionId);
   const events = await db.auditEvent.findMany({
-    where: { acquisitionId, ...DECISION_FILTER, ...(filter.who ? { actorId: filter.who } : {}) },
+    where: { acquisitionId, ...DECISION_FILTER, ...(PEOPLE_ROLES.includes(role) ? {} : { entityType: { notIn: PEOPLE_ENTITIES } }), ...(filter.who ? { actorId: filter.who } : {}) },
     include: { actor: { select: { id: true, name: true } } },
     orderBy: { createdAt: "desc" },
   });

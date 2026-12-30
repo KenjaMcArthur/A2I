@@ -9,6 +9,7 @@ import { getGates } from "@/modules/planning/gates";
 import { mayMove, possibleOwners } from "@/modules/planning/owners";
 import { pausedLabel } from "@/modules/planning/paused";
 import { isResolved } from "@/modules/planning/readiness";
+import { getPeopleWork } from "@/modules/people/queries";
 import {
   activityColumn,
   daysUntil,
@@ -46,7 +47,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
   const completion = acquisition.expectedCompletion;
   const dateOf = (day: number) => (completion ? dayToDate(completion, day) : null);
 
-  const [activities, readiness, questions, reviews, approvals, gates, people] = await Promise.all([
+  const [activities, readiness, questions, reviews, approvals, gates, people, peopleWork] = await Promise.all([
     db.activity.findMany({ where: { acquisitionId, removed: false }, include: { owner: { select: { name: true } } } }),
     db.readinessItem.findMany({ where: { acquisitionId }, include: { owner: { select: { name: true } } } }),
     db.ddQuestion.findMany({ where: { acquisitionId }, select: { workstream: true, status: true, priority: true, dueDate: true, owner: { select: { id: true, name: true } } } }),
@@ -54,6 +55,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
     approvalCards(acquisitionId, role, levels),
     getGates(userId, acquisitionId),
     canAssign ? possibleOwners(acquisitionId) : [],
+    getPeopleWork(userId, acquisitionId),
   ]);
   const cards: BoardCard[] = [];
 
@@ -147,6 +149,33 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
     }),
   );
   cards.push(...reviewCards.filter((c) => c !== null), ...approvals);
+
+  // People work (D-32) becomes a card only for those who can open the People page.
+  if (peopleWork) {
+    const page = `/acquisitions/${acquisitionId}/people`;
+    const { roles, offers, checks } = peopleWork;
+    const hr = peopleWork.hasHrLead ? "HR lead" : "Integration Manager";
+    const people = { ...base, workstream: "WS04", kind: "people" as const };
+    if (roles) cards.push({ ...people, key: "approve-key-roles", title: `${roles} key ${roles === 1 ? "role" : "roles"} to decide`, column: "NEEDS_APPROVAL", owners: [hr], mine: peopleWork.canEdit, count: roles, href: page });
+    if (offers) cards.push({ ...people, key: "approve-retention", title: `${offers} retention ${offers === 1 ? "offer" : "offers"} to decide`, column: "NEEDS_APPROVAL", owners: [PD_LABEL], mine: peopleWork.canApproveRetention, count: offers, href: `${page}?tab=retention` });
+    if (checks.length) {
+      const open = checks.filter((c) => !c.answer);
+      const due = open.length ? dateOf(Math.min(...open.map((c) => c.dueDay))) : null;
+      cards.push({
+        ...people,
+        key: "employment-checks",
+        title: "Employment checks",
+        detail: `${checks.length - open.length} of ${checks.length} answered`,
+        column: open.length === 0 ? "DONE" : open.length === checks.length ? "TODO" : "IN_PROGRESS",
+        owners: [...new Set(open.flatMap((c) => (c.owner ? [c.owner.name] : [])))].sort(),
+        mine: open.some((c) => c.ownerId === userId),
+        critical: open.length > 0,
+        overdue: late(due),
+        due,
+        href: `${page}?tab=checks`,
+      });
+    }
+  }
 
   if (gates.readyForApproval && !gates.approved) {
     cards.push({

@@ -4,6 +4,7 @@ import { EDITOR_ROLES, requireAcquisitionAccess, requireAcquisitionAccessWithLev
 import { dayToDate, endDay } from "@/modules/planning/dependencies";
 import { isResolved } from "@/modules/planning/readiness";
 import { NEEDS_RELEASE, stagesReached, visibleConfidentiality } from "@/security/stage-permissions";
+import { getPeopleActions } from "@/modules/people/queries";
 import { findRecord, recordHref, RECORD_TYPES, type RecordSummary, type RecordType } from "./records";
 
 /**
@@ -20,7 +21,7 @@ export class CollaborationError extends Error {
 
 const MAX_BODY = 2000;
 /** Viewers read; everyone else on the team can comment and ask for reviews. */
-const CAN_COLLABORATE: AcquisitionRole[] = ["INTEGRATION_MANAGER", "PORTFOLIO_DIRECTOR", "MA_TEAM", "FUNCTIONAL_LEAD", "ACQUIRED_LEADERSHIP"];
+const CAN_COLLABORATE: AcquisitionRole[] = ["INTEGRATION_MANAGER", "PORTFOLIO_DIRECTOR", "MA_TEAM", "FUNCTIONAL_LEAD", "ACQUIRED_LEADERSHIP", "HR_LEAD"];
 
 async function visibleRecord(actorId: string, acquisitionId: string, type: RecordType, id: string) {
   const access = await requireAcquisitionAccessWithLevels(actorId, acquisitionId);
@@ -234,6 +235,7 @@ export async function getMyActions(userId: string): Promise<MyAction[]> {
   }
 
   for (const m of memberships) {
+    actions.push(...(await getPeopleActions(userId, m.id)).map((a) => ({ ...a, acquisition: acquisitions.get(m.id) ?? "" })));
     if (EDITOR_ROLES.includes(m.role)) {
       const facts = await db.fact.count({ where: { acquisitionId: m.id, status: "PROPOSED" } });
       if (facts > 0) actions.push({ key: `facts-${m.id}`, text: `${facts} ${facts === 1 ? "fact waits" : "facts wait"} for review`, href: `/acquisitions/${m.id}/documents`, acquisition: acquisitions.get(m.id) ?? "" });
