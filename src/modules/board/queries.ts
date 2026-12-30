@@ -6,6 +6,7 @@ import { findRecord, recordHref, recordTypeOfEntity } from "@/modules/collaborat
 import { envelopeApprovalStatus, envelopeProblems } from "@/modules/growth/economics";
 import { dayToDate, endDay } from "@/modules/planning/dependencies";
 import { getGates } from "@/modules/planning/gates";
+import { mayMove, possibleOwners } from "@/modules/planning/owners";
 import { pausedLabel } from "@/modules/planning/paused";
 import { isResolved } from "@/modules/planning/readiness";
 import {
@@ -28,24 +29,31 @@ import {
 const PD_ONLY: AcquisitionRole[] = ["PORTFOLIO_DIRECTOR"];
 const PD_LABEL = "Portfolio Director";
 const EDITORS_LABEL = "Integration Manager or Portfolio Director";
-const base = { detail: null, workstream: null, owners: [], mine: false, critical: false, blocked: false, overdue: false, due: null, count: 1, move: null } satisfies Partial<BoardCard>;
+const base = { detail: null, workstream: null, owners: [], mine: false, critical: false, blocked: false, overdue: false, due: null, count: 1, move: null, assign: null } satisfies Partial<BoardCard>;
+
+/** The named person first, then the job role, without saying the same thing twice. */
+function ownerNames(r: { owner: { name: string } | null; ownerRole: string | null }): string[] {
+  return [...new Set([r.owner?.name, r.ownerRole].filter((x) => x != null && x !== ""))] as string[];
+}
 
 export async function getBoard(userId: string, acquisitionId: string, today: Date) {
   const { acquisition, role, levels } = await requireAcquisitionAccessWithLevels(userId, acquisitionId);
   const paused = pausedLabel(acquisition.stage);
-  const canMove = EDITOR_ROLES.includes(role) && !paused;
+  const canAssign = EDITOR_ROLES.includes(role) && !paused;
+  const canMove = (ownerId: string | null) => !paused && mayMove(role, userId, ownerId);
   // Nothing is late while a deal is paused or closed.
   const late = (due: Date | null) => !paused && isPast(due, today);
   const completion = acquisition.expectedCompletion;
   const dateOf = (day: number) => (completion ? dayToDate(completion, day) : null);
 
-  const [activities, readiness, questions, reviews, approvals, gates] = await Promise.all([
-    db.activity.findMany({ where: { acquisitionId, removed: false } }),
-    db.readinessItem.findMany({ where: { acquisitionId } }),
+  const [activities, readiness, questions, reviews, approvals, gates, people] = await Promise.all([
+    db.activity.findMany({ where: { acquisitionId, removed: false }, include: { owner: { select: { name: true } } } }),
+    db.readinessItem.findMany({ where: { acquisitionId }, include: { owner: { select: { name: true } } } }),
     db.ddQuestion.findMany({ where: { acquisitionId }, select: { workstream: true, status: true, priority: true, dueDate: true, owner: { select: { id: true, name: true } } } }),
     db.reviewRequest.findMany({ where: { acquisitionId }, include: { assignee: { select: { name: true } } } }),
     approvalCards(acquisitionId, role, levels),
     getGates(userId, acquisitionId),
+    canAssign ? possibleOwners(acquisitionId) : [],
   ]);
   const cards: BoardCard[] = [];
 
@@ -60,13 +68,15 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
       detail: a.progress === "BLOCKED" ? `${a.ref} · Blocked: ${a.progressNote}` : a.ref,
       column,
       workstream: a.workstream,
-      owners: a.ownerRole ? [a.ownerRole] : [],
+      owners: ownerNames(a),
+      mine: a.ownerId === userId,
       critical: a.priority === "CRITICAL",
       blocked: a.progress === "BLOCKED",
       overdue: column !== "DONE" && late(due),
       due,
       href: recordHref(acquisitionId, "activity", a.id),
-      move: canMove ? { type: "activity", id: a.id, current: a.progress } : null,
+      move: canMove(a.ownerId) ? { type: "activity", id: a.id, current: a.progress } : null,
+      assign: canAssign ? { type: "activity", id: a.id, ownerId: a.ownerId } : null,
     });
   }
 
@@ -80,13 +90,15 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
       title: r.title,
       detail: r.status === "BLOCKED" && r.statusReason ? `Blocked: ${r.statusReason}` : r.category,
       column,
-      owners: r.ownerRole ? [r.ownerRole] : [],
+      owners: ownerNames(r),
+      mine: r.ownerId === userId,
       critical: r.critical,
       blocked: r.status === "BLOCKED",
       overdue: column !== "DONE" && late(due),
       due,
       href: `/acquisitions/${acquisitionId}/integration?tab=day-1`,
-      move: canMove ? { type: "readiness", id: r.id, current: r.status } : null,
+      move: canMove(r.ownerId) ? { type: "readiness", id: r.id, current: r.status } : null,
+      assign: canAssign ? { type: "readiness", id: r.id, ownerId: r.ownerId } : null,
     });
   }
 
@@ -153,6 +165,8 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
   return {
     role,
     paused,
+    /** Who can be named as an owner. Empty for people who may not name one. */
+    people,
     cards,
     summary: {
       ...summariseCards(cards),

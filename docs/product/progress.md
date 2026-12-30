@@ -14,6 +14,26 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Deal board, part 2: named owners (30 Dec 2026)
+
+**Objective.** Name the person responsible for each plan activity and Day 1 item, and let functional leads keep their own work up to date (D-31).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Integration Managers and Portfolio Directors name a team member on an activity or Day 1 item; audited | Verified | integration and e2e tests |
+| Functional leads move cards assigned to them, and no others | Verified | unit, integration and e2e tests |
+| My actions lists assigned work until it is done; "Only mine" covers it on the board | Verified | integration and e2e tests |
+| Someone who leaves the deal, or becomes a viewer, stops being the owner | Verified | integration test |
+
+**Database.** One migration links the owner on `Activity` to a user and adds an owner to `ReadinessItem`.
+
+**Tests performed** (30 Dec 2026, development container): 422 unit, integration and security tests, 16 end-to-end tests, lint
+and type check all pass. Also on Kenja's PC the same day: 422 and 16, all passed.
+
+**Known limitations.** The job role stays a separate typed field: it is what the Portfolio Director approves and what the deck shows.
+Assigning work sends no notification; it appears in My actions. M&A team members and acquired leadership can own work, but an
+Integration Manager or Portfolio Director moves it for them.
+
 ## Deal board, part 1: summary and board (30 Dec 2026)
 
 **Objective.** Show the whole deal in one place: a summary for Portfolio Directors and a four-column board for the people doing the work (D-31, new scope beyond PRD v1.2).
@@ -31,8 +51,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 **Tests performed** (30 Dec 2026, development container): 417 unit, integration and security tests, 16 end-to-end tests, lint
 and type check all pass. Also on Kenja's PC the same day: 417 and 16, all passed.
 
-**Known limitations.** Owners of activities and Day 1 items are typed text until part 2, so "Only mine" covers due diligence questions,
-reviews and decisions. The page updates when it loads or a card moves, not live. Day 1 items have no workstream, so they are not in
+**Known limitations.** The page updates when it loads or a card moves, not live. Day 1 items have no workstream, so they are not in
 the workstream table. The investment envelope is listed for approval only once every activity has an effort estimate.
 
 ## Documents page layout (29 Dec 2026)
