@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import type { AcquisitionRole, Confidentiality } from "@/generated/prisma/enums";
 import { EDITOR_ROLES, requireAcquisitionAccess, requireAcquisitionAccessWithLevels } from "@/security/access";
+import { dayToDate, endDay } from "@/modules/planning/dependencies";
+import { isResolved } from "@/modules/planning/readiness";
 import { NEEDS_RELEASE, stagesReached, visibleConfidentiality } from "@/security/stage-permissions";
 import { findRecord, recordHref, RECORD_TYPES, type RecordSummary, type RecordType } from "./records";
 
@@ -181,7 +183,7 @@ export async function markAllNotificationsRead(userId: string) {
 export type MyAction = { key: string; text: string; href: string; acquisition: string; due?: Date | null };
 
 /**
- * The person's own to-do list across acquisitions: reviews they were asked for, facts waiting for an editor,
+ * The person's own to-do list across acquisitions: reviews they were asked for, work assigned to them, facts waiting for an editor,
  * and approvals only a Portfolio Director can give.
  */
 export async function getMyActions(userId: string): Promise<MyAction[]> {
@@ -190,7 +192,7 @@ export async function getMyActions(userId: string): Promise<MyAction[]> {
   // An abandoned or archived deal asks nothing more of anyone, so its leftover proposals aren't listed.
   const live = await db.acquisition.findMany({
     where: { id: { in: open.map((m) => m.id) }, stage: { notIn: ["ABANDONED", "ARCHIVED"] } },
-    select: { id: true, codeName: true },
+    select: { id: true, codeName: true, stage: true, expectedCompletion: true },
   });
   const acquisitions = new Map(live.map((a) => [a.id, a.codeName]));
   const memberships = open.filter((m) => acquisitions.has(m.id));
@@ -211,6 +213,23 @@ export async function getMyActions(userId: string): Promise<MyAction[]> {
       href: recordHref(r.acquisitionId, type, r.entityId),
       acquisition: acquisitions.get(r.acquisitionId) ?? "",
       due: r.dueOn,
+    });
+  }
+
+  // Plan activities and Day 1 items assigned to this person (deal board, D-31): one line per deal, linking to them.
+  for (const a of live.filter((x) => x.stage !== "ON_HOLD")) {
+    const [activities, items] = await Promise.all([
+      db.activity.findMany({ where: { acquisitionId: a.id, ownerId: userId, removed: false, progress: { not: "DONE" } }, select: { id: true, startDay: true, durationDays: true } }),
+      db.readinessItem.findMany({ where: { acquisitionId: a.id, ownerId: userId } }),
+    ]);
+    const days = [...activities.map(endDay), ...items.filter((i) => !isResolved(i)).map((i) => i.dueDay)];
+    if (days.length === 0) continue;
+    actions.push({
+      key: `assigned-${a.id}`,
+      text: `Finish ${days.length} ${days.length === 1 ? "piece" : "pieces"} of work assigned to you`,
+      href: `/acquisitions/${a.id}?view=board&mine=1`,
+      acquisition: a.codeName,
+      due: a.expectedCompletion ? dayToDate(a.expectedCompletion, Math.min(...days)) : null,
     });
   }
 

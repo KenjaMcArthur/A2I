@@ -46,6 +46,8 @@ model User {
   reviewsAsked    ReviewRequest[]     @relation("ReviewRequestedBy")
   reviewsAssigned ReviewRequest[]     @relation("ReviewAssignee")
   notifications   Notification[]
+  activitiesOwned Activity[]          @relation("ActivityOwner")
+  readinessOwned  ReadinessItem[]     @relation("ReadinessOwner")
 }
 
 /// A signed-in browser. The cookie holds a random token; only its SHA-256 hash is stored here,
@@ -500,7 +502,9 @@ model Activity {
   priority              DdPriority
   mandatory             Boolean              @default(false)
   ownerRole             String?
+  /// The team member responsible (deal board, D-31). Like progress, not part of the plan approval.
   ownerId               String?
+  owner                 User?                @relation("ActivityOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   effortDays            Int?
   costGbp               Int?
   successCriteria       String
@@ -615,6 +619,9 @@ model ReadinessItem {
   title         String
   critical      Boolean         @default(false)
   ownerRole     String?
+  /// The team member responsible (deal board, D-31).
+  ownerId       String?
+  owner         User?           @relation("ReadinessOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   /// Deadline as days from completion (usually before Day 1, so negative or 0).
   dueDay        Int
   status        ReadinessStatus @default(UNKNOWN)

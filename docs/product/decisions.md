@@ -102,6 +102,8 @@ Full reasoning: [A2IK foundation plan and milestone 1](https://claude.ai/artifac
 | 2026-12-30 | D-31 part 1: activity progress is kept out of the plan approval fingerprint, so recording progress never makes an approved plan out of date. |
 | 2026-12-30 | D-31 part 1: approvals can't be moved on the board, only opened. Moving uses a "Move" form, not drag and drop (keyboard friendly, no new package). |
 | 2026-12-30 | D-31 part 1: records a person can't see are left out of cards and counts. Nothing counts as overdue, and nothing can be moved, while a deal is on hold, abandoned or archived. |
+| 2026-12-30 | D-31 part 2: the named person sits beside the typed job role and does not replace it. The role is what the Portfolio Director approves; the person can change without a new approval. |
+| 2026-12-30 | D-31 part 2: who may move a card is one function (`mayMove` in `src/modules/planning/owners.ts`). Functional leads move only what is assigned to them. Viewers, and people whose access has not been released, can't be named as owners. |
 | 2026-12-30 | D-32 part 1: "Open in PowerPoint" works because A2IK runs on Kenja's own PC: the server saves a new file and asks Windows to open it. The alternative, Microsoft's online link (Graph API), was rejected: it needs a Microsoft app registration and sends deal content to the cloud. |
 | 2026-12-30 | D-32 part 1: decks are saved in "A2IK decks" in the user's folder unless `A2IK_DECK_FOLDER` says otherwise, so they aren't copied to OneDrive by accident. |
 | 2026-12-30 | D-32 part 1: one new table, `DeckCopy`, keeps the words and figures of each PowerPoint copy sent. Comparing with a freshly built deck was rejected, because the records may have changed since. The returned file itself is never stored. |

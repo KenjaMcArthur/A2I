@@ -266,7 +266,7 @@ function ActivityList({ v, id, canEdit, isPd }: { v: IntegrationView; id: string
                 {a.workstream} {a.workstreamName} · {phaseLabel(a.phase)} · {dayLabel(a.startDay)} to {dayLabel(a.endDay)} ({a.durationDays} day{a.durationDays === 1 ? "" : "s"})
                 {a.startDate && <> · {fmt(a.startDate)} to {fmt(a.endDate)}</>}
               </p>
-              <p>Owner: {a.ownerRole ?? "not set"}{a.effortDays !== null && <> · Effort {a.effortDays} person-days</>}{a.costGbp !== null && <> · Cost £{a.costGbp.toLocaleString("en-GB")}</>}</p>
+              <p>Owner: {[a.owner?.name, a.ownerRole].filter(Boolean).join(", ") || "not set"}{a.effortDays !== null && <> · Effort {a.effortDays} person-days</>}{a.costGbp !== null && <> · Cost £{a.costGbp.toLocaleString("en-GB")}</>}</p>
               {a.description && <p>{a.description}</p>}
               <p>Done when: {a.successCriteria}</p>
               {a.origin === "GENERATED" && (
@@ -504,7 +504,7 @@ function ReadinessTab({ r, id, canEdit }: { r: Readiness; id: string; canEdit: b
                   {i.critical && <Badge tone={i.resolved ? "teal" : "critical"}>Critical</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Owner: {i.ownerRole ?? "not set"} · Due {dayLabel(i.dueDay)} · Escalation: {i.escalation ?? "not set"}
+                  Owner: {[i.owner?.name, i.ownerRole].filter(Boolean).join(", ") || "not set"} · Due {dayLabel(i.dueDay)} · Escalation: {i.escalation ?? "not set"}
                 </p>
                 {i.evidence && <p className="mt-1 text-sm text-ink-muted">Evidence: {i.evidence}</p>}
                 {i.contingency && <p className="mt-1 text-sm text-ink-muted">Contingency: {i.contingency}</p>}

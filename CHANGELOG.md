@@ -6,6 +6,12 @@
 - **Check a returned deck:** choose a PowerPoint file someone edited and A2IK lists every changed word, figure and slide. It takes nothing in.
 - **A reference on every deck:** the footer now carries a short code, so A2IK can tell which copy came back.
 
+## Deal board, part 2 (30 Dec 2026)
+
+- **Named owners:** Integration Managers and Portfolio Directors can assign a plan activity or Day 1 item to a team member from its card.
+- **Functional leads:** can move the cards assigned to them, and no others.
+- **My actions:** shows the work assigned to you, with a link to it on the board.
+
 ## Deal board, part 1 (30 Dec 2026)
 
 - **Summary:** Portfolio Directors open a deal on how close it is to Day 1, what needs their decision, what is in trouble and progress by workstream.

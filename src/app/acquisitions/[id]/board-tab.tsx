@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { workstreamName } from "@/modules/assessment/library";
 import { CARD_KINDS, COLUMNS, filterCards, sortCards, type BoardCard, type BoardFilter } from "@/modules/board/columns";
 import type { Board } from "@/modules/board/queries";
-import { MoveCard } from "./move-card";
+import { AssignCard, MoveCard } from "./move-card";
 
 /** The Board tab (decision D-31): all the deal's work in four columns, with filters kept in the page address. */
 const SHOWN = 6;
@@ -72,12 +72,12 @@ export function BoardTab({ board, acquisitionId, filter }: { board: Board; acqui
               {own.length === 0 ? (
                 <p className="px-1 py-3 text-sm text-ink-muted">Nothing here.</p>
               ) : (
-                <CardList cards={own.slice(0, SHOWN)} acquisitionId={acquisitionId} label={col.label} />
+                <CardList cards={own.slice(0, SHOWN)} people={board.people} acquisitionId={acquisitionId} label={col.label} />
               )}
               {own.length > SHOWN && (
                 <details className="mt-3">
                   <summary className="cursor-pointer px-1 text-sm text-teal-700">Show {own.length - SHOWN} more</summary>
-                  <CardList cards={own.slice(SHOWN)} acquisitionId={acquisitionId} label={`More in ${col.label}`} />
+                  <CardList cards={own.slice(SHOWN)} people={board.people} acquisitionId={acquisitionId} label={`More in ${col.label}`} />
                 </details>
               )}
             </section>
@@ -88,7 +88,7 @@ export function BoardTab({ board, acquisitionId, filter }: { board: Board; acqui
   );
 }
 
-function CardList({ cards, acquisitionId, label }: { cards: BoardCard[]; acquisitionId: string; label: string }) {
+function CardList({ cards, people, acquisitionId, label }: { cards: BoardCard[]; people: Board["people"]; acquisitionId: string; label: string }) {
   return (
     <ul className="mt-3 space-y-3" aria-label={label}>
       {cards.map((c) => (
@@ -102,6 +102,7 @@ function CardList({ cards, acquisitionId, label }: { cards: BoardCard[]; acquisi
             {c.due && ` · ${dateFmt.format(c.due)}`}
           </p>
           {c.move && <MoveCard key={c.move.current} acquisitionId={acquisitionId} title={c.title} move={c.move} />}
+          {c.assign && <AssignCard key={`owner-${c.assign.ownerId}`} acquisitionId={acquisitionId} title={c.title} assign={c.assign} people={people} />}
         </li>
       ))}
     </ul>
