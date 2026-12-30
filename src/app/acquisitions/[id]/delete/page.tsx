@@ -7,6 +7,7 @@ import { AccessDeniedError } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
 import { getDeletionSummary } from "@/modules/acquisitions/service";
 import { loadAcquisitionForPage } from "../data";
+import { DeletionBlocked } from "../retention/deletion-blocked";
 import { DeleteForm } from "./delete-form";
 
 export default function DeletePage({ params }: PageProps<"/acquisitions/[id]/delete">) {
@@ -49,8 +50,14 @@ async function Delete({ params }: { params: Promise<{ id: string }> }) {
           <p className="mt-3 text-sm text-ink-muted">
             Decks are made on request and never stored, so there are none to delete. The audit trail keeps a record of who deleted it and when.
           </p>
+          {/* Backups made before today still hold the deal until they are removed. */}
+          <p className="mt-2 text-sm text-ink-muted">Backups made earlier still hold it, encrypted, until they are removed as set under Settings.</p>
           <div className="mt-5">
-            <DeleteForm acquisitionId={id} codeName={acquisition.codeName} />
+            {acquisition.deletionLockReason ? (
+              <DeletionBlocked acquisitionId={id} reason={acquisition.deletionLockReason} />
+            ) : (
+              <DeleteForm acquisitionId={id} codeName={acquisition.codeName} />
+            )}
           </div>
           <Link href={`/acquisitions/${id}`} className="mt-4 inline-block text-sm text-teal-700 underline">
             Cancel and go back
