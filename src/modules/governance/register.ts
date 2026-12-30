@@ -17,6 +17,7 @@ const OTHER_DECISIONS = new Set([
   "deal.stage_recorded",
   "envelope.contingency_set",
   "acquisition.completion_date_set",
+  "document.deleted",
   "key_role.updated",
   "employment_check.answer_recorded",
   "employment_check.reopened",

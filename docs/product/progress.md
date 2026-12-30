@@ -29,13 +29,35 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 **Database.** One migration adds the tables `KeyRole`, `RetentionPackage` and `EmploymentCheck`, the HR lead role and the "HR and people" document setting.
 
-**Tests performed** (30 Dec 2026, development container): 471 unit, integration and security tests, 18 end-to-end tests, lint
-and type check all pass. Also on Kenja's PC the same day: 471 and 18, all passed.
+**Tests performed** (30 Dec 2026, development container): 485 unit, integration and security tests, 19 end-to-end tests, lint
+and type check all pass, together with the safe storage work. Deleting a document now also removes key roles that rest on it alone.
 
 **Known limitations.** Real AI accuracy is unmeasured. The employment questions are prompts for a lawyer, not legal advice, and the
 rules change during 2027, so the links need checking again. UK deals already in A2IK now need these questions answered before their
 plan can be approved. The Integration Manager must mark HR documents "HR and people" for the HR lead to read them. Acquired
 leadership can't enter stand-ins; the HR lead records them. The total cost of an approved offer shows on the plan.
+
+## Safe storage, part 1: lock and record (30 Dec 2026)
+
+**Objective.** Keep deal documents locked on the PC and know who opened them (D-33).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Every stored file is encrypted; a file changed by one byte, or the wrong key, is refused | Verified | unit and integration tests |
+| Files stored earlier are encrypted when A2IK starts, each checked before the readable copy goes | Verified | integration test |
+| A missing key is reported and never silently replaced | Verified | integration test |
+| Open the original, by role and deal stage; every opening is logged | Verified | integration and e2e tests |
+| Access log for Integration Managers and Portfolio Directors | Verified | integration and e2e tests |
+| Delete one document after a warning that lists what rests on it | Verified | integration and e2e tests |
+| The database gets its own password | Verified | unit test, and by hand against a throwaway database |
+
+**Tests performed** (30 Dec 2026, development container): 453 unit, integration and security tests, 18 end-to-end tests, lint and
+type check all pass.
+
+**Known limitations.** The page text and facts in the database are not encrypted by A2IK; Windows device encryption covers them.
+Someone signed in to the same Windows account can read both the key and the files. A stored file's name is a fingerprint of its
+contents, so someone who already has a document could tell that it is stored. There is no backup until part 2. This doesn't make
+A2IK ready for real deal documents.
 
 ## Canva file, part 2 of the PowerPoint and Canva link (30 Dec 2026)
 
@@ -48,7 +70,7 @@ leadership can't enter stand-ins; the HR lead records them. The total cost of an
 | The file imports well into Canva | Not measured | needs a trial import by Kenja |
 
 **Tests performed** (30 Dec 2026, development container): 441 unit, integration and security tests, 17 end-to-end tests, lint and
-type check all pass.
+type check all pass. Also on Kenja's PC the same day: 441 and 17, all passed, and the file opened in PowerPoint without a repair message.
 
 **Known limitations.** Canva may change fonts, tables or spacing; the trial import shows what survives. A direct link to Canva
 is not built and waits for that trial.

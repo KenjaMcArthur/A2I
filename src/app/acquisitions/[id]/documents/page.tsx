@@ -125,6 +125,12 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                 and proposes facts, with the exact quote they came from, for you to approve.
               </p>
             ) : (
+              <>
+              {canEdit && (
+                <Link href={`/acquisitions/${id}/documents/access`} className="text-sm text-teal-700 underline">
+                  See who opened which document
+                </Link>
+              )}
               <ul className="divide-y divide-line">
                 {documents.map((doc) => {
                   const version = doc.versions[0];
@@ -158,6 +164,17 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                           ) : (
                             <p className="mt-2 text-xs text-ink-muted">Who can see it: {CONFIDENTIALITY_LABELS[doc.confidentiality]}</p>
                           )}
+                          <p className="mt-2 flex gap-4 text-sm">
+                            {/* A plain link, not <Link>: Next.js would fetch a <Link> in advance, which would log an opening that never happened. */}
+                            <a className="text-teal-700 underline" href={`/acquisitions/${id}/documents/${version.id}/file`} target="_blank" rel="noopener" aria-label={`Open the original of ${doc.title}`}>
+                              Open original
+                            </a>
+                            {canEdit && (
+                              <Link className="text-critical underline" href={`/acquisitions/${id}/documents/${version.id}/delete`} aria-label={`Delete ${doc.title}`}>
+                                Delete
+                              </Link>
+                            )}
+                          </p>
                           {run?.status === "FAILED" && run.error && !isNoRecordedAnswer(run.error) && (
                             <p className="mt-1 text-xs text-critical">Last run failed: {run.error}</p>
                           )}
@@ -182,6 +199,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                   );
                 })}
               </ul>
+              </>
             )}
           </Card>
         </div>

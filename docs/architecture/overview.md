@@ -27,7 +27,7 @@ AuditEvent (append-only). See `prisma/schema.prisma`.
 ## Milestone 1: document to approved profile (schema v2)
 
 ```
-Upload PDF ─> DocumentVersion (sha256, file in ./storage) ─> DocumentChunk per page (text)
+Upload PDF ─> DocumentVersion (sha256, file encrypted in ./storage) ─> DocumentChunk per page (text)
                 │
 "Extract facts" ─> ExtractionRun (model, prompt version, catalogue version, tokens, cost)
                 │     src/ai: Claude returns facts {field, value, page, exact quote, source type}

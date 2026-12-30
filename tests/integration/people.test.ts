@@ -8,6 +8,8 @@ import { createAcquisition } from "@/modules/acquisitions/service";
 import { buildCorpus } from "@/modules/advisor/corpus";
 import { getBoard } from "@/modules/board/queries";
 import { getMyActions } from "@/modules/collaboration/service";
+import { deleteDocument, getDocumentDeletion } from "@/modules/documents/delete";
+import { openOriginal } from "@/modules/documents/originals";
 import { listDocuments, uploadDocument } from "@/modules/documents/service";
 import { getDecisionRegister } from "@/modules/governance/register";
 import { getGates } from "@/modules/planning/gates";
@@ -251,5 +253,34 @@ describe("who sees and changes People records", () => {
     await addKeyRole(hr, id, values({ why: "Zebra-marked reason" }), statement);
     await approveAll();
     expect(JSON.stringify(await buildCorpus(users.im.id, id))).not.toContain("Zebra");
+  });
+});
+
+describe("documents behind key roles", () => {
+  it("deleting a document removes the roles that rest on it alone, and an offer left with one role", async () => {
+    await read(ORG);
+    const talks = await upload(TALKS);
+    await proposeKeyRoles(hr, id, talks.id, ai);
+    await addKeyRole(hr, id, values(), statement);
+    await approveAll();
+    const roles = (await getPeople(hr, id)).roles;
+    const idOf = (title: string) => roles.find((r) => r.title === title)!.id;
+    await proposeRetention(hr, id, { title: "Leaders", terms: "t", totalCostGbp: 60_000, roleIds: [idOf("Chief Technology Officer"), idOf("Payroll lead")] });
+    // The CTO is quoted in both documents, so deleting one leaves the role and the offer.
+    await deleteDocument(users.im.id, id, talks.id, TALKS);
+    expect((await getPeople(hr, id)).packages).toHaveLength(1);
+    const org = (await db.documentVersion.findFirstOrThrow({ where: { acquisitionId: id } })).id;
+    const warned = (await getDocumentDeletion(users.im.id, id, org))!.groups.map((g) => [g.label, g.rows.length]);
+    expect(warned).toEqual([["Key roles", 3], ["Retention offers", 1]]);
+    await deleteDocument(users.im.id, id, org, ORG);
+    const left = await getPeople(hr, id);
+    expect(left.roles.map((r) => r.title)).toEqual(["Payroll lead"]);
+    expect(left.packages).toEqual([]);
+  });
+
+  it("an HR document's original opens for the HR lead and not for a functional lead", async () => {
+    const v = await upload(HR);
+    expect(await openOriginal(hr, id, v.id)).not.toBeNull();
+    expect(await openOriginal(users.lead.id, id, v.id)).toBeNull();
   });
 });
