@@ -13,7 +13,7 @@ import { addActivity, generateActivities } from "@/modules/planning/plan";
 import { changeCompletionDate } from "@/modules/planning/stages";
 import { parsePdfPages } from "@/modules/documents/parse";
 import { approveDeckVersion, exportDeck, exportPdf, exportWorkbook, getStudio } from "@/modules/presentation/service";
-import { setSlidesIncluded } from "@/modules/presentation/studio";
+import { setSlidesIncluded } from "@/modules/presentation/slide-edits";
 import { resetDatabase } from "../support/fixtures";
 
 /**

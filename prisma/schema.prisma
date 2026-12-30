@@ -112,6 +112,7 @@ model Acquisition {
   reviewRequests     ReviewRequest[]
   notifications      Notification[]
   deckSlideSettings  DeckSlideSetting[]
+  deckComments       DeckComment[]
   deckApprovals      DeckApproval[]
   deckCopies         DeckCopy[]
   deckTemplates      DeckTemplate[]
@@ -1060,10 +1061,36 @@ model DeckSlideSetting {
   slideNumber   Int
   customTitle   String?
   included      Boolean     @default(true)
+  /// Decision D-37 part 2. Words people wrote may hold "{Revenue, FY2025}", which shows the approved figure of that name.
+  takeaway      String?
+  notes         String? // the person's own speaker notes, above the locked list of sources
+  arrangement   String? // one of ARRANGEMENTS in draw-slide.ts; empty means the standard one
+  position      Int? // place in the deck once someone has reordered it; empty means the slide's own number
+  wordsById     String? // who last wrote words on this slide; updatedById also covers leaving a slide out
+  figuresSeen   Json? // the slide's figures when the words were written, to say "Check your wording" when one changes
   updatedById   String
   updatedAt     DateTime    @updatedAt
 
   @@unique([acquisitionId, slideNumber])
+}
+
+/// A commentary box someone added to a slide (decision D-37 part 2). The place is a share, from 0 to 1, of the slide's
+/// content area, so a box can never cover the title, the draft marker or the footer, in any theme.
+model DeckComment {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  slideNumber   Int
+  text          String      @default("")
+  x             Float
+  y             Float
+  w             Float
+  h             Float
+  updatedById   String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([acquisitionId, slideNumber])
 }
 
 /// The Portfolio Director approves a version of the deck. contentHash fingerprints exactly what the export would

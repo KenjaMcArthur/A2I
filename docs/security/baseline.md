@@ -30,6 +30,7 @@ Scope: a local proof of concept holding synthetic data only. Status per rule as 
 | 23 | People records (key roles, retention, employment checks, messages, changes and staff check-in totals) open only to the HR lead, Integration Manager and Portfolio Director; hidden from cards, counts, the decision register, Ask A2IK and slide 15 for everyone else; acquired leadership reads only messages shared with them after release; no individual pay is stored | Verified (tests) |
 | 24 | The investment case, its checks, review figures, decisions, slide 26 block and drift count open only to the Integration Manager, Portfolio Director and M&A team; hidden from cards and the decision register for everyone else, who read only targets they own; approval gate 8 gives no title, figure or count | Verified (tests) |
 | 25 | Uploaded slide templates are untrusted: read as data with size limits, macros and XML definitions refused, stored encrypted, open only to that deal's members; the template's own slides are never shown or exported | Verified (tests) |
+| 26 | What people write on slides can't change a record; words on slides 15 and 26 are shown, exported and logged only for roles that see all of those slides | Verified (tests) |
 
 **Known gaps:** no password reset, no user management screen, no multi-factor sign-in; demo users share one
 local password from `.env`. ExcelJS dependency advisories are accepted for local use (see decisions).

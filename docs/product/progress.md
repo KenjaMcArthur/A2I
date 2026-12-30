@@ -14,6 +14,37 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Presentation Studio, part 2: write and arrange slides in the app (30 Dec 2026)
+
+**Objective.** Write on the slides, arrange them and present them without leaving A2IK, while approved figures stay locked (D-37).
+Speaker notes, commentary boxes, reordering, layouts and presenting are new scope beyond PRD v1.2, approved by Kenja.
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Takeaway line, up to four movable commentary boxes and your own speaker notes, typed in the Studio | Verified | unit, integration and e2e tests |
+| Insert an approved figure; it follows its record | Verified | unit, integration and e2e tests |
+| Number check: a typed money amount or percentage that matches no approved figure on the slide blocks approval | Verified | unit and integration tests |
+| "Check your wording" when a figure changes after the words were written | Verified | unit and integration tests |
+| Reorder slides by dragging or with buttons; four ready-made layouts | Verified | integration and e2e tests |
+| Present full screen | Verified | e2e test |
+| No edit changes an approved record | Verified | integration test over every database table |
+| Every edit reaches PowerPoint, and "Check a returned deck" works after reordering | Verified | unit and integration tests |
+| Only Integration Managers and Portfolio Directors edit; every change is audited | Verified | integration tests |
+
+**Database.** One migration adds `DeckComment` and six columns to `DeckSlideSetting`.
+
+**Tests performed** (30 Dec 2026, development container): 676 unit, integration and security tests, 24 end-to-end tests, lint and
+type check all pass. The suites ran in parallel groups, each with its own database.
+
+**On Kenja's Windows PC** (commit d0f0517): 676 of 676 tests and 24 of 24 browser tests pass, with no re-runs. Three sample decks (Boardroom,
+and Facet with and without edits) open in PowerPoint with no repair message. The first run found a long table running into its footnote in
+Facet once a takeaway was added; tables now give up spare row height before their words get smaller, and the second run confirmed the fix.
+
+**Known limitations.** The number check doesn't read numbers written as words and can't judge meaning. A person sees only a warning when
+a commentary box lies over the figures, or when a long table doesn't fit its space. Two people editing the same words at once: the last one saved wins. Slides keep their printed
+number when moved. Excel and PDF tables follow the new order and titles, but leave out takeaways, commentary and notes. A 16-row
+table in a low template has 8-point text. The "table is too long" warning is covered by a unit test but hasn't been seen on screen.
+
 ## Presentation Studio, part 1: themes and slides you work on in the app (30 Dec 2026)
 
 **Objective.** Open the Studio on a theme choice, then work on real slides in the app instead of downloading the file first (D-37;
@@ -41,7 +72,6 @@ The second run there, after the fixes: 633 of 633 and 23 of 23 with no re-runs, 
 **Known limitations.** The preview is close to PowerPoint, not identical: the chart is drawn slightly differently, a font missing from the
 computer is replaced, and some template shapes and gradients aren't shown on screen (the page says so). A template title in a dark colour
 over a dark picture stays hard to read. In a template with little room, a long table's text can shrink to about 7 points, which is small on a projector; an extremely long table can still run past the bottom of a slide. Excel and PDF files keep the A2IK look.
-Commentary, own notes and reordering come in part 2.
 
 ## Investment case, part 2: keep checking after Day 1 (30 Dec 2026)
 

@@ -8,11 +8,12 @@ import { RetentionError } from "@/modules/acquisitions/retention";
 import { getCurrentUser } from "@/security/session";
 import { AccessDeniedError } from "@/security/access";
 import type { ActionState } from "@/modules/assessment/actions";
-import { setSlideTitle, setSlidesIncluded, StudioError } from "./studio";
+import { addComment, deleteComment, moveSlide, placeComment, resetOrder, setArrangement, setCommentText, setOwnNotes, setSlidesIncluded, setSlideTitle, setTakeaway } from "./slide-edits";
+import { StudioError } from "./studio-error";
 import { canOpenHere } from "./open-deck";
 import { MAX_DECK_BYTES } from "./read-pptx";
 import { chooseTheme, deleteTemplate, uploadTemplate } from "./theme-service";
-import { approveDeckVersion, checkReturnedDeck, openDeckInPowerPoint } from "./service";
+import { approveDeckVersion, checkReturnedDeck, notePresentFigures, openDeckInPowerPoint } from "./service";
 
 /** Runs a Studio change and turns the expected refusals into plain messages. */
 async function run(denied: string, work: (userId: string) => Promise<string>): Promise<ActionState> {
@@ -30,9 +31,52 @@ async function run(denied: string, work: (userId: string) => Promise<string>): P
 
 const EDITORS_ONLY = "Only an Integration Manager or Portfolio Director of this acquisition can change the deck.";
 
-export async function setSlideTitleAction(acquisitionId: string, slideNumber: number, _prev: ActionState, form: FormData): Promise<ActionState> {
-  const reset = form.get("intent") === "reset";
-  return run(EDITORS_ONLY, (userId) => setSlideTitle(userId, acquisitionId, slideNumber, reset ? "" : String(form.get("title") ?? "")));
+/** One change made on the slide itself. The Studio sends it as soon as the person leaves the box or lets go of it. */
+export type SlideEdit =
+  | { kind: "title" | "takeaway" | "notes"; text: string }
+  | { kind: "comment"; id: string; text: string }
+  | { kind: "add-comment"; room: "side" | "below" }
+  | { kind: "place-comment"; id: string; x: number; y: number; w: number; h: number }
+  | { kind: "delete-comment"; id: string }
+  | { kind: "layout"; key: string }
+  | { kind: "move"; before: number | null }
+  | { kind: "standard-order" }
+  | { kind: "wording-ok" };
+
+export async function editSlideAction(acquisitionId: string, slideNumber: number, edit: SlideEdit): Promise<ActionState> {
+  return run(EDITORS_ONLY, async (userId) => {
+    switch (edit.kind) {
+      case "title":
+      case "takeaway":
+      case "notes":
+      case "comment": {
+        const text = String(edit.text ?? "");
+        const message =
+          edit.kind === "comment"
+            ? await setCommentText(userId, acquisitionId, String(edit.id), text)
+            : await { title: setSlideTitle, takeaway: setTakeaway, notes: setOwnNotes }[edit.kind](userId, acquisitionId, slideNumber, text);
+        await notePresentFigures(userId, acquisitionId, slideNumber);
+        return message;
+      }
+      case "add-comment":
+        return addComment(userId, acquisitionId, slideNumber, edit.room === "side" ? "side" : "below");
+      case "place-comment":
+        return placeComment(userId, acquisitionId, String(edit.id), { x: Number(edit.x), y: Number(edit.y), w: Number(edit.w), h: Number(edit.h) });
+      case "delete-comment":
+        return deleteComment(userId, acquisitionId, String(edit.id));
+      case "layout":
+        return setArrangement(userId, acquisitionId, slideNumber, String(edit.key));
+      case "move":
+        return moveSlide(userId, acquisitionId, slideNumber, edit.before === null ? null : Number(edit.before));
+      case "standard-order":
+        return resetOrder(userId, acquisitionId);
+      case "wording-ok":
+        await notePresentFigures(userId, acquisitionId, slideNumber, true);
+        return "Noted: your wording is still right.";
+      default:
+        throw new StudioError("A2IK doesn't know that change.");
+    }
+  });
 }
 
 /** One slide's checkbox, or a whole section's "Include all" / "Leave out all". */

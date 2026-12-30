@@ -19,6 +19,7 @@ import { buildClosingSlides, executiveSummarySlide } from "./closing-slides";
 import { getCaseForDeck } from "@/modules/investment-case/queries";
 import { getPeopleForDeck } from "@/modules/people/queries";
 import { getHandover } from "@/modules/planning/handover";
+import { rememberFigures } from "./slide-edits";
 import { approveDeck, loadStudio, StudioError } from "./studio";
 import { getDeckStyle } from "./theme-service";
 import { buildPdf } from "./build-pdf";
@@ -84,6 +85,11 @@ export async function getDeckPreview(actorId: string, acquisitionId: string) {
 /** The Studio: code-built slides with people's titles and choices, warnings and the approval state. */
 export async function getStudio(actorId: string, acquisitionId: string) {
   return loadStudio(actorId, acquisitionId, () => getDeckPreview(actorId, acquisitionId));
+}
+
+/** After words are saved (or confirmed as still right), note the figures they were written against. */
+export async function notePresentFigures(actorId: string, acquisitionId: string, slideNumber: number, confirmed = false) {
+  await rememberFigures(actorId, acquisitionId, slideNumber, await getDeckPreview(actorId, acquisitionId), confirmed);
 }
 
 export async function approveDeckVersion(actorId: string, acquisitionId: string, note: string) {

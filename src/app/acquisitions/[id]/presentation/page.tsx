@@ -6,10 +6,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentUser } from "@/security/session";
-import { slideNotes } from "@/modules/presentation/build-pptx";
+import { slideSources } from "@/modules/presentation/build-pptx";
 import { getStudio } from "@/modules/presentation/service";
 import { canOpenHere } from "@/modules/presentation/open-deck";
-import { SECTIONS } from "@/modules/presentation/studio";
+import { commentsOverFigures, tableTooLong } from "@/modules/presentation/draw-slide";
+import { SECTIONS, type StudioSlide, type Warning } from "@/modules/presentation/studio";
 import { getDeckLook, listTemplates } from "@/modules/presentation/theme-service";
 import { STANDARD_LOOKS } from "@/modules/presentation/themes";
 import { CheckReturnedDeck, OpenInPowerPoint } from "./deck-tools";
@@ -37,7 +38,7 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
   const { acquisition } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
   const [studio, theme] = await Promise.all([getStudio(user.id, id), getDeckLook(user.id, id)]);
-  const { slides, warnings, approval, canEdit, canApprove } = studio;
+  const { slides, approval, canEdit, canApprove } = studio;
 
   if (canEdit && (!theme.chosen || view === "theme")) {
     return (
@@ -60,6 +61,14 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
   const canOpen = canOpenHere((await headers()).get("host"));
   const included = slides.filter((s) => s.included);
   const drafts = included.filter((s) => s.isDraft).length;
+  const covering = included.filter((s) => commentsOverFigures(s, theme.look).length > 0);
+  const tooLong = included.filter((s) => tableTooLong(s, theme.look));
+  const warnings: Warning[] = [
+    ...tooLong.map((s) => ({ number: s.number, title: s.title, tone: "warning" as const, message: "The table is too long for this slide and may run into the small print. Choose the standard layout, remove the takeaway or use another theme." })),
+    ...covering.map((s) => ({ number: s.number, title: s.title, tone: "warning" as const, message: "A commentary box lies over the figures. Move it, or choose a layout with room for it." })),
+    ...studio.warnings,
+  ];
+  const blocking = included.filter((s) => s.problems.length > 0).length;
   const wanted = Number(slide);
   const links = [["deck", "Download PowerPoint"], ["workbook", "Download Excel tables"], ["pdf", "Download PDF tables"]];
 
@@ -107,12 +116,13 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
           acquisitionId={id}
           codeName={acquisition.codeName}
           slides={slides}
-          sources={Object.fromEntries(slides.map((s) => [s.number, slideNotes(s)]))}
+          sources={Object.fromEntries(slides.map((s) => [s.number, slideSources(s)]))}
           sections={SECTIONS}
           look={theme.look}
           pictures={theme.templateId ? `/acquisitions/${id}/presentation/theme-picture?template=${theme.templateId}` : undefined}
           warnings={warnings}
           canEdit={canEdit}
+          reordered={studio.reordered}
           first={slides.some((s) => s.number === wanted) ? wanted : 1}
         />
 
@@ -124,7 +134,7 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
               ) : (
                 <ul aria-label="Review warnings" className="mt-3 flex max-h-80 flex-col gap-2 overflow-y-auto text-sm">
                   {warnings.map((w, i) => (
-                    <li key={i} className={w.tone === "warning" ? "text-warning" : "text-ink-muted"}>
+                    <li key={i} className={w.blocks ? "text-critical" : w.tone === "warning" ? "text-warning" : "text-ink-muted"}>
                       {w.number > 0 ? <a href={`?slide=${w.number}`} className="font-medium hover:underline">Slide {w.number}: </a> : null}
                       {w.message}
                     </li>
@@ -136,9 +146,11 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
               <h2 className="text-xl font-bold tracking-tight text-ink">Approval</h2>
               <p className="mt-1 text-sm text-ink-muted">
                 {approval
-                  ? `Version ${approval.version} approved by ${approval.by} on ${dateFmt.format(approval.at)}${approval.note ? ` ("${approval.note}")` : ""}. ${approval.current ? "Exports match it." : "Records, titles or choices have changed since, so exports are marked as not approved."}`
+                  ? `Version ${approval.version} approved by ${approval.by} on ${dateFmt.format(approval.at)}${approval.note ? ` ("${approval.note}")` : ""}. ${approval.current ? "Exports match it." : "Records, words, order or layout have changed since, so exports are marked as not approved."}`
                   : "The Portfolio Director approves a version of the deck once every exported slide is approved. Exports then say whether they match it."}
               </p>
+              {blocking > 0 && <p className="mt-2 text-sm font-medium text-critical">{blocking} {blocking === 1 ? "slide has" : "slides have"} a typed figure that isn&apos;t approved, so the deck can&apos;t be approved yet.</p>}
+              <WrittenWords slides={included} />
               {canApprove && !approval?.current && (
                 <div className="mt-4">
                   <ApproveDeckForm acquisitionId={id} />
@@ -182,7 +194,7 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
                 <h2 className="text-xl font-bold tracking-tight text-ink">Check a returned deck</h2>
                 <p className="mt-1 mb-4 text-sm text-ink-muted">
                   Someone edited the PowerPoint? Choose their file to see which words, figures and slides differ from the copy A2IK sent. It doesn&apos;t
-                  compare pictures, colours, positions or speaker notes. The file isn&apos;t kept.
+                  compare pictures, colours, positions, slide order or speaker notes. The file isn&apos;t kept.
                 </p>
                 <CheckReturnedDeck acquisitionId={id} />
               </Card>
@@ -190,5 +202,30 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
         </div>
       </PageBody>
     </>
+  );
+}
+
+/** Everything people wrote, in one place: the number check can't judge meaning, so a person reads it before approving. */
+function WrittenWords({ slides }: { slides: StudioSlide[] }) {
+  const words = slides.flatMap((s) =>
+    [
+      { kind: "title", text: s.titleEditedBy ? s.title : null },
+      { kind: "takeaway", text: s.takeaway },
+      ...(s.comments ?? []).map((c) => ({ kind: "commentary", text: c.text })),
+      { kind: "speaker notes", text: s.ownNotes },
+    ].filter((w) => w.text).map((w) => ({ ...w, slide: s.number, by: s.wordsBy })),
+  );
+  if (words.length === 0) return null;
+  return (
+    <details className="mt-3 text-sm">
+      <summary className="w-fit cursor-pointer font-medium text-link">Read the words people wrote ({words.length})</summary>
+      <ul aria-label="Words people wrote" className="mt-2 flex max-h-80 flex-col gap-2 overflow-y-auto text-ink">
+        {words.map((w, i) => (
+          <li key={i} className="whitespace-pre-line">
+            <a href={`?slide=${w.slide}`} className="font-medium text-link hover:underline">Slide {w.slide}</a>, {w.kind} ({w.by}): {w.text}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

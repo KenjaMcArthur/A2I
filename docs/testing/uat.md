@@ -60,6 +60,8 @@ Time for section 2: start ____ end ____ = ____ minutes.
 | 3.1 | Value Creation: enter two initiatives from document 15 | Payback and ROI are worked out by code and match the fact sheet | | |
 | 3.2 | As Sam Patel, approve the investment envelope | Slides 19 to 24 stop being draft | | |
 | 3.2a | Open Presentation Studio, choose a theme or upload a PowerPoint template, then click a slide title and reword it | The slide shows in that theme; the figures are the same in every theme; the new title is saved | | |
+| 3.2b | On slide 5, add a takeaway that says "Revenue should reach £6m", then change it to use an approved figure | The slide says £6m isn't approved and the deck can't be approved; the warning goes once the figure matches | | |
+| 3.2c | Add commentary, move the box, move the slide up, then choose Present | The words and the new order show full screen and in the PowerPoint file | | |
 | 3.3 | Presentation Studio, Export menu: download PowerPoint, Excel tables and PDF tables | The money on slide 24 is the same in all three files | | |
 | 3.3a | Presentation Studio: choose Open in PowerPoint in the Export menu, change one figure, save, then use "Check a returned deck" on that file | PowerPoint opens; the check lists that one figure with the old and new value, and the Studio is unchanged | | |
 | 3.3b | With an approved deck, use Download for Canva (below the slides) and upload the file at canva.com | Slides, tables, the slide 5 chart and the sources slides arrive; note anything that looks different | | |

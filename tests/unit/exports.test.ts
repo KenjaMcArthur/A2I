@@ -6,7 +6,9 @@ import type { StudioSlide } from "@/modules/presentation/studio";
 import { parsePdfPages } from "@/modules/documents/parse";
 
 /** The PDF export and the Gantt sheets in Excel (milestone 8 part 2, decision D-27). */
-const base: Pick<StudioSlide, "values" | "periods" | "codeTitle" | "titleEditedBy" | "included"> = { values: [], periods: [], codeTitle: "", titleEditedBy: null, included: true };
+const base = {
+  values: [], periods: [], codeTitle: "", titleEditedBy: null, wordsBy: null, included: true, problems: [], changedFigures: [], typed: { title: null, takeaway: null, notes: null, comments: [] },
+} satisfies Partial<StudioSlide>;
 const tableSlide: StudioSlide = {
   ...base, number: 24, key: "investment", layout: "table", title: "£150,000 total investment → £60,000 a year", isDraft: false,
   table: { columns: ["", "Amount"], widths: [8, 4], rows: [{ cells: ["Total investment", "£150,000"], approved: true }, { cells: ["Contingency ≥ 10%", "£15,000"], approved: false }], footnote: "Totals worked out by code." },
