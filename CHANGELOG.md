@@ -6,6 +6,22 @@
 - **Status you can see at a glance:** solid blocks of colour, each with its word. The deal board's columns are coloured too.
 - **Colours in one place:** the whole scheme is one short list in `src/app/globals.css`, ready for the final colours.
 
+## HR and key people, part 2 (30 Dec 2026)
+
+- **Communication plan:** draft who hears what, from whom and when. HR checks each message and a different person approves it. A2IK never sends anything.
+- **Warnings:** if customers or suppliers would hear before employees, or a team faces several changes in one month.
+- **Changes:** list what changes for which teams. HR rates how hard it is; the Portfolio Director approves changes to the mandate.
+- **Staff check-ins:** type in company-wide totals at Day 30, 60 and 100 and see the trend. Single answers are never stored.
+- **Slide 15:** shows approved key-role gaps and messages, by job and never by name.
+- **Acquired leadership:** once released, they see the messages you share with them.
+
+## HR and key people, part 1 (30 Dec 2026)
+
+- **HR lead:** a new team role (demo user Nadia Clarke) with a People page that only the HR lead, Integration Manager and Portfolio Director can open.
+- **Key roles:** A2IK proposes them from documents with exact quotes. Once approved, code flags roles with no stand-in or a leaving date that is too early for the handover.
+- **Retention offers:** one total for two or more roles, never one person's pay. The Portfolio Director approves.
+- **UK employment checks:** six questions for a lawyer. The 100-day plan can't be approved while one is open, including on UK deals you already started.
+
 ## Safe storage, part 2 (30 Dec 2026)
 
 - **Back up now:** one button in Settings saves an encrypted copy of every deal and document, then proves it restores. Set a USB drive as the backup folder in `.env`.

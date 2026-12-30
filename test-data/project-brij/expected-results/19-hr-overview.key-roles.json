@@ -1,0 +1,21 @@
+{
+  "document": "19-hr-overview.docx",
+  "roles": [
+    {
+      "title": "Senior engineers",
+      "critical": false,
+      "vacant": false,
+      "noticeMonths": 1,
+      "leavesAfterMonths": null,
+      "handoverMonths": null
+    },
+    {
+      "title": "Head of product",
+      "critical": false,
+      "vacant": true,
+      "noticeMonths": null,
+      "leavesAfterMonths": null,
+      "handoverMonths": null
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AskA2ikButton } from "./ask-a2ik";
@@ -21,13 +22,33 @@ function NavLink({ item, href, active }: { item: NavItem; href: string; active: 
 
 const shell = "sticky top-0 z-40 bg-bar px-5";
 
+/** Asks the server whether this person may open the deal's People page. False until it says yes. */
+function useMayOpenPeople(acquisitionId: string | null) {
+  const [allowedFor, setAllowedFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!acquisitionId) return;
+    let cancelled = false;
+    fetch(`/acquisitions/${acquisitionId}/people/access`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled) setAllowedFor(data?.allowed ? acquisitionId : null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [acquisitionId]);
+  return acquisitionId !== null && allowedFor === acquisitionId;
+}
+
 /** Global navigation. A second row with the deal's sections appears once you open an acquisition. */
 export function TopBar() {
   const pathname = usePathname();
-  if (pathname === "/sign-in") return null; // the sign-in page has its own full-screen layout
   const match = pathname.match(/^\/acquisitions\/([^/]+)(?:\/([^/]+))?/);
   const acquisitionId = match && match[1] !== "new" ? match[1] : null;
   const currentSection = match?.[2] ?? "";
+  const mayOpenPeople = useMayOpenPeople(acquisitionId);
+  if (pathname === "/sign-in") return null; // the sign-in page has its own full-screen layout
 
   return (
     <nav aria-label="Main" className={shell}>
@@ -42,7 +63,7 @@ export function TopBar() {
       </div>
       {acquisitionId && (
         <div className="-mx-3 flex h-11 overflow-x-auto" role="group" aria-label="This acquisition">
-          {ACQUISITION_SECTIONS.map((item) => (
+          {ACQUISITION_SECTIONS.filter((item) => !item.peopleOnly || mayOpenPeople).map((item) => (
             <NavLink
               key={item.segment}
               item={item}

@@ -7,6 +7,7 @@ import type { AcquisitionRole, Confidentiality, DealStage } from "@/generated/pr
  *   Even after completion, a person has to release their access: it is never opened automatically.
  * - Functional leads see controlled documents only from SPA signing; before that, shared documents only.
  *   Restricted documents stay with the deal team (Integration Manager, Portfolio Director, M&A team).
+ * - The HR lead (D-34) sees HR and people documents and shared ones at every stage, never price or other deal papers.
  *
  * This file is the one place these rules live, so they can be read and tested together. A future legally
  * approved clean team would be one more row here.
@@ -38,9 +39,11 @@ export function visibleConfidentiality(role: AcquisitionRole, reached: StagesRea
     case "INTEGRATION_MANAGER":
     case "PORTFOLIO_DIRECTOR":
     case "MA_TEAM":
-      return ["RESTRICTED", "CONTROLLED", "SHARED"];
+      return ["RESTRICTED", "CONTROLLED", "PEOPLE", "SHARED"];
     case "FUNCTIONAL_LEAD":
       return reached.spaSigned ? ["CONTROLLED", "SHARED"] : ["SHARED"];
+    case "HR_LEAD":
+      return ["PEOPLE", "SHARED"];
     case "ACQUIRED_LEADERSHIP":
     case "VIEWER":
       return ["SHARED"];
@@ -56,5 +59,6 @@ export function canReleaseAccess(reached: StagesReached): boolean {
 export const CONFIDENTIALITY_LABELS: Record<Confidentiality, string> = {
   RESTRICTED: "Restricted (deal team only)",
   CONTROLLED: "Controlled (plus functional leads from SPA signing)",
+  PEOPLE: "HR and people (deal team and HR lead only)",
   SHARED: "Shared (everyone on the acquisition)",
 };

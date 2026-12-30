@@ -48,6 +48,7 @@ model User {
   notifications   Notification[]
   activitiesOwned Activity[]          @relation("ActivityOwner")
   readinessOwned  ReadinessItem[]     @relation("ReadinessOwner")
+  checksOwned     EmploymentCheck[]
 }
 
 /// A signed-in browser. The cookie holds a random token; only its SHA-256 hash is stored here,
@@ -112,6 +113,12 @@ model Acquisition {
   deckSlideSettings  DeckSlideSetting[]
   deckApprovals      DeckApproval[]
   deckCopies         DeckCopy[]
+  keyRoles           KeyRole[]
+  retentionPackages  RetentionPackage[]
+  employmentChecks   EmploymentCheck[]
+  commsMessages      CommsMessage[]
+  changeImpacts      ChangeImpact[]
+  staffCheckIns      StaffCheckIn[]
 
   @@unique([organisationId, codeName])
 }
@@ -446,6 +453,8 @@ model Citation {
   opportunity     Opportunity?        @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
   financialItemId String?
   financialItem   FinancialItem?      @relation(fields: [financialItemId], references: [id], onDelete: Cascade)
+  keyRoleId       String?
+  keyRole         KeyRole?            @relation(fields: [keyRoleId], references: [id], onDelete: Cascade)
 }
 
 // ---------------------------------------------------------------------------
@@ -515,7 +524,7 @@ model Activity {
   origin                ActivityOrigin
   /// For generated activities: the rule and the record that triggered it (traceability).
   ruleKey               String?
-  sourceType            String? // RISK, MATURITY, THESIS_OBJECTIVE, MANDATE, TOM, ALWAYS
+  sourceType            String? // RISK, MATURITY, THESIS_OBJECTIVE, MANDATE, TOM, OBLIGATION, KEY_ROLE, RETENTION, ALWAYS
   sourceId              String?
   /// True once a person has changed a generated activity; regeneration then leaves its fields alone.
   editedByPerson        Boolean              @default(false)
@@ -772,6 +781,8 @@ enum Confidentiality {
   RESTRICTED
   CONTROLLED
   SHARED
+  /// HR and people documents: the deal team and the HR lead (D-34).
+  PEOPLE
 }
 
 enum ParseStatus {
@@ -838,6 +849,8 @@ enum AcquisitionRole {
   FUNCTIONAL_LEAD
   ACQUIRED_LEADERSHIP
   VIEWER
+  /// The buyer's HR lead: owns the People page (D-34).
+  HR_LEAD
 }
 
 // ---------------------------------------------------------------------------
@@ -1076,4 +1089,184 @@ model DeckCopy {
   createdAt     DateTime    @default(now())
 
   @@index([acquisitionId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// People (D-34): key roles, retention and employment checks. Read these only through src/modules/people, which
+// lets in the HR lead, Integration Manager and Portfolio Director. Never store individual pay, health, grievance
+// or performance data here.
+// ---------------------------------------------------------------------------
+
+/// A role the business would struggle without. Proposed from a document or added by a person; the HR lead approves.
+/// Gaps are worked out by src/modules/people/gaps.ts and never stored.
+model KeyRole {
+  id                String             @id @default(cuid())
+  acquisitionId     String
+  acquisition       Acquisition        @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  title             String
+  workstream        String
+  /// Only when a quoted document already names the person.
+  holderName        String?
+  vacant            Boolean            @default(false)
+  critical          Boolean            @default(false)
+  why               String
+  noticeMonths      Int?
+  /// The job role that could cover, or null if nobody could.
+  standIn           String?
+  /// Months after completion that the holder expects to leave, if known.
+  leavesAfterMonths Int?
+  handoverMonths    Int?
+  retention         RetentionStatus    @default(UNKNOWN)
+  /// For entries with no document: who said it (a job role) and when. Shown as "Management statement".
+  statedBy          String?
+  statedOn          DateTime?          @db.Date
+  status            FactStatus         @default(PROPOSED)
+  reviewNote        String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  createdAt         DateTime           @default(now())
+  citations         Citation[]
+  packages          RetentionPackage[]
+
+  @@index([acquisitionId])
+}
+
+/// Whether the holder already has a retention agreement.
+enum RetentionStatus {
+  UNKNOWN
+  NONE
+  AGREED
+}
+
+/// A retention offer for two or more key roles, with one total cost, so it never shows one person's pay.
+/// The HR lead proposes; only a Portfolio Director approves.
+model RetentionPackage {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  title         String
+  terms         String
+  totalCostGbp  Int
+  status        FactStatus  @default(PROPOSED)
+  proposedById  String
+  decidedById   String?
+  decidedAt     DateTime?
+  decisionNote  String?
+  createdAt     DateTime    @default(now())
+  roles         KeyRole[]
+
+  @@index([acquisitionId])
+}
+
+/// One question for a UK employment lawyer. A2IK records the specialist's answer and never decides it.
+model EmploymentCheck {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  libraryKey    String // from library/people/employment-checks.v1.json
+  ownerId       String?
+  owner         User?       @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  /// Deadline as days from completion, so it moves with the completion date.
+  dueDay        Int
+  /// Null while the question is open.
+  answer        String?
+  answeredBy    String?
+  answeredOn    DateTime?   @db.Date
+  recordedById  String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([acquisitionId, libraryKey])
+}
+
+/// One planned message (FR-24). A2IK never sends it. Any edit to the wording or date takes back both approvals.
+model CommsMessage {
+  id              String          @id @default(cuid())
+  acquisitionId   String
+  acquisition     Acquisition     @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  audience        MessageAudience
+  title           String
+  body            String
+  likelyQuestions String?
+  /// The job role that delivers it.
+  senderRole      String
+  /// Days from completion, so it moves with the completion date. 0 is Day 1.
+  day             Int
+  status          MessageStatus   @default(DRAFT)
+  /// Goes up with every edit, so nobody checks or approves wording they haven't seen.
+  version         Int             @default(1)
+  /// Why it was sent back. Cleared by the next edit.
+  returnNote      String?
+  hrCheckedById   String?
+  hrCheckedAt     DateTime?
+  approvedById    String?
+  approvedAt      DateTime?
+  /// Set when it is shared with the acquired company's leaders, who see it once their access is released.
+  sharedAt        DateTime?
+  createdById     String
+  createdAt       DateTime        @default(now())
+
+  @@index([acquisitionId])
+}
+
+enum MessageAudience {
+  EMPLOYEES
+  LEADERS
+  GROUP
+  CUSTOMERS
+  SUPPLIERS
+}
+
+enum MessageStatus {
+  DRAFT
+  CHECKED
+  APPROVED
+}
+
+/// One change and the teams it affects. The Integration Manager describes it and the HR lead rates the effect.
+/// It needs the Portfolio Director only when it alters the mandate. Never name a person here.
+model ChangeImpact {
+  id             String            @id @default(cuid())
+  acquisitionId  String
+  acquisition    Acquisition       @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  title          String
+  /// Team keys from library/people/change-plan.v1.json.
+  teams          String[]
+  startDay       Int
+  altersMandate  Boolean           @default(false)
+  /// What the acquired company's leaders say will be hard.
+  leadersConcern String?
+  version        Int               @default(1)
+  difficulty     ChangeDifficulty?
+  support        String?
+  ratedById      String?
+  ratedAt        DateTime?
+  approvedById   String?
+  approvedAt     DateTime?
+  createdById    String
+  createdAt      DateTime          @default(now())
+
+  @@index([acquisitionId])
+}
+
+enum ChangeDifficulty {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+/// Company-wide totals from one staff check-in. No individual answers, names or team results are ever stored.
+model StaffCheckIn {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  day           Int // 30, 60 or 100
+  responses     Int
+  /// Statement key -> { agree, neutral, disagree }, each a number of people.
+  totals        Json
+  /// What the Integration Manager will do about it.
+  action        String?
+  recordedById  String
+  createdAt     DateTime    @default(now())
+
+  @@unique([acquisitionId, day])
 }

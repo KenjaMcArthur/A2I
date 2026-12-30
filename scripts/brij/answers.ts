@@ -245,6 +245,25 @@ export const GROWTH: { typeKey: string; title: string; benefitType: "REVENUE" | 
   { typeKey: "GRW-COST", title: "Buy hardware through the group", benefitType: "COST_SAVING", target: "Hardware purchases", quote: "Buying through the group could save 5%, or £36,000 a year.", cases: { DOWNSIDE: [10_000, 1, 0, 21_600, 3, 0], BASE: [10_000, 1, 0, 36_000, 3, 0], UPSIDE: [10_000, 1, 0, 57_600, 3, 0] } },
 ];
 
+type KeyRoleAnswer = { title: string; ws: string; holder?: string; vacant?: boolean; critical?: boolean; why: string; notice?: number; leaves?: number; handover?: number; standIn?: string; retention?: "NONE" | "AGREED"; quotes: string[] };
+
+/** Key roles (D-34). What one role needs is spread over three documents, as it would be in a real deal. */
+export const KEY_ROLES: Record<string, KeyRoleAnswer[]> = {
+  "13-organisation-chart.docx": [
+    { title: "Chief Executive Officer", ws: "WS05", holder: "Priya Nair", critical: true, why: "Leads the company and also acts as lead for group accounts.", quotes: ["Chief Executive Officer Priya Nair", "no agreed deputy for either founder"] },
+    { title: "Chief Technology Officer", ws: "WS08", holder: "Owen Hartley", critical: true, why: "Leads product, cloud engineering and Classic maintenance.", quotes: ["Chief Technology Officer Owen Hartley", "no agreed deputy for either founder"] },
+    { title: "Head of product", ws: "WS08", vacant: true, why: "Leads the product function, which has had no lead since August 2026.", quotes: ["Vacant since August 2026"] },
+  ],
+  "14-management-interviews.docx": [
+    { title: "Chief Executive Officer", ws: "WS05", critical: true, why: "Looks after the ten largest customers personally.", quotes: ["I speak to all ten of them myself, and they would call me before anyone else."] },
+    { title: "Chief Technology Officer", ws: "WS08", critical: true, leaves: 9, handover: 6, why: "The only person who can run the synchronisation engine today.", quotes: ["I expect to leave about nine months after completion.", "nobody could today. Samira Holt could learn it, but we would need at least six months working side by side."] },
+  ],
+  "19-hr-overview.docx": [
+    { title: "Senior engineers", ws: "WS08", notice: 1, retention: "NONE", why: "Turnover in product and engineering is higher than in the rest of the company.", quotes: ["Notice periods are three months for the founders and one month for all other staff, including senior engineers.", "There are no retention agreements for key employees.", "Voluntary turnover in the 12 months to 30 November 2026 was 14% across the Company and 21% in product and engineering."] },
+    { title: "Head of product", ws: "WS08", vacant: true, why: "One of three vacant roles.", quotes: ["Three roles are vacant: head of product, senior cloud engineer and support team leader."] },
+  ],
+};
+
 type AdjustmentAnswer = { kind: "ADJUSTMENT" | "DEBT_LIKE"; title: string; sellers: number | null; supported: number; reason: string; quote: string };
 const DEBT_QUOTE = "corporation tax of £112,000, office repair obligations of £45,000 and unpaid holiday of £38,000";
 const DEBT_REASON = "Diligence proposes treating this as debt.";

@@ -1,0 +1,73 @@
+{
+  "_note": "Hand-written stand-in for a recorded AI answer (decision D-11: recorded answers only). Keyed by the text fingerprint of project-brij/13-organisation-chart.docx. Prompt propose-key-roles.v1. Proposals for people to review.",
+  "model": "recorded-fixture",
+  "output": {
+    "roles": [
+      {
+        "title": "Chief Executive Officer",
+        "workstream": "WS05",
+        "holderName": "Priya Nair",
+        "vacant": false,
+        "critical": true,
+        "why": "Leads the company and also acts as lead for group accounts.",
+        "noticeMonths": null,
+        "standIn": null,
+        "leavesAfterMonths": null,
+        "handoverMonths": null,
+        "retention": "UNKNOWN",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Chief Executive Officer Priya Nair"
+          },
+          {
+            "section": 5,
+            "quote": "no agreed deputy for either founder"
+          }
+        ]
+      },
+      {
+        "title": "Chief Technology Officer",
+        "workstream": "WS08",
+        "holderName": "Owen Hartley",
+        "vacant": false,
+        "critical": true,
+        "why": "Leads product, cloud engineering and Classic maintenance.",
+        "noticeMonths": null,
+        "standIn": null,
+        "leavesAfterMonths": null,
+        "handoverMonths": null,
+        "retention": "UNKNOWN",
+        "evidence": [
+          {
+            "section": 2,
+            "quote": "Chief Technology Officer Owen Hartley"
+          },
+          {
+            "section": 5,
+            "quote": "no agreed deputy for either founder"
+          }
+        ]
+      },
+      {
+        "title": "Head of product",
+        "workstream": "WS08",
+        "holderName": null,
+        "vacant": true,
+        "critical": false,
+        "why": "Leads the product function, which has had no lead since August 2026.",
+        "noticeMonths": null,
+        "standIn": null,
+        "leavesAfterMonths": null,
+        "handoverMonths": null,
+        "retention": "UNKNOWN",
+        "evidence": [
+          {
+            "section": 3,
+            "quote": "Vacant since August 2026"
+          }
+        ]
+      }
+    ]
+  }
+}

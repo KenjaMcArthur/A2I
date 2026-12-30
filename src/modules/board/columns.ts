@@ -17,6 +17,7 @@ export const CARD_KINDS = [
   { key: "activity", label: "100-day plan" },
   { key: "readiness", label: "Day 1 readiness" },
   { key: "dd", label: "Due diligence" },
+  { key: "people", label: "People" },
   { key: "review", label: "Review request" },
   { key: "approval", label: "Waiting for a decision" },
 ] as const;

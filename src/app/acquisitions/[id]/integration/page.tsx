@@ -54,6 +54,9 @@ const sourceLabel: Record<string, string> = {
   THESIS_OBJECTIVE: "approved thesis objective",
   MANDATE: "approved mandate item",
   TOM: "approved operating model decision",
+  OBLIGATION: "validated obligation",
+  KEY_ROLE: "approved key role",
+  RETENTION: "decision by the Portfolio Director",
 };
 const progressLabel = Object.fromEntries(ACTIVITY_PROGRESS.map((p) => [p.key, p.label]));
 const progressTone = { IN_PROGRESS: "warning", BLOCKED: "critical", DONE: "good" } as const;

@@ -1,0 +1,29 @@
+{
+  "document": "13-organisation-chart.docx",
+  "roles": [
+    {
+      "title": "Chief Executive Officer",
+      "critical": true,
+      "vacant": false,
+      "noticeMonths": null,
+      "leavesAfterMonths": null,
+      "handoverMonths": null
+    },
+    {
+      "title": "Chief Technology Officer",
+      "critical": true,
+      "vacant": false,
+      "noticeMonths": null,
+      "leavesAfterMonths": null,
+      "handoverMonths": null
+    },
+    {
+      "title": "Head of product",
+      "critical": false,
+      "vacant": true,
+      "noticeMonths": null,
+      "leavesAfterMonths": null,
+      "handoverMonths": null
+    }
+  ]
+}

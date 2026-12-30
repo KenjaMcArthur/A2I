@@ -1,0 +1,56 @@
+{
+  "version": "employment-checks.v1",
+  "note": "Questions to take to a UK employment lawyer. Not legal advice: A2IK records the lawyer's answer and never decides it. The guidance is a short summary of official pages and must be read again whenever checkedOn is old, because the rules change during 2027.",
+  "country": "GB",
+  "checkedOn": "2026-12-30",
+  "checks": [
+    {
+      "key": "EMP-01",
+      "question": "Is it a share sale or an asset sale, and does TUPE apply?",
+      "guidance": "TUPE, the rules that move staff to a new employer, doesn't apply when shares are sold, because the employer stays the same. When it does apply, both employers must inform and consult. A later move of staff into another group company could be different.",
+      "dueDay": -30,
+      "sources": [
+        { "label": "GOV.UK guide to TUPE", "url": "https://assets.publishing.service.gov.uk/media/5a7ca7e8ed915d7c983bc171/bis-14-502-employment-rights-on-the-transfer-of-an-undertaking.pdf" },
+        { "label": "Acas: when consultation is required", "url": "https://www.acas.org.uk/consulting-employees/when-consultation-is-legally-required" }
+      ]
+    },
+    {
+      "key": "EMP-02",
+      "question": "Do staff have a right to be informed and consulted?",
+      "guidance": "In an organisation with 50 or more employees, staff can request a formal agreement on information and consultation.",
+      "dueDay": -30,
+      "sources": [{ "label": "Acas: when consultation is required", "url": "https://www.acas.org.uk/consulting-employees/when-consultation-is-legally-required" }]
+    },
+    {
+      "key": "EMP-03",
+      "question": "Are any job losses planned, and is collective consultation needed?",
+      "guidance": "Proposing 20 or more redundancies within 90 days at one establishment requires collective consultation. From April 2027 jobs are due to be counted across the whole organisation.",
+      "dueDay": -14,
+      "sources": [
+        { "label": "Acas: collective consultation", "url": "https://www.acas.org.uk/collective-consultation-redundancy" },
+        { "label": "Acas: Employment Rights Act 2025", "url": "https://www.acas.org.uk/employment-rights-act-2025" }
+      ]
+    },
+    {
+      "key": "EMP-04",
+      "question": "Which staff could claim unfair dismissal?",
+      "guidance": "From 1 January 2027 the right starts after 6 months in the job instead of 2 years, which brings in recent hires.",
+      "dueDay": -14,
+      "sources": [{ "label": "Acas: Employment Rights Act 2025", "url": "https://www.acas.org.uk/employment-rights-act-2025" }]
+    },
+    {
+      "key": "EMP-05",
+      "question": "Will any contract terms change?",
+      "guidance": "Dismissing staff to rehire them on new terms is due to become automatically unfair in most cases in March 2027.",
+      "dueDay": -14,
+      "sources": [{ "label": "Acas: Employment Rights Act 2025", "url": "https://www.acas.org.uk/employment-rights-act-2025" }]
+    },
+    {
+      "key": "EMP-06",
+      "question": "May staff data be shared, on what lawful basis, and is it recorded?",
+      "guidance": "Data sharing must be part of due diligence, with a lawful basis and a record. The regulator's guidance is under review.",
+      "dueDay": -30,
+      "sources": [{ "label": "ICO: due diligence and data sharing", "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/data-sharing-a-code-of-practice/due-diligence/" }]
+    }
+  ]
+}

@@ -75,7 +75,8 @@ async function Team({ params }: { params: Promise<{ id: string }> }) {
         <Card>
           <SectionTitle title="What each role can see" />
           <ul className="list-disc space-y-1 pl-5 text-[15px] text-ink">
-            <li>Integration Manager, Portfolio Director and M&amp;A team: everything, including restricted documents.</li>
+            <li>Integration Manager, Portfolio Director and M&amp;A team: everything, including restricted documents. The M&amp;A team can&apos;t open the People page.</li>
+            <li>HR lead: the People page, documents marked &quot;HR and people&quot; and shared documents, at every stage. Never price or other deal papers.</li>
             <li>Functional lead: shared documents, and controlled documents from SPA signing. Never restricted documents.</li>
             <li>Acquired leadership: nothing before completion. After completion, an Integration Manager or Portfolio Director releases their access; then shared documents only. Access is never released automatically.</li>
             <li>Viewer: shared documents only.</li>

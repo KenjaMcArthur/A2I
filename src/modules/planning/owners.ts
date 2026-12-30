@@ -17,11 +17,11 @@ export function canOwnWork(member: { role: AcquisitionRole; accessReleasedAt: Da
 }
 
 /**
- * Who may move a piece of work: Integration Managers and Portfolio Directors move anything; a functional lead moves
- * only what is assigned to them. Everyone else reads.
+ * Who may move a piece of work: Integration Managers and Portfolio Directors move anything; a functional lead or HR lead
+ * moves only what is assigned to them. Everyone else reads.
  */
 export function mayMove(role: AcquisitionRole, userId: string, ownerId: string | null): boolean {
-  return EDITOR_ROLES.includes(role) || (role === "FUNCTIONAL_LEAD" && ownerId === userId);
+  return EDITOR_ROLES.includes(role) || ((role === "FUNCTIONAL_LEAD" || role === "HR_LEAD") && ownerId === userId);
 }
 
 export function requireMayMove(role: AcquisitionRole, userId: string, ownerId: string | null) {
