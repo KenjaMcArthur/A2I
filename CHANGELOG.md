@@ -1,5 +1,13 @@
 # Changelog
 
+## Safe storage, part 1 (30 Dec 2026)
+
+- **Locked files:** every uploaded document is now encrypted on your PC, including the ones already there. Settings shows where the key is. **Copy it into a password manager.**
+- **Open original:** see the real PDF, Word or Excel file from the Documents page.
+- **Access log:** Integration Managers and Portfolio Directors can see who opened which document.
+- **Delete one document:** A2IK first shows which facts and other records would go with it.
+- **Database password:** the Start A2IK icon replaces the example password once.
+
 ## Canva file (30 Dec 2026)
 
 - **Download for Canva:** once the deck is approved, the Studio gives you a version Canva can import, with the chart drawn as shapes and the sources on their own slides. The import steps are on the page.

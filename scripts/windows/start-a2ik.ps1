@@ -2,7 +2,7 @@
 # It does what you would otherwise type in PowerShell:
 #   1. start Docker Desktop if needed, then the database (docker compose up)
 #   2. get the latest version from GitHub, only when on main with no unsaved changes to tracked files
-#   3. install packages, apply database migrations, refresh the database client
+#   3. install packages, give the database its own password (first time only), apply database migrations, refresh the database client
 #   4. start the app and open http://localhost:3000 once it answers
 # Close this window to stop the app. Nothing here deletes data or changes your code.
 # -Prepare does steps 1 to 3 only (used to check the script without starting the app).
@@ -77,6 +77,8 @@ if ($branch -ne "main") {
 # 3. Packages, database migrations and the database client
 Step "Installing packages"
 Run "Installing packages" { pnpm install --frozen-lockfile }
+Step "Checking the database password"
+Run "Setting the database password" { pnpm db:password }
 Step "Applying database updates"
 Run "Applying database updates" { pnpm exec prisma migrate deploy }
 Step "Refreshing the database client"

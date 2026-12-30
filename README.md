@@ -67,6 +67,7 @@ pnpm dev                      # open http://localhost:3000
 | --- | --- |
 | `pnpm dev` | Run the app at http://localhost:3000 |
 | `pnpm db:up` / `pnpm db:down` | Start / stop the database (your data is kept) |
+| `pnpm db:password` | Give the database its own password (the Start A2IK icon and `pnpm setup` do this once) |
 | `pnpm check` | Lint, type check, unit and integration tests |
 | `pnpm exec playwright install chromium` | One-time browser download for end-to-end tests |
 | `pnpm test:e2e` | Browser tests of the milestone 0 to 8 flows |
@@ -76,6 +77,13 @@ pnpm dev                      # open http://localhost:3000
 | `pnpm db:studio` | Browse the database in your browser |
 
 Tests use a separate database (`a2ik_test`) so they never touch your working data.
+
+## Your document key
+
+Uploaded documents are encrypted. The key is made the first time A2IK starts and is kept in `.a2ik\document-key.txt` in your
+Windows user folder. Copy its contents into a password manager. If the file is lost, paste your copy back into it. **If both
+are lost, nobody can open the documents.** If you ever lose the database password in `.env`, your data is safe: the
+password can be reset from inside the Docker container.
 
 ## Demo users
 

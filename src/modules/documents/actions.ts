@@ -7,7 +7,9 @@ import { AccessDeniedError } from "@/security/access";
 import { AiNotConfiguredError, AiOutputError, NoRecordedAnswerError } from "@/ai";
 import { runExtraction } from "@/modules/knowledge-base/extraction";
 import { TemplateNotRecognisedError } from "@/modules/knowledge-base/workbook";
+import { deleteDocument, DocumentDeleteError } from "./delete";
 import { uploadDocument, UploadRejectedError } from "./service";
+import { VaultError } from "./vault";
 
 export type FormState = { error?: string; message?: string };
 export type UploadState = FormState & { versionId?: string };
@@ -28,7 +30,7 @@ export async function uploadDocumentAction(acquisitionId: string, _prev: FormSta
     });
     versionId = version.id;
   } catch (e) {
-    if (e instanceof UploadRejectedError) return { error: e.message };
+    if (e instanceof UploadRejectedError || e instanceof VaultError) return { error: e.message };
     if (e instanceof AccessDeniedError) return { error: "Only Integration Managers and Portfolio Directors can upload documents." };
     throw e;
   }
@@ -74,4 +76,17 @@ function extractionErrorMessage(e: unknown): string {
   // Network or API errors: recorded on the run as FAILED; show a plain message without internals.
   console.error("Extraction failed", e instanceof Error ? e.message : e);
   return "Extraction failed. The run has been recorded as failed; check the server log, then try again.";
+}
+
+/** "Delete this document": the person has seen what rests on it and typed its title. */
+export async function deleteDocumentAction(acquisitionId: string, versionId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  try {
+    await deleteDocument(user.id, acquisitionId, versionId, String(formData.get("confirmText") ?? ""));
+  } catch (e) {
+    if (e instanceof DocumentDeleteError) return { error: e.message };
+    if (e instanceof AccessDeniedError) return { error: "Only an Integration Manager or Portfolio Director of this acquisition can delete documents." };
+    throw e;
+  }
+  redirect(`/acquisitions/${acquisitionId}/documents`);
 }

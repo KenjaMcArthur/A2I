@@ -21,8 +21,12 @@ Scope: a local proof of concept holding synthetic data only. Status per rule as 
 | 14 | "Open in PowerPoint" writes only to one folder set in `.env`, under a name built by code, never over an existing file, and passes the path as a plain argument (no command line) | Verified (tests) |
 | 15 | Returned decks are untrusted: read in memory with size limits, never run, never stored, and never written into records | Verified (tests) |
 | 16 | The file for Canva needs an approved deck, an Integration Manager or Portfolio Director, and a recorded confirmation that the data is synthetic; A2IK sends nothing to Canva | Verified (tests) |
+| 17 | Stored documents are encrypted (AES-256-GCM) with a key kept outside the project; altered files and wrong keys are refused; a missing key is never replaced while encrypted files exist | Verified (tests) |
+| 18 | Reading a document's text and opening its original are logged; only Integration Managers and Portfolio Directors see the log | Verified (tests) |
+| 19 | The example database password is replaced by a random one, saved only in `.env` | Verified (tests) |
 
 **Known gaps:** no password reset, no user management screen, no multi-factor sign-in; demo users share one
 local password from `.env`. ExcelJS dependency advisories are accepted for local use (see decisions).
 
-Not claimed: encryption at rest, penetration testing, production readiness.
+Not claimed: encryption of the database by A2IK (page text and facts rely on Windows device encryption), penetration testing,
+production readiness.

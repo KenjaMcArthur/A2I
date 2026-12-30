@@ -17,6 +17,7 @@ const OTHER_DECISIONS = new Set([
   "deal.stage_recorded",
   "envelope.contingency_set",
   "acquisition.completion_date_set",
+  "document.deleted",
 ]);
 
 /** Which kind of decision an audit action is, or null for routine activity (uploads, sign-ins, proposals). */
