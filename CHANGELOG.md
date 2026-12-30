@@ -1,5 +1,11 @@
 # Changelog
 
+## PowerPoint link, part 1 (30 Dec 2026)
+
+- **Open in PowerPoint:** one button in the Studio saves a new copy of the deck on your PC and opens it. Earlier copies are never replaced.
+- **Check a returned deck:** choose a PowerPoint file someone edited and A2IK lists every changed word, figure and slide. It takes nothing in.
+- **A reference on every deck:** the footer now carries a short code, so A2IK can tell which copy came back.
+
 ## Documents page layout (29 Dec 2026)
 
 - **Once a deal has documents:** the document library sits side by side with Next steps, and the upload box moves to the right as "Upload more documents". A deal with no documents still opens with the upload box at the top.

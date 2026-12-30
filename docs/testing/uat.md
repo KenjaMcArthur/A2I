@@ -56,6 +56,7 @@ Time for section 2: start ____ end ____ = ____ minutes.
 | 3.1 | Value Creation: enter two initiatives from document 15 | Payback and ROI are worked out by code and match the fact sheet | | |
 | 3.2 | As Sam Patel, approve the investment envelope | Slides 19 to 24 stop being draft | | |
 | 3.3 | Presentation Studio: download PowerPoint, Excel tables and PDF tables | The money on slide 24 is the same in all three files | | |
+| 3.3a | Presentation Studio: press Open in PowerPoint, change one figure, save, then use "Check a returned deck" on that file | PowerPoint opens; the check lists that one figure with the old and new value, and the Studio is unchanged | | |
 | 3.4 | Change one activity cost, then reload the Studio | The envelope and deck approval are out of date; slides go back to draft | | |
 
 Time for section 3: start ____ end ____ = ____ minutes.

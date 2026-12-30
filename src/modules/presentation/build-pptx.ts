@@ -16,8 +16,11 @@ const CRITICAL = "B91C1C";
 const GOOD = "15803D";
 const FONT = "Calibri";
 
-/** versionLabel: "Approved version 2" or "Not an approved version" (milestone 7 part 2). */
-type DeckInfo = { codeName: string; generatedAt: Date; generatedBy: string; versionLabel?: string };
+/**
+ * versionLabel: "Approved version 2" or "Not an approved version" (milestone 7 part 2).
+ * ref: this copy's reference, printed in the footer and the file's properties so a returned deck can be recognised.
+ */
+type DeckInfo = { codeName: string; generatedAt: Date; generatedBy: string; versionLabel?: string; ref?: string };
 
 function header(slide: PptxGenJS.Slide, content: SlideContent, info: DeckInfo) {
   slide.background = { color: "FFFFFF" };
@@ -33,7 +36,7 @@ function header(slide: PptxGenJS.Slide, content: SlideContent, info: DeckInfo) {
     });
   }
   slide.addText(
-    `Synthetic data · Approved records only · ${DECK_VERSION}${info.versionLabel ? ` · ${info.versionLabel}` : ""} · Generated ${info.generatedAt.toISOString().slice(0, 10)} by ${info.generatedBy}`,
+    `Synthetic data · Approved records only · ${DECK_VERSION}${info.versionLabel ? ` · ${info.versionLabel}` : ""} · Generated ${info.generatedAt.toISOString().slice(0, 10)} by ${info.generatedBy}${info.ref ? ` · ${info.ref}` : ""}`,
     { x: 0.5, y: 7.05, w: 12.3, h: 0.3, fontFace: FONT, fontSize: 8, color: MUTED },
   );
 }
@@ -192,6 +195,7 @@ export async function buildPptx(slides: SlideContent[], info: DeckInfo): Promise
   pptx.layout = "LAYOUT_WIDE"; // 13.33 x 7.5 inches (16:9)
   pptx.title = `${info.codeName}: executive deck (synthetic)`;
   pptx.company = "A2IK proof of concept";
+  if (info.ref) pptx.subject = info.ref;
 
   for (const content of slides) {
     const slide = pptx.addSlide();

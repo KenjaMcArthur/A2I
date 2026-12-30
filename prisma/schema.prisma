@@ -105,6 +105,7 @@ model Acquisition {
   notifications      Notification[]
   deckSlideSettings  DeckSlideSetting[]
   deckApprovals      DeckApproval[]
+  deckCopies         DeckCopy[]
 
   @@unique([organisationId, codeName])
 }
@@ -1036,4 +1037,21 @@ model DeckApproval {
   createdAt     DateTime    @default(now())
 
   @@unique([acquisitionId, version])
+}
+
+/// Every PowerPoint copy of the deck that left A2IK (downloaded, or saved and opened on this PC). `ref` is printed in
+/// the file, and `slides` keeps the words and numbers it held, so an edited deck that comes back can be compared
+/// with exactly what was sent. Nothing is ever read back into A2IK's records from a deck.
+model DeckCopy {
+  id            String      @id @default(cuid())
+  ref           String      @unique
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  fileName      String
+  versionLabel  String
+  slides        Json
+  createdById   String
+  createdAt     DateTime    @default(now())
+
+  @@index([acquisitionId, createdAt])
 }

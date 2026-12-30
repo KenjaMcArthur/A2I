@@ -14,6 +14,25 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## PowerPoint link, part 1 (30 Dec 2026)
+
+**Objective.** Go from the Studio straight into PowerPoint, and see what someone changed when a deck comes back (D-32).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| "Open in PowerPoint" saves a new file on the PC, never over an old one, with the same content as the download | Verified | unit, integration and e2e tests |
+| The saved file opens in PowerPoint on Windows | Implemented | checked by hand on the PC; automated tests don't start PowerPoint |
+| Offered only when the page is opened on the PC that runs A2IK; anyone else gets the download | Verified | unit test |
+| "Check a returned deck" lists changed, removed and added words and figures (tables and chart included), and missing or added slides | Verified | unit, integration and e2e tests |
+| Checking changes no record and doesn't keep the file; every send and check is audited | Verified | integration tests |
+
+**Tests performed** (30 Dec 2026, development container): 414 unit, integration and security tests, 15 end-to-end tests, lint and
+type check all pass.
+
+**Known limitations.** The check compares words and numbers, not pictures, colours, positions (such as a moved Gantt bar) or
+speaker notes. Decks exported before this change carry no reference and can't be checked. Saved decks stay on the PC until
+someone deletes them, even if the acquisition is deleted in A2IK.
+
 ## Documents page layout (29 Dec 2026)
 
 **Objective.** Once a deal has documents, put the library beside Next steps and move the upload box to the right (Kenja's request).

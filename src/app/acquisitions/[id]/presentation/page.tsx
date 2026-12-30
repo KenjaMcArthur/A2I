@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import { Download } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card } from "@/components/ui/card";
@@ -7,7 +8,9 @@ import { getCurrentUser } from "@/security/session";
 import { DRAFT } from "@/modules/presentation/deck-data";
 import type { GanttContent } from "@/modules/presentation/integration-slides";
 import { getStudio } from "@/modules/presentation/service";
+import { canOpenHere } from "@/modules/presentation/open-deck";
 import { SECTIONS, type StudioSlide } from "@/modules/presentation/studio";
+import { CheckReturnedDeck, OpenInPowerPoint } from "./deck-tools";
 import { ApproveDeckForm, IncludeButton, TitleEditor } from "./studio-controls";
 import { loadAcquisitionForPage } from "../data";
 
@@ -28,6 +31,7 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   const studio = await getStudio(user.id, id);
   const { slides, warnings, approval, canEdit, canApprove } = studio;
+  const canOpen = canOpenHere((await headers()).get("host"));
   const included = slides.filter((s) => s.included);
   const drafts = included.filter((s) => s.isDraft).length;
 
@@ -57,7 +61,12 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href={`/acquisitions/${id}/presentation/deck`} download className={`${button} bg-teal-800 text-white hover:bg-teal-700`}>
+            {canOpen && <OpenInPowerPoint acquisitionId={id} className={`${button} bg-teal-800 text-white hover:bg-teal-700`} />}
+            <a
+              href={`/acquisitions/${id}/presentation/deck`}
+              download
+              className={`${button} ${canOpen ? "border border-line bg-card text-ink hover:bg-surface" : "bg-teal-800 text-white hover:bg-teal-700"}`}
+            >
               <Download className="size-4" aria-hidden />
               Download PowerPoint
             </a>
@@ -141,6 +150,16 @@ async function Presentation({ params }: { params: Promise<{ id: string }> }) {
                 </div>
               )}
             </Card>
+            {canEdit && (
+              <Card>
+                <h2 className="text-base font-semibold text-ink">Check a returned deck</h2>
+                <p className="mt-1 mb-4 text-sm text-ink-muted">
+                  Someone edited the PowerPoint? Choose their file to see which words, figures and slides differ from the copy A2IK sent. It doesn&apos;t
+                  compare pictures, colours, positions or speaker notes. The file isn&apos;t kept.
+                </p>
+                <CheckReturnedDeck acquisitionId={id} />
+              </Card>
+            )}
           </div>
         </div>
 
