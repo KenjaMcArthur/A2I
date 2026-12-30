@@ -1,5 +1,9 @@
 # Changelog
 
+## New look, part 3 (30 Dec 2026)
+
+- **Decks and exports match the app:** PowerPoint, Canva, Excel and PDF files use the same colours. In Gantt charts red is critical, amber is high and purple is normal.
+
 ## New look, part 2 (30 Dec 2026)
 
 - **Deal board as rows:** work is grouped by when it is due (up to Day 1, Days 1 to 30, after Day 30), with a solid block for its status. Waiting approvals come first, and finished work is folded away.

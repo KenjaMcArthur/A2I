@@ -14,6 +14,20 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## New look, part 3: exported files (30 Dec 2026)
+
+**Objective.** Make the app and the deck it produces look like one product (D-35).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| PowerPoint, Canva, Excel and PDF files use the app's colours; a test fails if they differ | Verified | unit test, and slides checked by eye |
+
+**Tests performed** (30 Dec 2026, development container): 542 unit, integration and security tests, 21 end-to-end tests, lint and
+type check all pass.
+
+**Known limitations.** The deck keeps the Calibri typeface, because Figtree isn't installed on most PCs. A deck approved before this
+change shows as changed if it includes the six-month roadmap, because the words of that slide's legend changed. Approve it again.
+
 ## New look, part 2: the main screens (30 Dec 2026)
 
 **Objective.** Make the deal board and summary read at a glance, like the approved mock-up (D-35).
@@ -26,8 +40,9 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 **Tests performed** (30 Dec 2026, development container): 541 unit, integration and security tests, 21 end-to-end tests, lint and
 type check all pass. The board's end-to-end test needed one correction and was then run on its own.
+Also on Kenja's PC the same day: 541 and 21, all passed.
 
-**Known limitations.** Rows can't be dragged; use Move. The PowerPoint deck keeps its old colours until part 3.
+**Known limitations.** Rows can't be dragged; use Move.
 
 ## New look, part 1: the shared foundation (30 Dec 2026)
 

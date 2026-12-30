@@ -202,7 +202,7 @@ function roadmapSlide(i: ValueSlideInputs): SlideContent {
       ],
       rows: rows.map((r) => ({ ref: r.ref, title: r.title, workstream: r.workstreamName, startDay: r.startDay, endDay: r.endDay, priority: r.phase === "QUICK_WIN" ? "NORMAL" : "HIGH" })),
       hidden: i.roadmap.length - rows.length,
-      legend: "Teal = quick win, finished within the first 100 days; amber = runs past Day 100. Days count from completion (Day 1).",
+      legend: "Purple = quick win, finished within the first 100 days; amber = runs past Day 100. Days count from completion (Day 1).",
       emptyLabel: "Approved initiatives",
     },
     notes: [envelopeNote(i), "Approved initiatives on the six-month roadmap:", ...i.roadmap.map((r) => `- ${r.ref} ${r.title}: Day ${r.startDay + 1} to Day ${r.endDay + 1}.`)],
