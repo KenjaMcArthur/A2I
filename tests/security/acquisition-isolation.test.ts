@@ -25,7 +25,7 @@ import { getIntegration } from "@/modules/planning/queries";
 import { getReadiness } from "@/modules/planning/readiness";
 import { getDateChangePreview, getStageHistory, recordStage } from "@/modules/planning/stages";
 import { exportDeck, exportPdf, exportWorkbook, getDeckPreview, getStudio } from "@/modules/presentation/service";
-import { setSlideTitle } from "@/modules/presentation/studio";
+import { setSlideTitle } from "@/modules/presentation/slide-edits";
 import { addMember, getTeam } from "@/modules/team/service";
 import { resetDatabase } from "../support/fixtures";
 

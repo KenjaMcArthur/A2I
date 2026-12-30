@@ -12,7 +12,8 @@ import { approveFact } from "@/modules/knowledge-base/review";
 import { addMember } from "@/modules/team/service";
 import { parsePdfPages } from "@/modules/documents/parse";
 import { approveDeckVersion, exportDeck, exportForCanva, exportPdf, exportWorkbook, getStudio } from "@/modules/presentation/service";
-import { setSlideTitle, setSlidesIncluded, StudioError } from "@/modules/presentation/studio";
+import { setSlideTitle, setSlidesIncluded } from "@/modules/presentation/slide-edits";
+import { StudioError } from "@/modules/presentation/studio-error";
 import { resetDatabase } from "../support/fixtures";
 
 const docs = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents");

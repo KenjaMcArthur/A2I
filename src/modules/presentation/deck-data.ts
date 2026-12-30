@@ -54,7 +54,16 @@ export type SlideContent = {
   gantt?: GanttContent;
   /** Speaker notes lines; when absent, notes are built from `values`. */
   notes?: string[];
+  /** Words and arrangement people added in the Studio (decision D-37 part 2). Never records, never from here. */
+  takeaway?: string;
+  comments?: SlideComment[];
+  ownNotes?: string;
+  arrangement?: Arrangement;
 };
+
+/** A commentary box. Its place is a share, from 0 to 1, of the slide's content area. */
+export type SlideComment = { id: string; text: string; x: number; y: number; w: number; h: number };
+export type Arrangement = "side" | "below" | "chart-left";
 
 type FieldRow = Profile["fields"][number];
 type ApprovedFact = FieldRow["approved"][number];

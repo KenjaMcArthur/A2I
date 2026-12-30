@@ -34,7 +34,9 @@ function notes(values: SlideValue[]): string {
     }),
   ].join("\n");
 }
-export const slideNotes = (content: SlideContent) => (content.notes ? content.notes.join("\n") : notes(content.values));
+/** Where every figure on a slide came from. Locked: people can add notes above it, never change it. */
+export const slideSources = (content: SlideContent) => (content.notes ? content.notes.join("\n") : notes(content.values));
+export const slideNotes = (content: SlideContent) => [content.ownNotes, slideSources(content)].filter(Boolean).join("\n\n");
 
 const TEMPLATE_MASTER = "A2IK";
 
@@ -106,7 +108,7 @@ export async function buildPptx(slides: SlideContent[], info: DeckInfo, { forCan
     pptx.defineSlideMaster({ title: TEMPLATE_MASTER, objects: [{ placeholder: { options: { name: "title", type: "title", x: t.x * scale, y: t.y * scale, w: t.w * scale, h: t.h * scale }, text: "" } }] });
   }
 
-  const sources = forCanva ? sourcesSlides(slides.map((s) => ({ number: s.number, text: slideNotes(s) }))) : [];
+  const sources = forCanva ? sourcesSlides(slides.map((s) => ({ number: s.number, text: slideSources(s) }))) : [];
   for (const content of [...slides, ...sources]) {
     const slide = pptx.addSlide(template ? { masterName: TEMPLATE_MASTER } : undefined);
     if (!template) {
