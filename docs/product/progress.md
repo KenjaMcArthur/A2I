@@ -14,6 +14,25 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Safe storage, part 2: back up and let go (30 Dec 2026)
+
+**Objective.** Survive a broken PC, and decide on purpose how long each deal is kept (D-33).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| "Back up now": database and documents, encrypted, and restored into a temporary database before it counts | Verified | integration and e2e tests |
+| Damaged or incomplete backups, and the wrong key, are refused | Verified | integration test |
+| Restore into an empty A2IK; refused where deals exist | Verified | integration test |
+| Backups older than the limit are removed, never the newest or other people's files | Verified | unit and integration tests |
+| Weekly backup reminder and review-date reminder in My actions | Verified | unit and integration tests |
+| Deletion block for a deal and its documents, in the decision register | Verified | integration and e2e tests |
+
+**Tests performed** (30 Dec 2026, development container): 467 unit, integration and security tests, 19 end-to-end tests, lint and type check all pass.
+
+**Known limitations.** Backups run when someone presses the button, not on a schedule. The default backup folder is on the same
+disk as A2IK, and Settings says so until another is chosen. A backup can't be opened without the document key. Backups made
+before a deal was deleted still hold it until they are removed. One year is a starting point, not legal advice on retention.
+
 ## Safe storage, part 1: lock and record (30 Dec 2026)
 
 **Objective.** Keep deal documents locked on the PC and know who opened them (D-33).
@@ -29,11 +48,11 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | The database gets its own password | Verified | unit test, and by hand against a throwaway database |
 
 **Tests performed** (30 Dec 2026, development container): 453 unit, integration and security tests, 18 end-to-end tests, lint and
-type check all pass.
+type check all pass. Also on Kenja's PC the same day: 453 and 18, all passed, with the password script and the conversion at start checked by hand.
 
 **Known limitations.** The page text and facts in the database are not encrypted by A2IK; Windows device encryption covers them.
 Someone signed in to the same Windows account can read both the key and the files. A stored file's name is a fingerprint of its
-contents, so someone who already has a document could tell that it is stored. There is no backup until part 2. This doesn't make
+contents, so someone who already has a document could tell that it is stored. Backups came with part 2. This doesn't make
 A2IK ready for real deal documents.
 
 ## Canva file, part 2 of the PowerPoint and Canva link (30 Dec 2026)

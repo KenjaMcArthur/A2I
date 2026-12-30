@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
+import { requireDeletable } from "@/modules/acquisitions/retention";
 import { deleteStoredFile } from "./storage";
 
 /**
@@ -64,6 +65,7 @@ export async function deleteDocument(actorId: string, acquisitionId: string, ver
 
   await db.$transaction(
     async (tx) => {
+      await requireDeletable(tx, acquisitionId);
       const resting = await restingOn(tx, acquisitionId, document.id);
       const ids = (k: keyof typeof resting) => resting[k].map((r) => r.id);
       const all = Object.values(resting).flat();

@@ -56,3 +56,35 @@ test("the original opens and is logged, and one document can be deleted after a 
   await expect(page.getByText("If the key and your copy are both lost")).toBeVisible();
   await page.screenshot({ path: "test-results/settings.png" });
 });
+
+test("a backup is made and tested in one click, and a block stops deletion", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page);
+  await page.goto("/acquisitions/new");
+  await page.getByLabel("Code name").fill("Project Atlas Retention");
+  await page.getByLabel("Sector").fill("HR & Payroll Software");
+  await page.getByRole("button", { name: "Create acquisition" }).click();
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
+  const deal = page.url().replace(/\/documents.*/, "");
+
+  await page.goto(`${deal}?view=summary`);
+  await page.getByRole("link", { name: "How long to keep this deal" }).click();
+  await page.getByLabel("Reason").fill("Dispute with the seller");
+  await page.getByRole("button", { name: "Block deletion" }).click();
+  await expect(page.getByText("Deletion is blocked: Dispute with the seller")).toBeVisible();
+  await page.screenshot({ path: "test-results/retention.png", fullPage: true });
+
+  await page.goto(`${deal}/delete`);
+  await expect(page.getByText("Deletion is blocked for this deal:")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Delete/ })).toHaveCount(0);
+  await page.getByRole("link", { name: "See the block" }).click();
+  await page.getByLabel("Reason").fill("Settled");
+  await page.getByRole("button", { name: "Allow deletion again" }).click();
+  await expect(page.getByText("Deletion is allowed.")).toBeVisible();
+
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Back up now" }).click();
+  await expect(page.getByText(/and the restore test passed/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: "Test the latest backup" })).toBeVisible();
+  await page.screenshot({ path: "test-results/settings-backup.png", fullPage: true });
+});

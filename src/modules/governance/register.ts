@@ -18,6 +18,9 @@ const OTHER_DECISIONS = new Set([
   "envelope.contingency_set",
   "acquisition.completion_date_set",
   "document.deleted",
+  "retention.kept",
+  "retention.deletion_blocked",
+  "retention.deletion_allowed",
 ]);
 
 /** Which kind of decision an audit action is, or null for routine activity (uploads, sign-ins, proposals). */
