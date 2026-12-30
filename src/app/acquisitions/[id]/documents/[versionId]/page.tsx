@@ -10,6 +10,7 @@ import { EDITOR_ROLES } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
 import { chunkNoun, getReviewCounts, getVersionForReview, listDocuments } from "@/modules/documents/service";
 import { ButtonLink } from "@/components/ui/button";
+import { logDocumentView } from "@/modules/documents/originals";
 import { listFactsForVersion, type VersionFact } from "@/modules/knowledge-base/queries";
 import { getProfile } from "@/modules/knowledge-base/profile";
 import { highlightSegments } from "@/modules/knowledge-base/quote";
@@ -40,6 +41,7 @@ async function Review({ params }: { params: Promise<{ id: string; versionId: str
   const user = await getCurrentUser();
   const version = await getVersionForReview(user.id, id, versionId);
   if (!version) notFound();
+  await logDocumentView(user.id, id, { id: versionId, title: version.document.title });
 
   const [facts, profile, documents, counts] = await Promise.all([
     listFactsForVersion(user.id, id, versionId),
