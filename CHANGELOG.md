@@ -6,6 +6,7 @@
 - **Backup reminder:** My actions tells you when the last backup is a week old.
 - **Restore:** `pnpm backup:restore` puts a backup into a new, empty A2IK, for example on a new PC.
 - **Review dates:** each deal has one, a year after it was added. When it arrives, My actions asks you to keep, archive or delete the deal.
+- **Only this PC:** A2IK now answers only on your own computer. Before, other devices on the same network might have reached the sign-in page.
 - **Block deletion:** stop a deal and its documents from being deleted, with a reason.
 
 ## Safe storage, part 1 (30 Dec 2026)

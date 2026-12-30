@@ -48,7 +48,7 @@ before a deal was deleted still hold it until they are removed. One year is a st
 | The database gets its own password | Verified | unit test, and by hand against a throwaway database |
 
 **Tests performed** (30 Dec 2026, development container): 453 unit, integration and security tests, 18 end-to-end tests, lint and
-type check all pass.
+type check all pass. Also on Kenja's PC the same day: 453 and 18, all passed, with the password script and the conversion at start checked by hand.
 
 **Known limitations.** The page text and facts in the database are not encrypted by A2IK; Windows device encryption covers them.
 Someone signed in to the same Windows account can read both the key and the files. A stored file's name is a fingerprint of its
