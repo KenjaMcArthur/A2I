@@ -14,6 +14,31 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Presentation Studio, part 1: themes and slides you work on in the app (30 Dec 2026)
+
+**Objective.** Open the Studio on a theme choice, then work on real slides in the app instead of downloading the file first (D-37;
+template upload is new scope beyond PRD v1.2, approved by Kenja).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| The Studio opens on four standard themes or an upload of your own PowerPoint template | Verified | integration and e2e tests |
+| True slide preview with a slide strip; titles typed on the slide; slides left out or put back from the strip | Verified | unit and e2e tests |
+| All 27 slides show in every standard theme and in an uploaded template | Verified | e2e test |
+| No word or figure changes with the theme | Verified | unit and e2e tests |
+| PowerPoint and Canva files in the chosen theme; a template's own slides never reach the file | Verified | unit and integration tests |
+| Templates kept encrypted, in backups, deleted with the deal; only Integration Managers and Portfolio Directors choose or upload | Verified | integration tests |
+| The file opens in PowerPoint without a repair message | Implemented | opened in LibreOffice only; PowerPoint check on Kenja's PC pending |
+
+**Database.** One migration adds `DeckTemplate` and `DeckTheme`.
+
+**Tests performed** (30 Dec 2026, development container): 631 unit, integration and security tests, 23 end-to-end tests, lint and
+type check all pass. The suites ran in parallel groups, each with its own database.
+
+**Known limitations.** The preview is close to PowerPoint, not identical: the chart is drawn slightly differently, a font missing from the
+computer is replaced, and some template shapes and gradients aren't shown on screen (the page says so). A template title in a dark colour
+over a dark picture stays hard to read. A very long table can run past the bottom of a slide. Excel and PDF files keep the A2IK look.
+Commentary, own notes and reordering come in part 2.
+
 ## Investment case, part 2: keep checking after Day 1 (30 Dec 2026)
 
 **Objective.** Show whether the deal is reaching what it was bought for, up to six months after completion (D-36; new scope beyond PRD v1.2, approved by Kenja).

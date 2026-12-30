@@ -1,13 +1,17 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { VaultError } from "@/modules/documents/vault";
+import { RetentionError } from "@/modules/acquisitions/retention";
 import { getCurrentUser } from "@/security/session";
 import { AccessDeniedError } from "@/security/access";
 import type { ActionState } from "@/modules/assessment/actions";
 import { setSlideTitle, setSlidesIncluded, StudioError } from "./studio";
 import { canOpenHere } from "./open-deck";
 import { MAX_DECK_BYTES } from "./read-pptx";
+import { chooseTheme, deleteTemplate, uploadTemplate } from "./theme-service";
 import { approveDeckVersion, checkReturnedDeck, openDeckInPowerPoint } from "./service";
 
 /** Runs a Studio change and turns the expected refusals into plain messages. */
@@ -18,7 +22,7 @@ async function run(denied: string, work: (userId: string) => Promise<string>): P
     refresh();
     return { message };
   } catch (e) {
-    if (e instanceof StudioError) return { error: e.message };
+    if (e instanceof StudioError || e instanceof VaultError || e instanceof RetentionError) return { error: e.message };
     if (e instanceof AccessDeniedError) return { error: denied };
     throw e;
   }
@@ -70,4 +74,28 @@ export async function checkDeckAction(acquisitionId: string, _prev: CheckState, 
     if (e instanceof AccessDeniedError) return { error: "Only an Integration Manager or Portfolio Director of this acquisition can check a returned deck." };
     throw e;
   }
+}
+
+/** Upload a PowerPoint template. It appears in the theme choice, and nothing changes until someone uses it. */
+export async function uploadTemplateAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a PowerPoint template first." };
+  return run(EDITORS_ONLY, async (userId) => {
+    const { name, whyNotFull } = await uploadTemplate(userId, acquisitionId, file.name, new Uint8Array(await file.arrayBuffer()), form.get("mayUse") === "yes");
+    return `Read "${name}". ${whyNotFull ? "Only its colours and fonts can be used." : "Check it below, then use it."}`;
+  });
+}
+
+/** Use a standard theme, or a template with one of its layouts, then open the slides. */
+export async function chooseThemeAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const templateId = String(form.get("templateId") ?? "");
+  const result = await run(EDITORS_ONLY, (userId) =>
+    chooseTheme(userId, acquisitionId, templateId ? { templateId, layoutPart: String(form.get("layout") ?? "") || null } : { themeKey: String(form.get("theme") ?? "") }),
+  );
+  if (result.error) return result;
+  redirect(`/acquisitions/${acquisitionId}/presentation`);
+}
+
+export async function deleteTemplateAction(acquisitionId: string, templateId: string, _prev: ActionState): Promise<ActionState> {
+  return run(EDITORS_ONLY, (userId) => deleteTemplate(userId, acquisitionId, templateId));
 }

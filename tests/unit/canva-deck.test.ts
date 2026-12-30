@@ -1,7 +1,8 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildPptx } from "@/modules/presentation/build-pptx";
-import { barLayout, sourcesSlides } from "@/modules/presentation/canva-slides";
+import { sourcesSlides } from "@/modules/presentation/canva-slides";
+import { barLayout } from "@/modules/presentation/draw-slide";
 import type { SlideContent, SlideValue } from "@/modules/presentation/deck-data";
 import { readPptx } from "@/modules/presentation/read-pptx";
 
@@ -36,7 +37,7 @@ describe("the deck for Canva", () => {
   });
 
   it("scales bars from zero, with negative figures below the line", () => {
-    const { zeroY, bars } = barLayout([{ name: "EBITDA", color: "000000", bars: [{ value: 300, display: "" }, { value: -100, display: "" }] }], 2, { x: 0, y: 1, w: 4, h: 4 });
+    const { zeroY, bars } = barLayout([{ name: "EBITDA", colour: "000000", bars: [{ value: 300, display: "" }, { value: -100, display: "" }] }], 2, { x: 0, y: 1, w: 4, h: 4 });
     expect(zeroY).toBe(4);
     expect(bars.map((b) => [b.y, b.h])).toEqual([[1, 3], [4, 1]]);
   });

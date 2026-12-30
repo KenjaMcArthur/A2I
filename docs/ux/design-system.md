@@ -4,6 +4,9 @@
 own, and `tests/unit/theme.test.ts` fails if one does, or if a new value makes text hard to read (contrast below 4.5 to 1).
 PowerPoint, Excel and PDF files repeat the values in `src/modules/presentation/colours.ts`; the same test says so if they differ.
 
+Slides have their own themes in `src/modules/presentation/themes.ts` (A2IK plum, Boardroom blue, Clean white, Slate and coral), or take one
+from an uploaded template. A theme changes slides only, never the app.
+
 The look is "Workboard" (chosen by Kenja, 30 Dec 2026). These colours are a first version; the final scheme comes later.
 
 | Name | Value now | Use |

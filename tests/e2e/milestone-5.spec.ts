@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { execSync } from "node:child_process";
 import path from "node:path";
-import { signIn } from "./helpers";
+import { signIn, openStudio } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 const DOCS = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents");
@@ -186,14 +186,14 @@ test("growth opportunities, business cases, overlaps, the investment envelope, t
   await expect(r1.getByText(/would create a loop/)).toBeVisible();
 
   // 7. Slides 19 to 24 read the approved envelope, opportunities and roadmap.
-  await pd.goto(`${base}/presentation`);
-  await expect(pd.getByTestId("slide-24")).toContainText("total investment for");
-  await expect(pd.getByTestId("slide-24")).toContainText("£63,000");
-  await expect(pd.getByTestId("slide-22")).toContainText("2 quick wins in the first 100 days and 1 initiative running to Day 180");
-  await expect(pd.getByTestId("slide-23")).toContainText("Month 27 · ROI 28.2%");
+  const envelope = await openStudio(pd, base, 24);
+  await expect(envelope.getByLabel("Title for slide 24")).toHaveValue(/total investment for/);
+  await expect(envelope).toContainText("£63,000");
+  await expect((await openStudio(pd, base, 22)).getByLabel("Title for slide 22")).toHaveValue(/2 quick wins in the first 100 days and 1 initiative running to Day 180/);
+  await expect(await openStudio(pd, base, 23)).toContainText("Month 27 · ROI 28.2%");
   // Milestone 7: slide 25 lists the approvals, and slide 1 summarises the deck.
-  await expect(pd.getByTestId("slide-25")).toContainText(/Investment envelope\s*Approved on/);
-  await expect(pd.getByTestId("slide-1")).toContainText("slides fully approved");
+  await expect(await openStudio(pd, base, 25)).toContainText(/Investment envelope\s*Approved on/);
+  await expect((await openStudio(pd, base, 1)).getByLabel("Title for slide 1")).toHaveValue(/slides fully approved/);
   await expect(pd.getByText("Executive deck: 27 slides")).toBeVisible();
 
   // 8. A change to what the envelope covers needs approval again.

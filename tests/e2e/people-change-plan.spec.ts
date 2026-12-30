@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { signIn, openStudio } from "./helpers";
 
 const HR = "hr.lead@northbridge.example";
 const DIRECTOR = "portfolio.director@northbridge.example";
@@ -96,8 +96,7 @@ test("Change plan: a message needs HR and the director, busy teams are flagged, 
   await expect(welcome).toContainText("Approved");
   await page.getByRole("button", { name: "Share Welcome to the group" }).click();
   await expect(welcome).toContainText("Shared with acquired leadership");
-  await page.goto(`${base}/presentation`);
-  await expect(page.getByText("Welcome to the group").first()).toBeVisible();
+  await expect(await openStudio(page, base, 15)).toContainText("Welcome to the group");
   await expect(page.getByText("News for customers")).toHaveCount(0);
   await signOut();
 

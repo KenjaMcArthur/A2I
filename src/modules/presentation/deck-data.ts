@@ -2,6 +2,7 @@ import specsJson from "../../../library/slides/executive-deck.v6.json";
 import type { Profile } from "@/modules/knowledge-base/profile";
 import { formatNumber } from "@/modules/knowledge-base/values";
 import { getField } from "@/modules/profile-fields/catalogue";
+import { DRAFT } from "./draft";
 import type { GanttContent } from "./integration-slides";
 
 /**
@@ -10,7 +11,7 @@ import type { GanttContent } from "./integration-slides";
  * Everything here is ordinary code with no AI, so the same approved data always gives the same deck.
  */
 export const DECK_VERSION: string = specsJson.version;
-export const DRAFT = "Draft: data pending";
+export { DRAFT };
 
 type SlideSpec = {
   number: number;

@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
-import { deleteStoredFile } from "@/modules/documents/storage";
+import { deleteFileIfUnused } from "@/modules/documents/file-use";
 import { defaultReviewDate, requireDeletable } from "./retention";
 import { createAcquisitionSchema, type CreateAcquisitionInput } from "./schema";
 
@@ -81,7 +81,8 @@ export async function deleteAcquisition(actorId: string, acquisitionId: string, 
 
   const summary = await getDeletionSummary(actorId, acquisitionId);
   const versions = await db.documentVersion.findMany({ where: { acquisitionId }, select: { storagePath: true } });
-  const storagePaths = [...new Set(versions.map((v) => v.storagePath))];
+  const templates = await db.deckTemplate.findMany({ where: { acquisitionId }, select: { storagePath: true } });
+  const storagePaths = [...new Set([...versions, ...templates].map((v) => v.storagePath))];
 
   await db.$transaction(async (tx) => {
     await requireDeletable(tx, acquisitionId);
@@ -99,9 +100,5 @@ export async function deleteAcquisition(actorId: string, acquisitionId: string, 
   });
 
   // Files are removed after the records, so a failure here can only leave an unused file behind, never a broken record.
-  const stillUsed = await db.documentVersion.findMany({ where: { storagePath: { in: storagePaths } }, select: { storagePath: true } });
-  const keep = new Set(stillUsed.map((v) => v.storagePath));
-  for (const storagePath of storagePaths) {
-    if (!keep.has(storagePath)) await deleteStoredFile(storagePath);
-  }
+  for (const storagePath of storagePaths) await deleteFileIfUnused(storagePath);
 }

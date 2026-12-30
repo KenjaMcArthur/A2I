@@ -3,7 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { requireDeletable } from "@/modules/acquisitions/retention";
 import { MIN_ROLES } from "@/modules/people/retention";
-import { deleteStoredFile } from "./storage";
+import { deleteFileIfUnused } from "./file-use";
 
 /**
  * Deleting one document (decision D-33). Every record needs evidence (product rule 2), so a record that rests only
@@ -128,7 +128,5 @@ export async function deleteDocument(actorId: string, acquisitionId: string, ver
   );
 
   // The files go last, so a failure here can only leave an unused encrypted file, never a broken record.
-  for (const v of document.versions) {
-    if ((await db.documentVersion.count({ where: { storagePath: v.storagePath } })) === 0) await deleteStoredFile(v.storagePath);
-  }
+  for (const v of document.versions) await deleteFileIfUnused(v.storagePath);
 }

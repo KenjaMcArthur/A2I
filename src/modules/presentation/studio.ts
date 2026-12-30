@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import type { AcquisitionRole } from "@/generated/prisma/enums";
 import { DRAFT, type SlideContent } from "./deck-data";
+import { StudioError } from "./studio-error";
 
 /**
  * Presentation Studio (milestone 7 part 2): sections, a person's slide titles, which slides go into exports,
@@ -24,7 +25,7 @@ export const SECTIONS = [
 
 export const sectionOf = (n: number) => SECTIONS.find((s) => n >= s.from && n <= s.to)!;
 
-export class StudioError extends Error {}
+export { StudioError };
 
 export type StudioSlide = SlideContent & { codeTitle: string; titleEditedBy: string | null; included: boolean };
 type Setting = { slideNumber: number; customTitle: string | null; included: boolean; editorName: string | null };

@@ -52,8 +52,12 @@ async function countRows(client: Client): Promise<Record<string, number>> {
   return counts;
 }
 
-const storedFiles = async (client: Client) =>
-  (await client.query<{ path: string }>('SELECT DISTINCT "storagePath" AS path FROM public."DocumentVersion" ORDER BY 1')).rows.map((r) => r.path);
+/** Every stored file the database points at: documents, and deck templates (a table that older backups don't have). */
+async function storedFiles(client: Client): Promise<string[]> {
+  const { rows } = await client.query<{ templates: boolean }>(`SELECT to_regclass('public."DeckTemplate"') IS NOT NULL AS templates`);
+  const templates = rows[0].templates ? 'UNION SELECT "storagePath" FROM public."DeckTemplate"' : "";
+  return (await client.query<{ path: string }>(`SELECT DISTINCT "storagePath" AS path FROM public."DocumentVersion" ${templates} ORDER BY 1`)).rows.map((r) => r.path);
+}
 
 /** Make a backup, prove it restores, and only then remove old ones. Returns what was backed up. */
 export async function makeBackup(databaseUrl: string, now = new Date()) {

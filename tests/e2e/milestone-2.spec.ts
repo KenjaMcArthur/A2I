@@ -1,5 +1,5 @@
 import path from "node:path";
-import { signIn } from "./helpers";
+import { signIn, dealPath, openExports, openStudio } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 const PACK = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents/03-financial-pack.xlsx");
@@ -42,9 +42,10 @@ test("the Excel financial pack is read by code, approved by a person, and appear
   await expect(page.getByTestId("profile-gross_profit").getByRole("link", { name: "P&L!A12:D12" })).toBeVisible();
 
   // Presentation Studio: approved values appear, everything else is marked draft; the deck downloads.
-  await page.getByRole("navigation").getByRole("link", { name: "Presentation Studio" }).click();
-  await expect(page.getByTestId("slide-6")).toContainText("92%");
-  await expect(page.getByTestId("slide-6")).toContainText("Draft: data pending");
+  const s6 = await openStudio(page, dealPath(page), 6);
+  await expect(s6).toContainText("92%");
+  await expect(s6).toContainText("Draft: data pending");
+  await openExports(page);
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PowerPoint" }).click();
   expect((await download).suggestedFilename()).toBe("Project-Atlas-Finance-executive-deck.pptx");
