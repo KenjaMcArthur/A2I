@@ -25,7 +25,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Long explanations behind "How this works"; safety rules stay visible | Implemented | checked by eye |
 
 **Tests performed** (30 Dec 2026, development container): 541 unit, integration and security tests, 21 end-to-end tests, lint and
-type check all pass.
+type check all pass. The board's end-to-end test needed one correction and was then run on its own.
 
 **Known limitations.** Rows can't be dragged; use Move. The PowerPoint deck keeps its old colours until part 3.
 
