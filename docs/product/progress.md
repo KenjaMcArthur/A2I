@@ -33,7 +33,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 **Database.** One migration adds the tables `CommsMessage`, `ChangeImpact` and `StaffCheckIn`.
 
 **Tests performed** (30 Dec 2026, development container): 517 unit, integration and security tests, 21 end-to-end tests, lint
-and type check all pass.
+and type check all pass. Also on Kenja's PC the same day, in one complete run with no re-runs: 517 and 21.
 
 **Known limitations.** Messages have a day, not a time, so on the same day A2IK can only remind you that employees should hear first.
 People write the messages; A2IK doesn't draft them. A "month" is a calendar month, or a 30-day block until there is a completion
