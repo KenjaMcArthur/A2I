@@ -14,6 +14,26 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## PowerPoint link, part 1 (30 Dec 2026)
+
+**Objective.** Go from the Studio straight into PowerPoint, and see what someone changed when a deck comes back (D-32).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| "Open in PowerPoint" saves a new file on the PC, never over an old one, with the same content as the download | Verified | unit, integration and e2e tests |
+| The saved file opens in PowerPoint on Windows | Verified | by hand on Kenja's PC with the app's own code; automated tests don't start PowerPoint |
+| Offered only when the page is opened on the PC that runs A2IK; anyone else gets the download | Verified | unit test |
+| "Check a returned deck" lists changed, removed and added words and figures (tables and chart included), and missing or added slides | Verified | unit, integration and e2e tests |
+| Checking changes no record and doesn't keep the file; every send and check is audited | Verified | integration tests |
+
+**Tests performed** (30 Dec 2026, development container): 436 unit, integration and security tests, 16 end-to-end tests, lint and
+type check all pass. On Kenja's PC the same day: 431 and 16, all passed, before the named owners were merged in. A figure changed in
+PowerPoint there was the only change the check listed.
+
+**Known limitations.** The check compares words and numbers, not pictures, colours, positions (such as a moved Gantt bar) or
+speaker notes. Decks exported before this change carry no reference and can't be checked. Saved decks stay on the PC until
+someone deletes them, even if the acquisition is deleted in A2IK.
+
 ## Deal board, part 2: named owners (30 Dec 2026)
 
 **Objective.** Name the person responsible for each plan activity and Day 1 item, and let functional leads keep their own work up to date (D-31).

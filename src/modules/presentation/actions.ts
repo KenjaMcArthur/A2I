@@ -1,11 +1,14 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { headers } from "next/headers";
 import { getCurrentUser } from "@/security/session";
 import { AccessDeniedError } from "@/security/access";
 import type { ActionState } from "@/modules/assessment/actions";
 import { setSlideTitle, setSlidesIncluded, StudioError } from "./studio";
-import { approveDeckVersion } from "./service";
+import { canOpenHere } from "./open-deck";
+import { MAX_DECK_BYTES } from "./read-pptx";
+import { approveDeckVersion, checkReturnedDeck, openDeckInPowerPoint } from "./service";
 
 /** Runs a Studio change and turns the expected refusals into plain messages. */
 async function run(denied: string, work: (userId: string) => Promise<string>): Promise<ActionState> {
@@ -40,4 +43,31 @@ export async function setIncludedAction(acquisitionId: string, _prev: ActionStat
 
 export async function approveDeckAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
   return run("Only the Portfolio Director can approve the deck.", (userId) => approveDeckVersion(userId, acquisitionId, String(form.get("note") ?? "")));
+}
+
+/** "Open in PowerPoint": saves a new copy on this PC and opens it. Refused when A2IK runs on another computer. */
+export async function openDeckAction(acquisitionId: string, _prev: ActionState): Promise<ActionState> {
+  const host = (await headers()).get("host");
+  return run("You no longer have access to this acquisition.", async (userId) => {
+    if (!canOpenHere(host)) throw new StudioError("A2IK isn't running on this computer, so it can't open PowerPoint here. Use Download PowerPoint.");
+    const { fullPath, opened } = await openDeckInPowerPoint(userId, acquisitionId);
+    return `${opened ? "Opening in PowerPoint. Saved as" : "The deck was saved but not opened. Open it yourself from"} ${fullPath}`;
+  });
+}
+
+export type CheckState = { error?: string; result?: Awaited<ReturnType<typeof checkReturnedDeck>> };
+
+/** "Check a returned deck": lists what someone changed. Nothing is accepted, and the file isn't kept. */
+export async function checkDeckAction(acquisitionId: string, _prev: CheckState, form: FormData): Promise<CheckState> {
+  const user = await getCurrentUser();
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose the PowerPoint file that came back." };
+  if (file.size > MAX_DECK_BYTES) return { error: "The file is larger than 20 MB." };
+  try {
+    return { result: await checkReturnedDeck(user.id, acquisitionId, file.name, new Uint8Array(await file.arrayBuffer())) };
+  } catch (e) {
+    if (e instanceof StudioError) return { error: e.message };
+    if (e instanceof AccessDeniedError) return { error: "Only an Integration Manager or Portfolio Director of this acquisition can check a returned deck." };
+    throw e;
+  }
 }
