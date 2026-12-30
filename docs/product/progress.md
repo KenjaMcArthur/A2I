@@ -47,7 +47,7 @@ A2IK ready for real deal documents.
 | The file imports well into Canva | Not measured | needs a trial import by Kenja |
 
 **Tests performed** (30 Dec 2026, development container): 441 unit, integration and security tests, 17 end-to-end tests, lint and
-type check all pass.
+type check all pass. Also on Kenja's PC the same day: 441 and 17, all passed, and the file opened in PowerPoint without a repair message.
 
 **Known limitations.** Canva may change fonts, tables or spacing; the trial import shows what survives. A direct link to Canva
 is not built and waits for that trial.
