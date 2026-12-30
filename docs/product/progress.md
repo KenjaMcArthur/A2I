@@ -33,6 +33,8 @@ template upload is new scope beyond PRD v1.2, approved by Kenja).
 
 **Tests performed** (30 Dec 2026, development container): 631 unit, integration and security tests, 23 end-to-end tests, lint and
 type check all pass. The suites ran in parallel groups, each with its own database.
+On Kenja's PC the same day, the first run gave 631 of 631 and 22 of 23: the milestone 0 test expects an empty portfolio and the new themes
+test ran before it. Running in parallel groups had hidden this. The new test was renamed so it runs later (no app code changed).
 
 **Known limitations.** The preview is close to PowerPoint, not identical: the chart is drawn slightly differently, a font missing from the
 computer is replaced, and some template shapes and gradients aren't shown on screen (the page says so). A template title in a dark colour
