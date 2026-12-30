@@ -3,7 +3,8 @@ import type { CaseCheckStatus, CaseDirection, DriftChoice } from "@/generated/pr
 import { possibleOwners } from "@/modules/planning/owners";
 import { CaseError, requireCaseDirector, requireCaseEditor } from "./access";
 import { caseChanges, caseHash, CASE_STATUS_LABELS, CHOICE_LABELS, CHOICES_FOR, COMPARABLE_FIELDS, comparedByCode, investmentApproved, statementKey } from "./drift";
-import { compareCase, currentVersion, draftCase, evidenceOptions, linkOptions } from "./queries";
+import { compareCase, currentVersion, draftCase, evidenceOptions, linkOptions, reviewsDue } from "./queries";
+import { hasTarget, measureOf, reviewLabel } from "./reviews";
 
 /**
  * Changes to the investment case (D-36). The Integration Manager or Portfolio Director prepares wording and numbers
@@ -126,4 +127,27 @@ export async function linkActivity(actorId: string, acquisitionId: string, activ
     db.activity.update({ where: { id: activityId }, data: { sourceType, sourceId, sourceNoLongerApplies: false } }),
     db.auditEvent.create({ data: { acquisitionId, actorId, action: "activity.linked", entityType: "Activity", entityId: activityId, after: { title: `${activity.ref} ${activity.title}`, note: `Serves ${target.label}` } } }),
   ]);
+}
+
+/**
+ * Enter the latest figure for one target at a review, with its source (D-36 part 2). Figures are never edited: entering
+ * another for the same review corrects it, and the first stays in the history.
+ */
+export async function recordReading(actorId: string, acquisitionId: string, thesisItemId: string, shownMeasure: string, input: { day: number; value: number | null; asOf: Date | null; source: string; note: string }, today = new Date()) {
+  const { acquisition } = await requireCaseEditor(actorId, acquisitionId);
+  const target = (await currentVersion(acquisitionId))?.items.find((s) => s.thesisItemId === thesisItemId && hasTarget(s));
+  if (!target) throw new CaseError("Only a locked objective with a target number can have a figure.");
+  if (measureOf(target) !== shownMeasure) throw new CaseError("The target changed since you opened the page. Read it again first.");
+  if (!(await reviewsDue(acquisition, today)).some((r) => r.day === input.day)) throw new CaseError("Choose a review whose day has come.");
+  if (input.value === null) throw new CaseError("Enter the figure.");
+  if (!input.asOf) throw new CaseError("Enter the date the figure is from.");
+  if (input.asOf > today) throw new CaseError("The figure can't be from a later date than today.");
+  const source = clean(input.source, 500);
+  if (!source) throw new CaseError("Say where the figure comes from.");
+  const { day, value, asOf } = input;
+  const note = clean(input.note, 1000);
+  await db.$transaction(async (tx) => {
+    const r = await tx.caseReading.create({ data: { acquisitionId, thesisItemId, measure: shownMeasure, day, value, asOf, source, note, recordedById: actorId } });
+    await tx.auditEvent.create({ data: { acquisitionId, actorId, action: "case.figure_recorded", entityType: "CaseReading", entityId: r.id, after: { title: target.title, review: reviewLabel(day), value, asOf, source, note } } });
+  });
 }

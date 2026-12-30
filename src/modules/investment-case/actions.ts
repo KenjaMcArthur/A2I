@@ -7,7 +7,7 @@ import { parseNumberInput } from "@/modules/knowledge-base/values";
 import { AccessDeniedError } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
 import { CaseError } from "./access";
-import { checkAssumption, decideDrift, linkActivity, lockCase, saveCaseDraft } from "./service";
+import { checkAssumption, decideDrift, linkActivity, lockCase, recordReading, saveCaseDraft } from "./service";
 
 /** Server actions for the Investment case tab. The services re-check the person's role and every rule. */
 async function handle(run: (userId: string) => Promise<string | void>): Promise<ActionState> {
@@ -73,4 +73,16 @@ export async function decideDriftAction(acquisitionId: string, driftKey: string,
 export async function linkActivityAction(acquisitionId: string, activityId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
   const [sourceType = "", sourceId = ""] = text(form, "serves").split(":");
   return handle((userId) => linkActivity(userId, acquisitionId, activityId, sourceType, sourceId));
+}
+
+export async function recordReadingAction(acquisitionId: string, thesisItemId: string, shownMeasure: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  return handle((userId) =>
+    recordReading(userId, acquisitionId, thesisItemId, shownMeasure, {
+      day: Number(text(form, "day")),
+      value: numberFrom(form, "value", "The figure"),
+      asOf: dateFrom(form, "asOf"),
+      source: text(form, "source"),
+      note: text(form, "note"),
+    }),
+  );
 }

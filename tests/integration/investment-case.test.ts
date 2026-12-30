@@ -14,13 +14,14 @@ import { getDecisionRegister } from "@/modules/governance/register";
 import { CaseError } from "@/modules/investment-case/access";
 import { statementKey } from "@/modules/investment-case/drift";
 import { getInvestmentCase, type InvestmentCase } from "@/modules/investment-case/queries";
-import { checkAssumption, decideDrift, linkActivity, lockCase, saveCaseDraft, type DraftInput } from "@/modules/investment-case/service";
+import { checkAssumption, decideDrift, linkActivity, lockCase, recordReading, saveCaseDraft, type DraftInput } from "@/modules/investment-case/service";
 import { runExtraction } from "@/modules/knowledge-base/extraction";
 import { approveFact } from "@/modules/knowledge-base/review";
 import { getGates } from "@/modules/planning/gates";
 import { addMandateItem, decideMandateItem } from "@/modules/planning/mandate";
 import { addActivity, generateActivities } from "@/modules/planning/plan";
 import { recordStage } from "@/modules/planning/stages";
+import { getDeckPreview } from "@/modules/presentation/service";
 import { addMember, removeMember } from "@/modules/team/service";
 import { AccessDeniedError } from "@/security/access";
 import { resetDatabase } from "../support/fixtures";
@@ -210,6 +211,85 @@ describe("drift and the approval gate", () => {
     await generateActivities(users.im.id, id);
     await db.activity.updateMany({ where: { acquisitionId: id, sourceId: (await row("Keep existing customers")).statement.thesisItemId }, data: { removed: true } });
     expect((await load()).drifts).toMatchObject([{ kind: "NO_ACTIVITY", title: "Keep existing customers", serious: true }]);
+  });
+});
+
+describe("reviews after Day 1", () => {
+  const KEEP = "Keep existing customers", GROW = "Grow revenue from existing customers";
+  const FEB = new Date("2027-02-05"); // Day 36
+  const complete = () => db.acquisition.update({ where: { id }, data: { stage: "COMPLETED", expectedCompletion: new Date("2027-01-01") } });
+  const reading = { day: 30, value: 90, asOf: new Date("2027-01-31"), source: "January accounts", note: "" };
+  const record = async (over: Partial<Parameters<typeof recordReading>[4]> = {}, today = FEB, actor = users.im.id) => recordReading(actor, id, (await row(KEEP)).statement.thesisItemId, "grr_pct", { ...reading, ...over }, today);
+  const at = async (user: string, today: Date) => {
+    const c = await getInvestmentCase(user, id, today);
+    if (c.scope !== "all") throw new Error("expected the whole case");
+    return c;
+  };
+  beforeEach(async () => {
+    await save(KEEP, { fieldKey: "grr_pct", direction: "AT_LEAST", startValue: 89, targetValue: 92, dueOn: new Date("2028-06-30"), ownerId: users.lead.id });
+    await approveInvestment();
+    await lock();
+  });
+
+  it("takes a figure only for a review that is open, with a source and a date that has passed", async () => {
+    await expect(record()).rejects.toThrow(/review whose day has come/);
+    await complete();
+    await expect(record({ day: 60 })).rejects.toThrow(/review whose day has come/);
+    await expect(record({ source: " " })).rejects.toThrow(/where the figure comes from/);
+    await expect(record({ value: null })).rejects.toThrow(/Enter the figure/);
+    await expect(record({ asOf: null })).rejects.toThrow(/date the figure is from/);
+    await expect(record({ asOf: new Date("2027-03-01") })).rejects.toThrow(/later date than today/);
+    await expect(record({}, FEB, users.lead.id)).rejects.toThrow(AccessDeniedError);
+    const { statement: s } = await row(GROW);
+    await expect(recordReading(users.im.id, id, s.thesisItemId, "", reading, FEB)).rejects.toThrow(/target number/);
+    await expect(recordReading(users.im.id, id, (await row(KEEP)).statement.thesisItemId, "nrr_pct", reading, FEB)).rejects.toThrow(/target changed/);
+    expect(await db.caseReading.count()).toBe(0);
+  });
+
+  it("shows the gap, keeps a corrected figure in the history, and asks editors until every target has one", async () => {
+    await complete();
+    const review = async (u: string) => (await getBoard(u, id, FEB)).cards.filter((c) => c.kind === "case").map((c) => [c.title, c.detail, c.mine]);
+    expect(await review(users.im.id)).toEqual([["Day 30 review of the investment case", "0 of 1 figures entered", true]]);
+    expect(await review(users.lead.id)).toEqual([]);
+    await record({ value: 80 });
+    await record();
+    expect(await review(users.im.id)).toEqual([]);
+    const c = await at(users.pd.id, FEB);
+    expect(c.progress).toMatchObject([{ position: { status: "NOT_YET", explanation: "90%, 2 percentage points below the target of at least 92%." }, latest: { value: 90 }, readings: [{ value: 90, counts: true }, { value: 80, counts: false }] }]);
+    expect(c.withoutTarget).toContain(GROW);
+    expect(await db.auditEvent.count({ where: { action: "case.figure_recorded" } })).toBe(2);
+    // The next review asks again.
+    expect((await getBoard(users.im.id, id, new Date("2027-03-02"))).cards.find((x) => x.kind === "case")?.title).toBe("Day 60 review of the investment case");
+  });
+
+  it("stops counting a figure when the target measures something else", async () => {
+    await complete();
+    await record();
+    await save(KEEP, { fieldKey: "nrr_pct", direction: "AT_LEAST", targetValue: 104 });
+    await lock("Measured differently");
+    expect((await at(users.pd.id, FEB)).progress).toMatchObject([{ position: { status: "NO_FIGURE" }, readings: [{ counts: false }] }]);
+  });
+
+  it("sets approved initiatives beside a revenue target", async () => {
+    await save(GROW, { fieldKey: "revenue", direction: "AT_LEAST", startValue: 5_000_000, targetValue: 5_100_000 });
+    await lock("Added a revenue target");
+    const work = async () => (await at(users.pd.id, FEB)).progress.find((p) => p.target.title === GROW)!.work;
+    expect(await work()).toMatchObject({ comparable: false });
+    const o = await db.opportunity.create({ data: { acquisitionId: id, ref: "G-01", typeKey: "x", title: "Price uplift", description: "d", workstream: "WS10", benefitType: "REVENUE", benefitTarget: "All customers", successMeasure: "m", valueScore: 3, effortScore: 3, speedScore: 3, riskScore: 3, alignmentScore: 3, proposedById: users.im.id, cases: { create: { scenario: "BASE", oneOffCost: 1000, implementationMonths: 2, recurringCostPerYear: 0, annualBenefit: 60_000, benefitStartMonth: 3, rampMonths: 0, basis: "ASSUMPTION", assumptions: "a" } } } });
+    expect(await work()).toMatchObject({ comparable: false });
+    await db.opportunity.update({ where: { id: o.id }, data: { status: "APPROVED" } });
+    expect(await work()).toMatchObject({ comparable: true, needed: 100_000, benefit: 60_000, gap: -40_000 });
+  });
+
+  it("slide 26 and the drift count are for the deal team; an owner sees only their own target's position", async () => {
+    await complete();
+    await record();
+    const slide = async (u: string) => JSON.stringify((await getDeckPreview(u, id)).find((s) => s.number === 26));
+    expect(await slide(users.pd.id)).toMatch(/Original case[\s\S]*Position now/);
+    expect(await slide(users.lead.id)).not.toMatch(/Original case|Position now|January accounts/);
+    expect((await getBoard(users.pd.id, id, FEB)).summary.drift).toEqual({ locked: true, toDecide: 0 });
+    expect((await getBoard(users.lead.id, id, FEB)).summary.drift).toBeNull();
+    expect(await getInvestmentCase(users.lead.id, id, FEB)).toMatchObject({ scope: "own", targets: [{ title: KEEP, progress: { position: { status: "NOT_YET" }, latest: { source: "January accounts" } } }] });
   });
 });
 

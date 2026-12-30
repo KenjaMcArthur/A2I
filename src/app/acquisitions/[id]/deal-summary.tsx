@@ -4,6 +4,7 @@ import { Card, SectionTitle } from "@/components/ui/card";
 import { workstreamName } from "@/modules/assessment/library";
 import { dealHeadline } from "@/modules/board/columns";
 import type { Board } from "@/modules/board/queries";
+import { cn } from "@/lib/utils";
 import { CardFlags } from "./board-tab";
 
 /** The top of the Summary tab (decision D-31): how close, what to decide, what is in trouble, which workstreams. */
@@ -26,9 +27,10 @@ export function StatTiles({ board }: { board: Board }) {
     { value: `${s.gatesPassed} of ${s.gatesTotal}`, label: "Approval gates passed" },
     { value: String(s.waiting), label: "Waiting for approval" },
     { value: String(s.troubled), label: "Overdue or blocked" },
+    ...(s.drift ? [{ value: s.drift.locked ? String(s.drift.toDecide) : "Not locked", label: s.drift.locked ? "Drift from the investment case to decide" : "Investment case" }] : []),
   ];
   return (
-    <ul aria-label="Headline figures" className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+    <ul aria-label="Headline figures" className={cn("grid grid-cols-2 gap-4 md:grid-cols-3", s.drift ? "xl:grid-cols-6" : "xl:grid-cols-5")}>
       {tiles.map((t) => (
         <li key={t.label}>
           <Stat value={t.value} label={t.label} />

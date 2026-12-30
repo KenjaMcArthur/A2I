@@ -24,6 +24,7 @@ function inputs(over: Partial<ClosingSlideInputs> = {}): ClosingSlideInputs {
     envelopeApproval: null,
     handoverAck: null,
     people: null,
+    investmentCase: null,
     ...over,
   };
 }
@@ -326,6 +327,35 @@ describe("closing slides (milestone 7)", () => {
       "Not yet covered",
       "Commercial and sales",
     ]);
+  });
+
+  it("slide 26 adds the investment case for the deal team, and says when it is left out or not locked", () => {
+    const measures = Array.from({ length: 10 }, (_, n) => ({ kind: "OBJECTIVE", title: `Objective ${n}`, successMeasure: "m", status: "APPROVED", inPlan: true, inGrowth: false }));
+    const decision = (title: string) => ({ title, choice: "ACCEPT" as const, reason: "Handover agreed", decidedAt: AT });
+    const locked = {
+      first: { lockedAt: AT, items: [{ kind: "OBJECTIVE" as const, title: "Keep customers" }, { kind: "ASSUMPTION" as const, title: "Founders stay" }] },
+      current: { version: 2, reason: "Profit was lower" },
+      assumptions: [{ title: "Founders stay", status: "BROKEN" as const, explanation: "" }],
+      targets: [{ title: "Keep customers", status: "NOT_YET" as const, explanation: "90%, 2 percentage points below the target of at least 92%.", latest: { day: 30, asOf: AT, source: "January accounts" } }],
+      toDecide: 1,
+      decisions: [decision("First"), decision("Second"), decision("Third")],
+    };
+    const s26 = (over: Partial<ClosingSlideInputs>) => bySlide(buildClosingSlides(inputs({ thesis: measures, ...over })), 26);
+    const s = s26({ investmentCase: { locked } });
+    expect(s.table!.rows).toHaveLength(9);
+    expect(s.table!.rows.slice(5).map((r) => r.cells)).toEqual([
+      ["Original case", "1 objective and 1 assumption, locked on 10 Jan 2027", "Now version 2: Profit was lower", "Portfolio Director"],
+      ["Position now", "Assumptions: 1 broken", "Targets: 1 not there yet", "1 point to decide"],
+      ["Case decision", "First", "Accept it: Handover agreed", "Portfolio Director"],
+      ["Case decision", "Second", "Accept it: Handover agreed", "Portfolio Director"],
+    ]);
+    expect(s.title).toBe("10 measures of success, each with an accountable plan or function");
+    expect(s.table!.footnote).toContain("5 more in the notes");
+    expect(s.notes!.join("\n")).toMatch(/Third: Accept it[\s\S]*/);
+    expect(s.notes!.join("\n")).toContain("Source: January accounts");
+    expect(s26({ investmentCase: { locked: null } }).table!.footnote).toContain("isn't locked yet");
+    expect(s26({}).table!.footnote).toContain("only for the deal team");
+    expect(s26({}).table!.rows).toHaveLength(9);
   });
 
   it("slide 27 puts decisions first, then critical open items, then the first plan activities", () => {

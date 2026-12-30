@@ -1,6 +1,9 @@
 import specsJson from "../../../library/slides/executive-deck.v6.json";
 import { workstreamName } from "@/modules/assessment/library";
 import { AUDIENCES } from "@/modules/people/change-plan";
+import { CASE_STATUS_LABELS, CHOICE_LABELS } from "@/modules/investment-case/drift";
+import type { CaseForDeck } from "@/modules/investment-case/queries";
+import { reviewLabel, TARGET_STATUS_LABELS } from "@/modules/investment-case/reviews";
 import type { PeopleForDeck } from "@/modules/people/queries";
 import { DRAFT, type SlideContent, type TableRow } from "./deck-data";
 
@@ -88,6 +91,8 @@ export type ClosingSlideInputs = {
   handoverAck: Approval;
   /** Approved People records, or null when this person can't open the People page. */
   people: PeopleForDeck | null;
+  /** The locked investment case, or null when this person is outside the deal team (D-36). */
+  investmentCase: CaseForDeck | null;
 };
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", {
@@ -461,7 +466,61 @@ function approvalsSlide(i: ClosingSlideInputs): SlideContent {
   };
 }
 
-/** Slide 26: what success looks like and who is accountable. */
+/** "2 broken, 1 holding", in the order of the labels. */
+function tally<K extends string>(labels: Record<K, string>, found: K[]): string {
+  return (Object.keys(labels) as K[])
+    .map((k) => [labels[k].toLowerCase(), found.filter((x) => x === k).length] as const)
+    .filter(([, n]) => n > 0)
+    .map(([label, n]) => `${n} ${label}`)
+    .join(", ");
+}
+
+/** The investment case block on slide 26: the original case, the position now and the decisions taken (D-36). */
+function investmentCaseBlock(c: CaseForDeck | null): { rows: TableRow[]; notes: string[] } {
+  const locked = c?.locked;
+  if (!locked) return { rows: [], notes: [] };
+  const { first, current, assumptions, targets, decisions, toDecide } = locked;
+  const count = (kind: string) => first.items.filter((s) => s.kind === kind).length;
+  const checked = tally(CASE_STATUS_LABELS, assumptions.map((a) => a.status));
+  const reached = tally(TARGET_STATUS_LABELS, targets.map((t) => t.status));
+  const director = "Portfolio Director";
+  const decided = decisions.map((d) => ({ cells: ["Case decision", d.title, `${CHOICE_LABELS[d.choice]}: ${d.reason}`, director], approved: true }));
+  return {
+    rows: [
+      {
+        cells: [
+          "Original case",
+          `${plural(count("OBJECTIVE"), "objective")} and ${plural(count("ASSUMPTION"), "assumption")}, locked on ${dateFmt.format(first.lockedAt)}`,
+          current.version > 1 ? `Now version ${current.version}: ${current.reason}` : "Unchanged since",
+          director,
+        ],
+        approved: true,
+      },
+      {
+        cells: [
+          "Position now",
+          assumptions.length ? `Assumptions: ${checked}` : "No assumptions in the case",
+          targets.length ? `Targets: ${reached}` : "No target numbers set",
+          toDecide ? `${plural(toDecide, "point")} to decide` : "Nothing left to decide",
+        ],
+        approved: true,
+        tone: toDecide ? "warning" : undefined,
+      },
+      ...decided.slice(0, 2),
+    ],
+    notes: [
+      "The original investment case:",
+      ...first.items.map((s) => `- ${s.kind === "OBJECTIVE" ? "Objective" : "Assumption"}: ${s.title}`),
+      "Position now:",
+      ...assumptions.map((a) => `- ${a.title}: ${CASE_STATUS_LABELS[a.status]}. ${a.explanation}`.trim()),
+      ...targets.map((t) => `- ${t.title}: ${TARGET_STATUS_LABELS[t.status]}.${t.latest ? ` ${t.explanation} ${reviewLabel(t.latest.day)} review, as of ${dateFmt.format(t.latest.asOf)}. Source: ${t.latest.source}` : ""}`),
+      "Decisions taken:",
+      ...(decisions.length ? decisions.map((d) => `- ${dateFmt.format(d.decidedAt)}, ${d.title}: ${CHOICE_LABELS[d.choice]}. ${d.reason}`) : ["- None"]),
+    ],
+  };
+}
+
+/** Slide 26: what success looks like and who is accountable, then the investment case for the deal team. */
 function metricsSlide(i: ClosingSlideInputs): SlideContent {
   const s = spec(26);
   const objectives = i.thesis.filter((t) => t.kind === "OBJECTIVE");
@@ -501,6 +560,15 @@ function metricsSlide(i: ClosingSlideInputs): SlideContent {
     objectives.some((t) => t.status === "PROPOSED") ||
     opps.some((o) => o.status === "PROPOSED");
   const uncovered = rows.filter((r) => r.cells[3] === "Not yet covered").length;
+  const block = investmentCaseBlock(i.investmentCase);
+  const caseNote = !i.investmentCase
+    ? " The investment case is left out, because it is only for the deal team."
+    : !i.investmentCase.locked
+      ? " The investment case isn't locked yet."
+      : " Then the investment case. People enter the figures behind its targets, with a source.";
+  // The case block always has its place; the measures share what is left.
+  const shown = rows.slice(0, MAX_ROWS - block.rows.length);
+  const more = rows.length > shown.length ? ` ${rows.length - shown.length} more in the notes.` : "";
   return {
     number: s.number,
     key: s.key,
@@ -517,10 +585,10 @@ function metricsSlide(i: ClosingSlideInputs): SlideContent {
     table: {
       columns: ["Type", "Outcome", "Success measure", "Accountable"],
       widths: [1.7, 3.9, 4.0, 2.7],
-      rows: rows.length ? rows.slice(0, MAX_ROWS) : emptyTable(4),
-      footnote: "Approved thesis objectives and approved growth initiatives.",
+      rows: [...(rows.length ? shown : emptyTable(4)), ...block.rows],
+      footnote: `Approved thesis objectives and approved growth initiatives.${more}${caseNote}`,
     },
-    notes: ["All measures:", ...rows.map((r) => `- ${r.cells.join(" | ")}`)],
+    notes: ["All measures:", ...rows.map((r) => `- ${r.cells.join(" | ")}`), ...block.notes],
   };
 }
 

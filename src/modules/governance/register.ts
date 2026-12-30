@@ -91,7 +91,7 @@ const DECISION_FILTER = {
 const PEOPLE_ENTITIES = ["KeyRole", "RetentionPackage", "EmploymentCheck", "CommsMessage", "ChangeImpact", "StaffCheckIn"];
 
 /** The investment case comes from an investment paper, so its decisions are left out for anyone outside the deal team (D-36). */
-const CASE_ENTITIES = ["CaseVersion", "CaseCheck", "DriftDecision"];
+const CASE_ENTITIES = ["CaseVersion", "CaseCheck", "CaseReading", "DriftDecision"];
 
 export type DecisionRow = { id: string; at: Date; kind: DecisionKind; action: string; label: string; detail: string; who: string; whoId: string; entityType: string; entityId: string };
 

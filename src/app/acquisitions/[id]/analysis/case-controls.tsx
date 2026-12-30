@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { checkAssumptionAction, decideDriftAction, linkActivityAction, lockCaseAction, saveCaseDraftAction } from "@/modules/investment-case/actions";
+import { checkAssumptionAction, decideDriftAction, linkActivityAction, lockCaseAction, recordReadingAction, saveCaseDraftAction } from "@/modules/investment-case/actions";
 import { input, KeepForm, label } from "../people/form-parts";
 
 /** Forms for the investment case. The server re-checks the person's role and every rule. */
@@ -129,6 +129,30 @@ export function LinkActivity({ acquisitionId, activity, options }: { acquisition
           {options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
         </select>
       </label>
+    </KeepForm>
+  );
+}
+
+export function EnterFigure({ acquisitionId, target, reviews }: { acquisitionId: string; target: { id: string; title: string; measure: string; unit: string | null }; reviews: Choice[] }) {
+  const [open, setOpen] = useState(false);
+  const name = `Enter figure for ${target.title}`;
+  if (!open) return <div className="mt-2"><Button type="button" variant="secondary" onClick={() => setOpen(true)} aria-label={name}>Enter figure</Button></div>;
+  const unit = target.unit === "GBP" ? "£" : target.unit;
+  return (
+    <KeepForm action={recordReadingAction.bind(null, acquisitionId, target.id, target.measure)} name={name} submit="Save figure" busy="Saving…" onDone={() => setOpen(false)} onCancel={() => setOpen(false)}>
+      <div className="grid gap-3 md:grid-cols-3">
+        <label className={label}>
+          Review
+          <select name="day" defaultValue={reviews.at(-1)?.key} className={input}>
+            {reviews.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}
+          </select>
+        </label>
+        <label className={label}>{unit ? `Figure (${unit})` : "Figure"}<input name="value" className={input} /></label>
+        <label className={label}>Figure is from<input name="asOf" type="date" className={input} /></label>
+      </div>
+      <label className={label}>Where it comes from<input name="source" placeholder="Management accounts, March 2027" className={input} /></label>
+      <label className={label}>Note (optional)<input name="note" className={input} /></label>
+      <p className="text-sm text-ink-muted">To correct a figure, enter it again for the same review. The first entry stays in the history.</p>
     </KeepForm>
   );
 }

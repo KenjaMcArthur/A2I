@@ -16,6 +16,7 @@ import { getGrowth } from "@/modules/growth/queries";
 import { getRoadmap } from "@/modules/growth/roadmap";
 import { buildValueSlides } from "./value-slides";
 import { buildClosingSlides, executiveSummarySlide } from "./closing-slides";
+import { getCaseForDeck } from "@/modules/investment-case/queries";
 import { getPeopleForDeck } from "@/modules/people/queries";
 import { getHandover } from "@/modules/planning/handover";
 import { approveDeck, loadStudio, StudioError } from "./studio";
@@ -27,7 +28,7 @@ import { readPptx, type DeckSlide } from "./read-pptx";
 
 /** Slide content for the Presentation Studio preview and the export (approved records only), in slide order. */
 export async function getDeckPreview(actorId: string, acquisitionId: string) {
-  const [profile, assessment, integration, obligations, readiness, gates, growth, roadmap, handover, people] = await Promise.all([
+  const [profile, assessment, integration, obligations, readiness, gates, growth, roadmap, handover, people, investmentCase] = await Promise.all([
     getProfile(actorId, acquisitionId),
     getAssessment(actorId, acquisitionId),
     getIntegration(actorId, acquisitionId),
@@ -38,6 +39,7 @@ export async function getDeckPreview(actorId: string, acquisitionId: string) {
     getRoadmap(actorId, acquisitionId),
     getHandover(actorId, acquisitionId),
     getPeopleForDeck(actorId, acquisitionId),
+    getCaseForDeck(actorId, acquisitionId),
   ]);
   const integrationSlides = buildIntegrationSlides({
     completion: integration.completion,
@@ -72,6 +74,7 @@ export async function getDeckPreview(actorId: string, acquisitionId: string) {
     envelopeApproval: growth.envelope.approval,
     handoverAck: handover.acknowledgement,
     people,
+    investmentCase,
   });
   const slides = [...buildDeckContent(profile), ...buildAssessmentSlides(assessment), ...integrationSlides, ...valueSlides, ...closingSlides];
   return [executiveSummarySlide(slides), ...slides].sort((a, b) => a.number - b.number);
