@@ -96,20 +96,21 @@ async function exportContent(actorId: string, acquisitionId: string) {
 }
 
 /** Build one PowerPoint copy with its own reference, which is printed in the file (decision D-32). */
-async function buildDeckCopy(actorId: string, acquisitionId: string) {
+async function buildDeckCopy(actorId: string, acquisitionId: string, { forCanva = false } = {}) {
   const c = await exportContent(actorId, acquisitionId);
   if (c.slides.length === 0) throw new StudioError("Every slide is left out. Include at least one slide to export.");
+  if (forCanva && !c.matches) throw new StudioError("Only an approved deck can go to Canva. Ask the Portfolio Director to approve this version first.");
   const ref = `A2IK-${randomBytes(4).toString("hex").toUpperCase()}`;
   const generatedAt = new Date();
-  const file = await buildPptx(c.slides, { codeName: c.acquisition.codeName, generatedAt, generatedBy: c.user.name, versionLabel: c.versionLabel, ref });
+  const file = await buildPptx(c.slides, { codeName: c.acquisition.codeName, generatedAt, generatedBy: c.user.name, versionLabel: c.versionLabel, ref }, { forCanva });
   return { c, ref, file, generatedAt };
 }
 
 /** Keep what a copy said, so an edited one can be compared with it later, and record the export in the audit log. */
-async function recordDeckCopy(actorId: string, acquisitionId: string, action: string, copy: Awaited<ReturnType<typeof buildDeckCopy>>, fileName: string, folder?: string) {
+async function recordDeckCopy(actorId: string, acquisitionId: string, action: string, copy: Awaited<ReturnType<typeof buildDeckCopy>>, fileName: string, extra: object = {}) {
   const { slides } = await readPptx(copy.file);
   await db.deckCopy.create({ data: { ref: copy.ref, acquisitionId, fileName, versionLabel: copy.c.versionLabel, slides, createdById: actorId } });
-  await audit(actorId, acquisitionId, action, copy.c, { ref: copy.ref, fileName, ...(folder ? { folder } : {}) });
+  await audit(actorId, acquisitionId, action, copy.c, { ref: copy.ref, fileName, ...extra });
 }
 
 /** Build the PowerPoint file for download. Any member may export; every export is recorded in the audit log. */
@@ -117,6 +118,20 @@ export async function exportDeck(actorId: string, acquisitionId: string) {
   const copy = await buildDeckCopy(actorId, acquisitionId);
   const fileName = `${copy.c.safeName}-executive-deck.pptx`;
   await recordDeckCopy(actorId, acquisitionId, "deck.exported", copy, fileName);
+  return { file: copy.file, fileName };
+}
+
+/**
+ * "Download for Canva" (decision D-32 part 2): a PowerPoint file Canva can import, which the person uploads to
+ * Canva by hand. That puts the deck on another company's servers, so it needs the approved version, an Integration
+ * Manager or Portfolio Director, and that person's confirmation that the deal is synthetic. All three are audited.
+ */
+export async function exportForCanva(actorId: string, acquisitionId: string, confirmedSynthetic: boolean) {
+  await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
+  if (!confirmedSynthetic) throw new StudioError("Tick the box to confirm this deal holds synthetic data only.");
+  const copy = await buildDeckCopy(actorId, acquisitionId, { forCanva: true });
+  const fileName = `${copy.c.safeName}-deck-for-canva.pptx`;
+  await recordDeckCopy(actorId, acquisitionId, "deck.canva_exported", copy, fileName, { confirmedSynthetic });
   return { file: copy.file, fileName };
 }
 
@@ -130,7 +145,7 @@ export async function openDeckInPowerPoint(actorId: string, acquisitionId: strin
   const version = copy.c.approvedVersion ? `approved-v${copy.c.approvedVersion}` : "not-approved";
   const fileName = `${name}-deck-${version}-${fileStamp(copy.generatedAt)}-${copy.ref}.pptx`;
   const fullPath = await saveDeck(copy.file, fileName);
-  await recordDeckCopy(actorId, acquisitionId, "deck.opened_in_powerpoint", copy, fileName, path.dirname(fullPath));
+  await recordDeckCopy(actorId, acquisitionId, "deck.opened_in_powerpoint", copy, fileName, { folder: path.dirname(fullPath) });
   return { fullPath, opened: await open(fullPath) };
 }
 

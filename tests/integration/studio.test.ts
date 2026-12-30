@@ -11,7 +11,7 @@ import { runExtraction } from "@/modules/knowledge-base/extraction";
 import { approveFact } from "@/modules/knowledge-base/review";
 import { addMember } from "@/modules/team/service";
 import { parsePdfPages } from "@/modules/documents/parse";
-import { approveDeckVersion, exportDeck, exportPdf, exportWorkbook, getStudio } from "@/modules/presentation/service";
+import { approveDeckVersion, exportDeck, exportForCanva, exportPdf, exportWorkbook, getStudio } from "@/modules/presentation/service";
 import { setSlideTitle, setSlidesIncluded, StudioError } from "@/modules/presentation/studio";
 import { resetDatabase } from "../support/fixtures";
 
@@ -120,5 +120,24 @@ describe("Presentation Studio (milestone 7 part 2)", () => {
     expect(pages[1]).toContain("£5,200,000");
     expect(await db.auditEvent.count({ where: { acquisitionId, action: "deck.pdf_exported" } })).toBe(1);
     await expect(exportPdf(users.outsider.id, acquisitionId)).rejects.toThrow(AccessDeniedError);
+  });
+
+  it("goes to Canva only as an approved version, by a manager or director who confirms the data is synthetic", async () => {
+    await setSlidesIncluded(users.im.id, acquisitionId, ALL.filter((n) => n !== 5), false);
+    await expect(exportForCanva(users.im.id, acquisitionId, true)).rejects.toThrow("Only an approved deck can go to Canva");
+    await approveDeckVersion(users.pd.id, acquisitionId, "");
+    await expect(exportForCanva(users.im.id, acquisitionId, false)).rejects.toThrow("synthetic data only");
+    await addMember(users.im.id, acquisitionId, users.lead.id, "VIEWER");
+    await expect(exportForCanva(users.lead.id, acquisitionId, true)).rejects.toThrow(AccessDeniedError);
+    await expect(exportForCanva(users.outsider.id, acquisitionId, true)).rejects.toThrow(AccessDeniedError);
+    expect(await db.auditEvent.count({ where: { acquisitionId, action: "deck.canva_exported" } })).toBe(0);
+
+    const { file, fileName } = await exportForCanva(users.im.id, acquisitionId, true);
+    expect(fileName).toBe("Project-Atlas-deck-for-canva.pptx");
+    const names = Object.keys((await JSZip.loadAsync(file)).files);
+    expect(names.some((n) => n.includes("charts/chart"))).toBe(false);
+    expect(names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).length).toBeGreaterThan(1); // slide 5 and its sources
+    const event = await db.auditEvent.findFirstOrThrow({ where: { acquisitionId, action: "deck.canva_exported" } });
+    expect(event.after).toMatchObject({ approvedVersion: 1, confirmedSynthetic: true });
   });
 });

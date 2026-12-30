@@ -20,6 +20,7 @@ Scope: a local proof of concept holding synthetic data only. Status per rule as 
 | 13 | Deck export reads approved facts only and is audited | Verified (tests) |
 | 14 | "Open in PowerPoint" writes only to one folder set in `.env`, under a name built by code, never over an existing file, and passes the path as a plain argument (no command line) | Verified (tests) |
 | 15 | Returned decks are untrusted: read in memory with size limits, never run, never stored, and never written into records | Verified (tests) |
+| 16 | The file for Canva needs an approved deck, an Integration Manager or Portfolio Director, and a recorded confirmation that the data is synthetic; A2IK sends nothing to Canva | Verified (tests) |
 
 **Known gaps:** no password reset, no user management screen, no multi-factor sign-in; demo users share one
 local password from `.env`. ExcelJS dependency advisories are accepted for local use (see decisions).
