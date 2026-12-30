@@ -28,6 +28,7 @@ export const LIFECYCLE_PATH: DealStage[] = [
 export const ROLE_LABELS: Record<AcquisitionRole, string> = {
   INTEGRATION_MANAGER: "Integration Manager",
   PORTFOLIO_DIRECTOR: "Portfolio Director",
+  HR_LEAD: "HR lead",
   MA_TEAM: "M&A team",
   FUNCTIONAL_LEAD: "Functional lead",
   ACQUIRED_LEADERSHIP: "Acquired leadership",

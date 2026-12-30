@@ -15,6 +15,7 @@ permanent-capital software investors.
 - **Documents:** upload a PDF, extract facts with Claude, and review each fact against the exact quote on its page.
   Approve, edit (with a reason) or reject. Conflicts and missing information are flagged by code.
 - **Deal board** on the Acquisition Overview: a summary for Portfolio Directors and a four-column board of all the deal's work.
+- **People** (HR lead, Integration Manager and Portfolio Director only): key roles with gaps and stand-ins, retention offers, and UK employment questions for a lawyer.
 - **Company profile** on the Acquisition Overview (Summary tab), built only from approved facts, each linked to its source page.
 - **Financial figures** from tested code only: an Excel financial pack in the A2IK template is read by code, and
   growth, margins, retention, churn and concentration are calculated with their formulas shown.
@@ -96,10 +97,11 @@ A2IK, then run `pnpm backup:restore "E:\A2IK backups\<backup name>"`. It refuses
 
 ## Demo users
 
-Six fictional users, all with the password in `A2IK_DEMO_PASSWORD` (set in `.env`, applied by `pnpm db:seed`, which
+Seven fictional users, all with the password in `A2IK_DEMO_PASSWORD` (set in `.env`, applied by `pnpm db:seed`, which
 the Start A2IK icon runs each time): `integration.manager@northbridge.example` (Alex Morgan),
 `portfolio.director@northbridge.example` (Sam Patel), `ma.team@northbridge.example` (Priya Shah),
-`functional.lead@northbridge.example` (Ben Okafor), `acquired.leadership@northbridge.example` (Rachel Hughes) and
+`functional.lead@northbridge.example` (Ben Okafor), `acquired.leadership@northbridge.example` (Rachel Hughes),
+`hr.lead@northbridge.example` (Nadia Clarke) and
 `outsider@northbridge.example` (Jordan Lee, useful for checking isolation). Whoever creates an acquisition becomes
 its Integration Manager and adds the others, with a role, on its **Team** page.
 To try collaboration, comment on a fact and ask Ben Okafor to review it, then sign in as Ben: the bell in the sidebar

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import type { AcquisitionRole } from "@/generated/prisma/enums";
 import { impactsOf, scoreRisk } from "@/modules/assessment/scoring";
 import { requireAcquisitionAccess } from "@/security/access";
+import { checksApply, EMPLOYMENT_CHECKS } from "@/modules/people/library";
 import { scheduleConflicts } from "./dependencies";
 import { PlanningError } from "./errors";
 import { pausedLabel } from "./paused";
@@ -23,6 +24,8 @@ export type GateInputs = {
   ddCriticalOpen: string[];
   readinessStarted: boolean;
   readinessCriticalOpen: string[];
+  /** UK deals only: is any employment check still without a specialist's answer? (D-34) */
+  employmentChecksOpen: boolean;
   risksAwaitingReview: number;
   /** Approved risks that are High or flagged for escalation. */
   seriousRisks: { title: string; accepted: boolean; hasActivity: boolean }[];
@@ -56,6 +59,8 @@ export function evaluateGates(i: GateInputs): Gate[] {
       ...(i.ddCriticalOpen.length ? [`${i.ddCriticalOpen.length} critical due diligence question${i.ddCriticalOpen.length === 1 ? " is" : "s are"} not closed: ${list(i.ddCriticalOpen)}`] : []),
       ...(i.readinessStarted ? [] : ["The Day 1 readiness checklist hasn't been started."]),
       ...(i.readinessCriticalOpen.length ? [`${i.readinessCriticalOpen.length} critical Day 1 item${i.readinessCriticalOpen.length === 1 ? " is" : "s are"} not ready: ${list(i.readinessCriticalOpen)}`] : []),
+      // Every member can read the gates, so this gives no count and no detail from the People page.
+      ...(i.employmentChecksOpen ? ["The employment checks aren't finished. The HR lead has the details."] : []),
     ]),
     g(2, "risks", "Risks mitigated or accepted", [
       ...(i.risksAwaitingReview ? [`${i.risksAwaitingReview} proposed risk${i.risksAwaitingReview === 1 ? " awaits" : "s await"} review.`] : []),
@@ -115,7 +120,7 @@ export async function planContent(acquisitionId: string) {
 
 export async function loadGateInputs(acquisitionId: string): Promise<GateInputs> {
   const live = { acquisitionId, removed: false };
-  const [questions, readiness, risks, objectives, mandate, obligations, activities, edges, acquisition, waitingDateChange, approval, content] = await Promise.all([
+  const [questions, readiness, risks, objectives, mandate, obligations, activities, edges, acquisition, waitingDateChange, approval, content, checksAnswered] = await Promise.all([
     db.ddQuestion.findMany({ where: { acquisitionId }, select: { libraryKey: true, priority: true, status: true } }),
     db.readinessItem.findMany({ where: { acquisitionId } }),
     db.risk.findMany({ where: { acquisitionId, status: { in: ["PROPOSED", "APPROVED"] } } }),
@@ -124,10 +129,11 @@ export async function loadGateInputs(acquisitionId: string): Promise<GateInputs>
     db.obligation.findMany({ where: { acquisitionId, status: "APPROVED", discretionary: false }, select: { id: true, title: true } }),
     db.activity.findMany({ where: live }),
     db.activityDependency.findMany({ where: { dependent: live, prerequisite: { removed: false } }, select: { dependentId: true, prerequisiteId: true } }),
-    db.acquisition.findUniqueOrThrow({ where: { id: acquisitionId }, select: { expectedCompletion: true } }),
+    db.acquisition.findUniqueOrThrow({ where: { id: acquisitionId }, select: { expectedCompletion: true, country: true } }),
     db.planDateChange.count({ where: { acquisitionId, status: "PROPOSED" } }),
     db.planApproval.findFirst({ where: { acquisitionId }, orderBy: { createdAt: "desc" } }),
     planContent(acquisitionId),
+    db.employmentCheck.count({ where: { acquisitionId, answer: { not: null } } }),
   ]);
   const envelope = await envelopeApprovalStatus(acquisitionId);
   const covered = new Set(activities.filter((a) => a.sourceId).map((a) => `${a.sourceType}|${a.sourceId}`));
@@ -136,6 +142,7 @@ export async function loadGateInputs(acquisitionId: string): Promise<GateInputs>
     ddCriticalOpen: questions.filter((q) => q.priority === "CRITICAL" && (q.status === "OPEN" || q.status === "ANSWERED")).map((q) => q.libraryKey),
     readinessStarted: readiness.length > 0,
     readinessCriticalOpen: readiness.filter((r) => r.critical && !isResolved(r)).map((r) => r.title),
+    employmentChecksOpen: checksApply(acquisition.country) && checksAnswered < EMPLOYMENT_CHECKS.length,
     risksAwaitingReview: risks.filter((r) => r.status === "PROPOSED").length,
     seriousRisks: risks
       .filter((r) => r.status === "APPROVED")

@@ -1,5 +1,12 @@
 # Changelog
 
+## HR and key people, part 1 (30 Dec 2026)
+
+- **HR lead:** a new team role (demo user Nadia Clarke) with a People page that only the HR lead, Integration Manager and Portfolio Director can open.
+- **Key roles:** A2IK proposes them from documents with exact quotes. Once approved, code flags roles with no stand-in or a leaving date that is too early for the handover.
+- **Retention offers:** one total for two or more roles, never one person's pay. The Portfolio Director approves.
+- **UK employment checks:** six questions for a lawyer. The 100-day plan can't be approved while one is open, including on UK deals you already started.
+
 ## Safe storage, part 2 (30 Dec 2026)
 
 - **Back up now:** one button in Settings saves an encrypted copy of every deal and document, then proves it restores. Set a USB drive as the backup folder in `.env`.

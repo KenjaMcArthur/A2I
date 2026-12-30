@@ -201,6 +201,33 @@ describe("obligations in the plan engine", () => {
   });
 });
 
+describe("key roles and retention in the plan engine (D-34)", () => {
+  const cto = { id: "k1", title: "Chief Technology Officer", workstream: "WS08", critical: true, standIn: null, leavesAfterMonths: 9, handoverMonths: 6 };
+  const people = (over: object) => generatePlan({ ...empty, keyRoles: [{ ...cto, ...over }] }).filter((a) => a.sourceType === "KEY_ROLE");
+
+  it("plans a stand-in and a six-month handover, and never says who may leave", () => {
+    const acts = people({});
+    expect(acts.map((a) => a.title)).toEqual(["Name a stand-in for Chief Technology Officer", "Chief Technology Officer and stand-in work side by side for 6 months"]);
+    expect(acts[1]).toMatchObject({ startDay: 15, durationDays: 180, ownerRole: "HR lead", workstream: "WS08" });
+    expect(JSON.stringify(acts)).not.toMatch(/leav|9 month|resign/i);
+  });
+
+  it("keeps the handover once a stand-in is named, and starts it earlier when time is short", () => {
+    expect(people({ standIn: "Head of cloud engineering" }).map((a) => a.ruleKey)).toEqual(["KEY-ROLE-HANDOVER"]);
+    expect(people({ standIn: "x", leavesAfterMonths: 6 })[0].startDay).toBe(1);
+    expect(people({ standIn: "x", leavesAfterMonths: 2 })[0].startDay).toBe(1); // too late already: flagged on the People page
+  });
+
+  it("plans nothing for a role that is neither critical nor changing hands", () => {
+    expect(people({ critical: false, leavesAfterMonths: null })).toEqual([]);
+  });
+
+  it("adds the total cost of an approved offer, with a neutral title", () => {
+    const [a] = generatePlan({ ...empty, retention: [{ id: "p1", totalCostGbp: 60_000 }] }).filter((x) => x.sourceType === "RETENTION");
+    expect(a).toMatchObject({ costGbp: 60_000, workstream: "WS04", title: "Put the agreed team continuity arrangements in place" });
+  });
+});
+
 describe("Day 1 readiness summary", () => {
   const item = (over: Partial<{ critical: boolean; status: "READY" | "NOT_APPLICABLE" | "IN_PROGRESS" | "BLOCKED"; evidence: string | null }>) => ({
     critical: true, status: "IN_PROGRESS" as const, ownerRole: "IT", evidence: null, escalation: null, ...over,
@@ -227,6 +254,7 @@ describe("approval gates", () => {
     ddCriticalOpen: [],
     readinessStarted: true,
     readinessCriticalOpen: [],
+    employmentChecksOpen: false,
     risksAwaitingReview: 0,
     seriousRisks: [{ title: "R1", accepted: false, hasActivity: true }],
     required: [{ kind: "Objective", title: "O1", hasActivity: true }],
@@ -244,6 +272,10 @@ describe("approval gates", () => {
     expect(gates.map((g) => g.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(gates.filter((g) => !g.passed).map((g) => g.key)).toEqual(["pd-approval"]);
     expect(evaluateGates({ ...passing, approvalCurrent: true }).every((g) => g.passed)).toBe(true);
+  });
+
+  it("fails gate 1 while employment checks are open, without giving a count", () => {
+    expect(evaluateGates({ ...passing, employmentChecksOpen: true })[0].problems).toEqual(["The employment checks aren't finished. The HR lead has the details."]);
   });
 
   it("explains each failure", () => {

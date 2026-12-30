@@ -16,7 +16,7 @@ completes section 6 against a real manual baseline. Record what happened, includ
    (`Project-Brij-fact-sheet.docx`, `Project-Cedar-fact-sheet.docx`) are the answer keys. Don't upload them.
 3. Demo users share the password in `A2IK_DEMO_PASSWORD`: Alex Morgan (Integration Manager,
    `integration.manager@northbridge.example`), Sam Patel (Portfolio Director), Ben Okafor (functional lead),
-   Rachel Hughes (acquired leadership) and Jordan Lee (outsider).
+   Rachel Hughes (acquired leadership), Nadia Clarke (HR lead) and Jordan Lee (outsider).
 4. Use a stopwatch or the clock. Write the start and end time of each section.
 
 For each step write **Pass**, **Fail** or **Unclear**, and a note if it isn't a clean pass.
@@ -85,6 +85,8 @@ Time for section 4: start ____ end ____ = ____ minutes.
 | 5.2 | Add Ben Okafor as functional lead before SPA signing; sign in as Ben | Only shared documents and records drawn from them; no DD risks | | |
 | 5.3 | Record "SPA signed"; sign in as Ben again | Controlled records now appear; restricted ones never do | | |
 | 5.4 | Add Rachel Hughes (acquired leadership) | She can't open the acquisition until completion is recorded and someone releases her access | | |
+| 5.5 | As Alex, mark the Brij organisation chart, management interviews and HR overview "HR and people" on Documents, and add Nadia Clarke as HR lead | Nadia sees a People page; Ben and Rachel don't, even with a copied link | | |
+| 5.6 | As Nadia, propose key roles from those documents and approve the Chief Technology Officer | Critical gap: leaves after nine months, no stand-in, six months of handover | | |
 
 ## 6. Planning time compared with manual work
 

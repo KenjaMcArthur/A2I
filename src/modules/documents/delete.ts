@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { requireDeletable } from "@/modules/acquisitions/retention";
+import { MIN_ROLES } from "@/modules/people/retention";
 import { deleteStoredFile } from "./storage";
 
 /**
@@ -20,7 +21,7 @@ type Tx = Prisma.TransactionClient;
 async function restingOn(tx: Tx, acquisitionId: string, documentId: string) {
   const here = { chunk: { version: { documentId } } };
   const cited = { where: { acquisitionId, citations: { some: here, every: here } }, select: { id: true, title: true, status: true } } as const;
-  const [facts, thesis, findings, risks, maturity, obligations, items] = await Promise.all([
+  const [facts, thesis, findings, risks, maturity, obligations, items, keyRoles, offers] = await Promise.all([
     tx.fact.findMany({ where: { acquisitionId, evidence: { some: here } }, select: { id: true, fieldKey: true, valueText: true, period: true, status: true, calculation: true, evidence: { select: { chunk: { select: { version: { select: { documentId: true } } } } } } } }),
     tx.thesisItem.findMany(cited),
     tx.finding.findMany(cited),
@@ -28,8 +29,11 @@ async function restingOn(tx: Tx, acquisitionId: string, documentId: string) {
     tx.maturityAssessment.findMany({ where: cited.where, select: { id: true, workstream: true, status: true } }),
     tx.obligation.findMany(cited),
     tx.financialItem.findMany(cited),
+    tx.keyRole.findMany(cited),
+    tx.retentionPackage.findMany({ where: { acquisitionId }, select: { id: true, title: true, status: true, roles: { select: { id: true } } } }),
   ]);
   const row = (r: { id: string; title: string; status: string }): Row => ({ id: r.id, title: r.title, approved: r.status === "APPROVED" });
+  const goneRoles = new Set(keyRoles.map((k) => k.id));
   return {
     facts: facts
       .filter((f) => f.calculation !== null || f.evidence.every((e) => e.chunk.version.documentId === documentId))
@@ -40,10 +44,13 @@ async function restingOn(tx: Tx, acquisitionId: string, documentId: string) {
     maturity: maturity.map((m) => row({ id: m.id, title: `Maturity of ${m.workstream}`, status: m.status })),
     obligations: obligations.map(row),
     items: items.map(row),
+    keyRoles: keyRoles.map(row),
+    // One total for a single role would show one person's pay (D-34), so an offer left with fewer than two roles goes too.
+    offers: offers.filter((o) => o.roles.some((x) => goneRoles.has(x.id)) && o.roles.filter((x) => !goneRoles.has(x.id)).length < MIN_ROLES).map(row),
   };
 }
 
-const LABELS = { facts: "Facts", thesis: "Thesis items", findings: "Findings", risks: "Risks", maturity: "Maturity ratings", obligations: "Obligations", items: "Adjustments and debt-like items" } as const;
+const LABELS = { facts: "Facts", thesis: "Thesis items", findings: "Findings", risks: "Risks", maturity: "Maturity ratings", obligations: "Obligations", items: "Adjustments and debt-like items", keyRoles: "Key roles", offers: "Retention offers" } as const;
 
 /** What the warning page shows before a document is deleted. */
 export async function getDocumentDeletion(actorId: string, acquisitionId: string, versionId: string) {
@@ -95,6 +102,8 @@ export async function deleteDocument(actorId: string, acquisitionId: string, ver
       await tx.maturityAssessment.deleteMany({ where: { id: { in: ids("maturity") } } });
       await tx.obligation.deleteMany({ where: { id: { in: ids("obligations") } } });
       await tx.financialItem.deleteMany({ where: { id: { in: ids("items") } } });
+      await tx.retentionPackage.deleteMany({ where: { id: { in: ids("offers") } } });
+      await tx.keyRole.deleteMany({ where: { id: { in: ids("keyRoles") } } });
       await tx.document.delete({ where: { id: document.id } });
 
       await tx.auditEvent.create({

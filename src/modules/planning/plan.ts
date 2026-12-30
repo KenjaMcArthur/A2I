@@ -37,15 +37,17 @@ async function nextRefNumber(acquisitionId: string): Promise<number> {
 /** Approved records only: the plan never builds on anything a person hasn't approved. */
 export async function approvedPlanInputs(acquisitionId: string): Promise<PlanInputs> {
   const approved = { acquisitionId, status: "APPROVED" as const };
-  const [risks, maturity, objectives, mandate, tom, obligations] = await Promise.all([
+  const [risks, maturity, objectives, mandate, tom, obligations, keyRoles, retention] = await Promise.all([
     db.risk.findMany({ where: approved }),
     db.maturityAssessment.findMany({ where: approved }),
     db.thesisItem.findMany({ where: { ...approved, kind: "OBJECTIVE" } }),
     db.mandateItem.findMany({ where: approved }),
     db.tomDecision.findMany({ where: approved }),
     db.obligation.findMany({ where: approved }),
+    db.keyRole.findMany({ where: approved }),
+    db.retentionPackage.findMany({ where: approved }),
   ]);
-  return { risks, maturity, objectives, mandate, tom, obligations };
+  return { risks, maturity, objectives, mandate, tom, obligations, keyRoles, retention };
 }
 
 export type GenerateResult = { added: number; updated: number; keptEdits: number; flagged: number; rulesVersion: string };

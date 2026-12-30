@@ -11,6 +11,7 @@ import path from "node:path";
 import { extractionOutputSchema } from "@/ai/prompts/extract-company-profile.v2";
 import { assessmentOutputSchema } from "@/ai/prompts/propose-assessment.v1";
 import { adjustmentsOutputSchema } from "@/ai/prompts/propose-adjustments.v1";
+import { keyRolesOutputSchema } from "@/ai/prompts/propose-key-roles.v1";
 import { obligationsOutputSchema } from "@/ai/prompts/propose-obligations.v1";
 import { compareRisks, scoreRisk } from "@/modules/assessment/scoring";
 import { parsePdfPages } from "@/modules/documents/parse";
@@ -18,7 +19,7 @@ import { textFingerprint } from "@/modules/documents/storage";
 import { parseWordSections } from "@/modules/documents/word";
 import { revenueToEbitda, summariseCase } from "@/modules/finance";
 import { quoteAppearsIn } from "@/modules/knowledge-base/quote";
-import { ADJUSTMENTS, ASSESSMENT, EXTRACTION, GROWTH, OBLIGATIONS } from "./brij/answers";
+import { ADJUSTMENTS, ASSESSMENT, EXTRACTION, GROWTH, KEY_ROLES, OBLIGATIONS } from "./brij/answers";
 import { DOCUMENTS } from "./brij/documents";
 import { CONFLICTS, factSheet, type Totals } from "./brij/fact-sheet";
 import { STATEMENT_FACTS } from "./brij/statement-facts";
@@ -146,6 +147,15 @@ async function main() {
       saveRecording("adjustments", doc.file, chunks, "propose-adjustments.v1", output);
       // Totals are the ones printed in the document, not worked out here.
       save(keys, doc.file.replace(/\.\w+$/, ".adjustments.json"), json({ document: doc.file, items: output.items.map((x) => ({ kind: x.kind, title: x.title, sellers: x.sellersAmount, supported: x.supportedAmount })), stated: { sellersAdjustedEbitda: 1_394_000, supportedAdjustedEbitda: 1_258_000, netCashAfterDebtLike: 435_400 } }));
+    }
+
+    const keyRoles = KEY_ROLES[doc.file];
+    if (keyRoles) {
+      const output = keyRolesOutputSchema.parse({
+        roles: keyRoles.map((x) => ({ title: x.title, workstream: x.ws, holderName: x.holder ?? null, vacant: x.vacant ?? false, critical: x.critical ?? false, why: x.why, noticeMonths: x.notice ?? null, standIn: x.standIn ?? null, leavesAfterMonths: x.leaves ?? null, handoverMonths: x.handover ?? null, retention: x.retention ?? "UNKNOWN", evidence: x.quotes.flatMap(evidence) })),
+      });
+      saveRecording("key-roles", doc.file, chunks, "propose-key-roles.v1", output);
+      save(keys, doc.file.replace(/\.\w+$/, ".key-roles.json"), json({ document: doc.file, roles: output.roles.map((r) => ({ title: r.title, critical: r.critical, vacant: r.vacant, noticeMonths: r.noticeMonths, leavesAfterMonths: r.leavesAfterMonths, handoverMonths: r.handoverMonths })) }));
     }
 
     if (doc.file.startsWith("15-")) {

@@ -1,0 +1,21 @@
+{
+  "document": "14-management-interviews.docx",
+  "roles": [
+    {
+      "title": "Chief Executive Officer",
+      "critical": true,
+      "vacant": false,
+      "noticeMonths": null,
+      "leavesAfterMonths": null,
+      "handoverMonths": null
+    },
+    {
+      "title": "Chief Technology Officer",
+      "critical": true,
+      "vacant": false,
+      "noticeMonths": null,
+      "leavesAfterMonths": 9,
+      "handoverMonths": 6
+    }
+  ]
+}

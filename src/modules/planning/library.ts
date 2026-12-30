@@ -1,11 +1,11 @@
-import rulesJson from "../../../library/integration/activity-rules.v2.json";
+import rulesJson from "../../../library/integration/activity-rules.v3.json";
 import mandateJson from "../../../library/integration/mandate.v1.json";
 import tomJson from "../../../library/integration/operating-model.v1.json";
 
 /** The planning methodology, read from /library: phases, activity rules, starter mandate, operating model choices. */
 export type Phase = "PRE_CLOSE" | "DAY_1" | "DAYS_1_30" | "DAYS_31_60" | "DAYS_61_100";
 export type Priority = "CRITICAL" | "HIGH" | "NORMAL";
-export type TriggerType = "ALWAYS" | "RISK" | "MATURITY" | "THESIS_OBJECTIVE" | "MANDATE" | "TOM" | "OBLIGATION";
+export type TriggerType = "ALWAYS" | "RISK" | "MATURITY" | "THESIS_OBJECTIVE" | "MANDATE" | "TOM" | "OBLIGATION" | "KEY_ROLE" | "RETENTION";
 
 export type Rule = {
   key: string;

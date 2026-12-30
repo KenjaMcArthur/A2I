@@ -6,7 +6,7 @@ import { PHASES, RULES, phaseForDay, type Phase, type Priority, type Rule } from
  * The planning engine (PRD section 5, FR-10). A pure function: approved records in, draft activities out.
  * No AI and no database here, so the same inputs always give the same plan, and it is easy to test.
  *
- * Each rule in library/integration/activity-rules.v2.json says what triggers it. Every draft activity keeps
+ * Each rule in library/integration/activity-rules.v3.json says what triggers it. Every draft activity keeps
  * the rule and the record it came from (ruleKey, sourceType, sourceId), so a person can see why it exists.
  * Callers pass APPROVED records only; this function does not check statuses.
  */
@@ -42,6 +42,9 @@ export type ApprovedObligation = {
   ownerRole: string | null;
 };
 
+export type ApprovedKeyRole = { id: string; title: string; workstream: string; critical: boolean; standIn: string | null; leavesAfterMonths: number | null; handoverMonths: number | null };
+export type ApprovedRetention = { id: string; totalCostGbp: number };
+
 export type PlanInputs = {
   risks: ApprovedRisk[];
   maturity: ApprovedMaturity[];
@@ -50,9 +53,12 @@ export type PlanInputs = {
   tom: ApprovedTom[];
   /** Validated obligations (milestone 4 part 2). Optional so older callers and tests still work. */
   obligations?: ApprovedObligation[];
+  /** From the People page (D-34). Optional for the same reason. */
+  keyRoles?: ApprovedKeyRole[];
+  retention?: ApprovedRetention[];
 };
 
-export type SourceType = "ALWAYS" | "RISK" | "MATURITY" | "THESIS_OBJECTIVE" | "MANDATE" | "TOM" | "OBLIGATION";
+export type SourceType = "ALWAYS" | "RISK" | "MATURITY" | "THESIS_OBJECTIVE" | "MANDATE" | "TOM" | "OBLIGATION" | "KEY_ROLE" | "RETENTION";
 
 export type DraftActivity = {
   ruleKey: string;
@@ -83,6 +89,9 @@ export function fillTemplate(template: string, values: Record<string, string | n
     .replace(/\s{2,}/g, " ")
     .trim();
 }
+
+/** Plan days in a month, for lengths stated in months. */
+const DAYS_PER_MONTH = 30;
 
 const noFullStop = (s: string) => s.trim().replace(/\.$/, "");
 
@@ -229,6 +238,25 @@ export function generatePlan(inputs: PlanInputs): DraftActivity[] {
       startDay: start,
       durationDays: end - start + 1,
     });
+  }
+
+  // Key roles (D-34). Everyone on the deal can read the plan, so nothing here says who may leave, or when.
+  const standInRule = rule("KEY-ROLE-STANDIN");
+  const handoverRule = rule("KEY-ROLE-HANDOVER");
+  for (const r of inputs.keyRoles ?? []) {
+    if (r.critical && !r.standIn) out.push(draft(standInRule, "KEY_ROLE", r.id, r.workstream, standInRule.phase!, { title: noFullStop(r.title) }));
+    if (r.handoverMonths && (r.critical || r.leavesAfterMonths !== null)) {
+      const durationDays = Math.min(365, r.handoverMonths * DAYS_PER_MONTH);
+      // Start early enough to finish before the person leaves, but never before Day 1.
+      const latest = r.leavesAfterMonths === null ? handoverRule.startDay! : r.leavesAfterMonths * DAYS_PER_MONTH - durationDays;
+      const startDay = Math.max(1, Math.min(handoverRule.startDay!, latest));
+      const months = `${r.handoverMonths} month${r.handoverMonths === 1 ? "" : "s"}`;
+      out.push({ ...draft(handoverRule, "KEY_ROLE", r.id, r.workstream, handoverRule.phase!, { title: noFullStop(r.title), months }), startDay, durationDays });
+    }
+  }
+  const retentionRule = rule("RETENTION-DELIVER");
+  for (const p of inputs.retention ?? []) {
+    out.push({ ...draft(retentionRule, "RETENTION", p.id, retentionRule.workstream!, retentionRule.phase!, {}), costGbp: p.totalCostGbp });
   }
 
   return out.sort(compareDrafts);
