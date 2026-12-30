@@ -40,6 +40,7 @@ Time for section 1: start ____ end ____ = ____ minutes.
 | # | Step | Expected | Result | Note |
 | --- | --- | --- | --- | --- |
 | 2.0 | Documents: open an original, then "See who opened which document"; Settings: find the document key | The file opens; the log shows you and the time; you have copied the key into a password manager | | |
+| 2.0b | Settings: "Back up now", with a USB drive set as A2IK_BACKUP_FOLDER | It says the restore test passed, and the folder holds a new backup | | |
 | 2.1 | Business Analysis: propose from all documents | Thesis items, findings, risks and maturity ratings appear as proposals | | |
 | 2.2 | Check the top risks against the fact sheet | Same titles and scores | | |
 | 2.3 | Approve the risks and findings you agree with | Only approved records feed the plan | | |

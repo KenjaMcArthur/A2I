@@ -7,6 +7,7 @@ import { AccessDeniedError } from "@/security/access";
 import { AiNotConfiguredError, AiOutputError, NoRecordedAnswerError } from "@/ai";
 import { runExtraction } from "@/modules/knowledge-base/extraction";
 import { TemplateNotRecognisedError } from "@/modules/knowledge-base/workbook";
+import { RetentionError } from "@/modules/acquisitions/retention";
 import { deleteDocument, DocumentDeleteError } from "./delete";
 import { uploadDocument, UploadRejectedError } from "./service";
 import { VaultError } from "./vault";
@@ -84,7 +85,7 @@ export async function deleteDocumentAction(acquisitionId: string, versionId: str
   try {
     await deleteDocument(user.id, acquisitionId, versionId, String(formData.get("confirmText") ?? ""));
   } catch (e) {
-    if (e instanceof DocumentDeleteError) return { error: e.message };
+    if (e instanceof DocumentDeleteError || e instanceof RetentionError) return { error: e.message };
     if (e instanceof AccessDeniedError) return { error: "Only an Integration Manager or Portfolio Director of this acquisition can delete documents." };
     throw e;
   }

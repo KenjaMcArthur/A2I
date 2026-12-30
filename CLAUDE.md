@@ -66,6 +66,7 @@ and the next milestone.
 - `pnpm setup` start PostgreSQL in Docker, apply migrations, seed demo users (first run; password from `A2IK_DEMO_PASSWORD`)
 - `pnpm dev` run the app at http://localhost:3000
 - `pnpm db:migrate` create and apply a migration after editing the schema
+- `pnpm backup:restore "<folder>"` restore a backup into a new, empty A2IK (never where deals exist)
 - `pnpm check` lint, type check, unit and integration tests (uses the separate `a2ik_test` database)
 - `pnpm test:e2e` browser tests against a production build and the test database
 - `pnpm eval:scorecard` free results scorecard (Atlas, Brij and Cedar against the PRD targets with recorded answers; writes docs/testing/results.md)

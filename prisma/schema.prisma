@@ -89,6 +89,10 @@ model Acquisition {
   maturity           MaturityAssessment[]
   /// Expected completion date. Plan activities are stored as days from completion, so moving this moves the plan.
   expectedCompletion DateTime?
+  /// When a person must decide again whether to keep, archive or delete this deal (D-33). A2IK never deletes by itself.
+  reviewOn           DateTime?                 @db.Date
+  /// While set, nothing in this deal can be deleted (for example during a dispute). Holds the reason.
+  deletionLockReason String?
   mandateItems       MandateItem[]
   tomDecisions       TomDecision[]
   activities         Activity[]

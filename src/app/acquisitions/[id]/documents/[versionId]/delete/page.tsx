@@ -7,6 +7,7 @@ import { AccessDeniedError } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
 import { getDocumentDeletion } from "@/modules/documents/delete";
 import { loadAcquisitionForPage } from "../../../data";
+import { DeletionBlocked } from "../../../retention/deletion-blocked";
 import { DeleteDocumentForm } from "./delete-document-form";
 
 export default function DeleteDocumentPage({ params }: PageProps<"/acquisitions/[id]/documents/[versionId]/delete">) {
@@ -73,7 +74,11 @@ async function DeleteDocument({ params }: { params: Promise<{ id: string; versio
             audit trail keeps the document&apos;s title and who deleted it.
           </p>
           <div className="mt-5">
-            <DeleteDocumentForm acquisitionId={id} versionId={versionId} title={deletion.title} />
+            {acquisition.deletionLockReason ? (
+              <DeletionBlocked acquisitionId={id} reason={acquisition.deletionLockReason} />
+            ) : (
+              <DeleteDocumentForm acquisitionId={id} versionId={versionId} title={deletion.title} />
+            )}
           </div>
           <Link href={`/acquisitions/${id}/documents`} className="mt-4 inline-block text-sm text-teal-700 underline">
             Cancel and go back

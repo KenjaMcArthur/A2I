@@ -7,6 +7,15 @@
 - **Retention offers:** one total for two or more roles, never one person's pay. The Portfolio Director approves.
 - **UK employment checks:** six questions for a lawyer. The 100-day plan can't be approved while one is open, including on UK deals you already started.
 
+## Safe storage, part 2 (30 Dec 2026)
+
+- **Back up now:** one button in Settings saves an encrypted copy of every deal and document, then proves it restores. Set a USB drive as the backup folder in `.env`.
+- **Backup reminder:** My actions tells you when the last backup is a week old.
+- **Restore:** `pnpm backup:restore` puts a backup into a new, empty A2IK, for example on a new PC.
+- **Review dates:** each deal has one, a year after it was added. When it arrives, My actions asks you to keep, archive or delete the deal.
+- **Only this PC:** A2IK now answers only on your own computer. Before, other devices on the same network might have reached the sign-in page.
+- **Block deletion:** stop a deal and its documents from being deleted, with a reason.
+
 ## Safe storage, part 1 (30 Dec 2026)
 
 - **Locked files:** every uploaded document is now encrypted on your PC, including the ones already there. Settings shows where the key is. **Copy it into a password manager.**

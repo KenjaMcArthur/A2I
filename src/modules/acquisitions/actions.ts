@@ -1,10 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/security/session";
 import { createAcquisitionSchema } from "./schema";
 import { AccessDeniedError } from "@/security/access";
+import { RetentionError, setDeletionLock, setReviewDate } from "./retention";
 import { createAcquisition, deleteAcquisition, DeleteNotConfirmedError, DuplicateCodeNameError } from "./service";
 
 export type CreateAcquisitionState = {
@@ -45,9 +47,34 @@ export async function deleteAcquisitionAction(acquisitionId: string, _prev: { er
   try {
     await deleteAcquisition(user.id, acquisitionId, String(formData.get("confirmCodeName") ?? ""));
   } catch (e) {
-    if (e instanceof DeleteNotConfirmedError) return { error: e.message };
+    if (e instanceof DeleteNotConfirmedError || e instanceof RetentionError) return { error: e.message };
     if (e instanceof AccessDeniedError) return { error: "Only an Integration Manager or Portfolio Director of this acquisition can delete it." };
     throw e;
   }
   redirect("/?deleted=1");
+}
+
+export type RetentionState = { error?: string; message?: string };
+
+async function runRetention(work: (userId: string) => Promise<string>): Promise<RetentionState> {
+  const user = await getCurrentUser();
+  try {
+    const message = await work(user.id);
+    refresh();
+    return { message };
+  } catch (e) {
+    if (e instanceof RetentionError) return { error: e.message };
+    if (e instanceof AccessDeniedError) return { error: "Only an Integration Manager or Portfolio Director of this acquisition can change this." };
+    throw e;
+  }
+}
+
+/** "Next review date": keeps the deal until then. */
+export async function setReviewDateAction(acquisitionId: string, _prev: RetentionState, form: FormData): Promise<RetentionState> {
+  return runRetention((userId) => setReviewDate(userId, acquisitionId, String(form.get("reviewOn") ?? "")));
+}
+
+/** "Block deletion" and "Allow deletion again", each with a reason. */
+export async function setDeletionLockAction(acquisitionId: string, lock: boolean, _prev: RetentionState, form: FormData): Promise<RetentionState> {
+  return runRetention((userId) => setDeletionLock(userId, acquisitionId, lock, String(form.get("reason") ?? "")));
 }

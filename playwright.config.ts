@@ -42,6 +42,7 @@ export default defineConfig({
     env: { DATABASE_URL: testDb, A2IK_AI_PROVIDER: "fixture", A2IK_STORAGE_DIR: path.join(os.tmpdir(), "a2ik-e2e-storage"),
       // A key of their own, so tests never touch your real document key.
       A2IK_KEY_FILE: path.join(os.tmpdir(), "a2ik-e2e-storage", "key", "document-key.txt"),
+      A2IK_BACKUP_FOLDER: path.join(os.tmpdir(), "a2ik-e2e-backups"),
       // Decks are saved to a temporary folder and PowerPoint is not started during tests.
       A2IK_DECK_FOLDER: path.join(os.tmpdir(), "a2ik-e2e-decks"), A2IK_DECK_OPEN: "off" },
   },

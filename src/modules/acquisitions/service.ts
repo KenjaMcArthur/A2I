@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { deleteStoredFile } from "@/modules/documents/storage";
+import { defaultReviewDate, requireDeletable } from "./retention";
 import { createAcquisitionSchema, type CreateAcquisitionInput } from "./schema";
 
 export class DuplicateCodeNameError extends Error {
@@ -26,7 +27,7 @@ export async function createAcquisition(actorId: string, rawInput: CreateAcquisi
 
   return db.$transaction(async (tx) => {
     const acquisition = await tx.acquisition.create({
-      data: { ...input, organisationId: actor.organisationId, stage: "LOI", isSynthetic: true },
+      data: { ...input, organisationId: actor.organisationId, stage: "LOI", isSynthetic: true, reviewOn: defaultReviewDate(new Date()) },
     });
     await tx.acquisitionMember.create({
       data: { acquisitionId: acquisition.id, userId: actorId, role: "INTEGRATION_MANAGER" },
@@ -83,6 +84,7 @@ export async function deleteAcquisition(actorId: string, acquisitionId: string, 
   const storagePaths = [...new Set(versions.map((v) => v.storagePath))];
 
   await db.$transaction(async (tx) => {
+    await requireDeletable(tx, acquisitionId);
     await tx.auditEvent.create({
       data: {
         acquisitionId,

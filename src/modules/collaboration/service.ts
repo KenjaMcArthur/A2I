@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import type { AcquisitionRole, Confidentiality } from "@/generated/prisma/enums";
 import { EDITOR_ROLES, requireAcquisitionAccess, requireAcquisitionAccessWithLevels } from "@/security/access";
+import { backupReminder } from "@/modules/backup/settings";
 import { dayToDate, endDay } from "@/modules/planning/dependencies";
 import { isResolved } from "@/modules/planning/readiness";
 import { NEEDS_RELEASE, stagesReached, visibleConfidentiality } from "@/security/stage-permissions";
@@ -184,12 +185,38 @@ export async function markAllNotificationsRead(userId: string) {
 export type MyAction = { key: string; text: string; href: string; acquisition: string; due?: Date | null };
 
 /**
+ * Looking after what A2IK stores (D-33), for people who manage a deal: deals whose review date has arrived, archived
+ * and abandoned ones included because their documents are still kept, and a backup that is overdue.
+ */
+async function storageActions(open: { id: string; role: AcquisitionRole }[]): Promise<MyAction[]> {
+  const ids = open.filter((m) => EDITOR_ROLES.includes(m.role)).map((m) => m.id);
+  if (ids.length === 0) return [];
+  const now = new Date();
+  const [due, lastBackup, firstDocument] = await Promise.all([
+    db.acquisition.findMany({ where: { id: { in: ids }, reviewOn: { lte: now } }, select: { id: true, codeName: true, reviewOn: true }, orderBy: { reviewOn: "asc" } }),
+    db.auditEvent.findFirst({ where: { action: "backup.created" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+    db.document.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
+  ]);
+  const actions: MyAction[] = due.map((a) => ({
+    key: `retention-${a.id}`,
+    text: "Decide whether to keep, archive or delete this deal",
+    href: `/acquisitions/${a.id}/retention`,
+    acquisition: a.codeName,
+    due: a.reviewOn,
+  }));
+  const reminder = backupReminder(lastBackup?.createdAt ?? null, firstDocument?.createdAt ?? null, now);
+  if (reminder) actions.push({ key: "backup", text: reminder, href: "/settings", acquisition: "All deals" });
+  return actions;
+}
+
+/**
  * The person's own to-do list across acquisitions: reviews they were asked for, work assigned to them, facts waiting for an editor,
  * and approvals only a Portfolio Director can give.
  */
 export async function getMyActions(userId: string): Promise<MyAction[]> {
   const open = (await openAcquisitionIds(userId)).map((m) => ({ id: m.acquisitionId, role: m.role }));
   if (open.length === 0) return [];
+  const actions = await storageActions(open);
   // An abandoned or archived deal asks nothing more of anyone, so its leftover proposals aren't listed.
   const live = await db.acquisition.findMany({
     where: { id: { in: open.map((m) => m.id) }, stage: { notIn: ["ABANDONED", "ARCHIVED"] } },
@@ -197,9 +224,8 @@ export async function getMyActions(userId: string): Promise<MyAction[]> {
   });
   const acquisitions = new Map(live.map((a) => [a.id, a.codeName]));
   const memberships = open.filter((m) => acquisitions.has(m.id));
-  if (memberships.length === 0) return [];
+  if (memberships.length === 0) return actions;
   const ids = memberships.map((m) => m.id);
-  const actions: MyAction[] = [];
 
   const reviews = await db.reviewRequest.findMany({
     where: { assigneeId: userId, status: "OPEN", acquisitionId: { in: ids } },

@@ -145,7 +145,10 @@ async function SummaryTab({ a, role, userId, board }: { a: Awaited<ReturnType<ty
       </Card>
 
       {EDITOR_ROLES.includes(role) && (
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-4">
+          <Link href={`/acquisitions/${a.id}/retention`} className="text-sm text-teal-700 underline">
+            How long to keep this deal
+          </Link>
           <Link href={`/acquisitions/${a.id}/delete`} className="inline-flex items-center gap-1.5 text-sm text-critical underline">
             <Trash2 className="size-4" aria-hidden /> Delete this acquisition
           </Link>

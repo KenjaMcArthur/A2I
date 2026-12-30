@@ -24,7 +24,7 @@ export async function proposeRetention(actorId: string, acquisitionId: string, i
   if (roles.some((r) => r.vacant)) throw new PeopleError("A vacant role has nobody to retain. Leave it out.");
   return db.$transaction(async (tx) => {
     const p = await tx.retentionPackage.create({ data: { acquisitionId, title, terms, totalCostGbp: input.totalCostGbp, proposedById: actorId, roles: { connect: roles.map((r) => ({ id: r.id })) } } });
-    await tx.auditEvent.create({ data: { acquisitionId, actorId, action: "retention.proposed", entityType: "RetentionPackage", entityId: p.id, after: { title, terms, totalCostGbp: input.totalCostGbp, roles: roles.map((r) => r.title) } } });
+    await tx.auditEvent.create({ data: { acquisitionId, actorId, action: "retention_offer.proposed", entityType: "RetentionPackage", entityId: p.id, after: { title, terms, totalCostGbp: input.totalCostGbp, roles: roles.map((r) => r.title) } } });
     return p;
   });
 }
@@ -44,7 +44,7 @@ export async function decideRetention(actorId: string, acquisitionId: string, id
     });
     if (count === 0) throw new PeopleError("This offer has already been decided.");
     await tx.auditEvent.create({
-      data: { acquisitionId, actorId, action: decision === "APPROVED" ? "retention.approved" : "retention.rejected", entityType: "RetentionPackage", entityId: id, before: { status: p.status }, after: { title: p.title, status: decision, totalCostGbp: p.totalCostGbp, reason } },
+      data: { acquisitionId, actorId, action: decision === "APPROVED" ? "retention_offer.approved" : "retention_offer.rejected", entityType: "RetentionPackage", entityId: id, before: { status: p.status }, after: { title: p.title, status: decision, totalCostGbp: p.totalCostGbp, reason } },
     });
   });
 }

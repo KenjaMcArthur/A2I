@@ -127,9 +127,14 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
             ) : (
               <>
               {canEdit && (
-                <Link href={`/acquisitions/${id}/documents/access`} className="text-sm text-teal-700 underline">
-                  See who opened which document
-                </Link>
+                <p className="flex flex-wrap gap-4 text-sm">
+                  <Link href={`/acquisitions/${id}/documents/access`} className="text-teal-700 underline">
+                    See who opened which document
+                  </Link>
+                  <Link href={`/acquisitions/${id}/retention`} className="text-teal-700 underline">
+                    How long to keep this deal
+                  </Link>
+                </p>
               )}
               <ul className="divide-y divide-line">
                 {documents.map((doc) => {
