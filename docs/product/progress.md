@@ -24,7 +24,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Only an approved deck, by an Integration Manager or Portfolio Director who confirms the data is synthetic; audited | Verified | integration and e2e tests |
 | The file imports well into Canva | Not measured | needs a trial import by Kenja |
 
-**Tests performed** (30 Dec 2026, development container): 436 unit, integration and security tests, 17 end-to-end tests, lint and
+**Tests performed** (30 Dec 2026, development container): 441 unit, integration and security tests, 17 end-to-end tests, lint and
 type check all pass.
 
 **Known limitations.** Canva may change fonts, tables or spacing; the trial import shows what survives. A direct link to Canva
@@ -43,7 +43,7 @@ is not built and waits for that trial.
 | Checking changes no record and doesn't keep the file; every send and check is audited | Verified | integration tests |
 
 **Tests performed** (30 Dec 2026, development container): 436 unit, integration and security tests, 16 end-to-end tests, lint and
-type check all pass. On Kenja's PC the same day: 431 and 16, all passed, before the named owners were merged in. A figure changed in
+type check all pass. Also on Kenja's PC the same day: 436 and 16, all passed. A figure changed in
 PowerPoint there was the only change the check listed.
 
 **Known limitations.** The check compares words and numbers, not pictures, colours, positions (such as a moved Gantt bar) or
