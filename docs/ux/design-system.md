@@ -2,7 +2,7 @@
 
 **To change the colour scheme, edit the values at the top of `src/app/globals.css`.** No page or component holds a colour of its
 own, and `tests/unit/theme.test.ts` fails if one does, or if a new value makes text hard to read (contrast below 4.5 to 1).
-The PowerPoint deck still has its own colours in `src/modules/presentation/build-pptx.ts`.
+PowerPoint, Excel and PDF files repeat the values in `src/modules/presentation/colours.ts`; the same test says so if they differ.
 
 The look is "Workboard" (chosen by Kenja, 30 Dec 2026). These colours are a first version; the final scheme comes later.
 

@@ -1,3 +1,4 @@
+import { COLOURS } from "./colours";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { slideTable } from "./slide-tables";
 import type { StudioSlide } from "./studio";
@@ -10,11 +11,12 @@ import type { StudioSlide } from "./studio";
 type Info = { codeName: string; generatedAt: Date; generatedBy: string; versionLabel: string };
 
 const [W, H, M] = [842, 595, 40]; // A4 landscape, in points
-const NAVY = rgb(0.08, 0.19, 0.31);
-const INK = rgb(0.1, 0.13, 0.18);
-const MUTED = rgb(0.4, 0.45, 0.52);
-const AMBER = rgb(0.71, 0.33, 0.04);
-const LINE = rgb(0.79, 0.83, 0.87);
+const colour = (hex: string) => rgb(...([0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]));
+const BRAND = colour(COLOURS.primary);
+const INK = colour(COLOURS.ink);
+const MUTED = colour(COLOURS["ink-muted"]);
+const AMBER = colour(COLOURS.warning);
+const LINE = colour(COLOURS.line);
 const SIZE = 8.5;
 const LEADING = 11;
 
@@ -85,7 +87,7 @@ export async function buildPdf(slides: StudioSlide[], info: Info): Promise<Uint8
         newPage();
         if (!header) draw(columns, bold, rgb(1, 1, 1), true); // repeat the header on a new page
       }
-      if (header) page.drawRectangle({ x: M, y: y - height, width: W - 2 * M, height, color: NAVY });
+      if (header) page.drawRectangle({ x: M, y: y - height, width: W - 2 * M, height, color: BRAND });
       let x = M;
       wrapped.forEach((lines, c) => {
         lines.forEach((l, i) => page.drawText(l, { x: x + 4, y: y - 10 - i * LEADING, size: SIZE, font, color }));
@@ -101,7 +103,7 @@ export async function buildPdf(slides: StudioSlide[], info: Info): Promise<Uint8
   };
 
   // Cover and contents.
-  write(`${info.codeName}: executive deck tables`, bold, 20, NAVY, 2);
+  write(`${info.codeName}: executive deck tables`, bold, 20, BRAND, 2);
   write("Synthetic data. Built from approved records only; anything not approved is marked as draft.", regular, 10, MUTED, 2);
   write(`${info.versionLabel} · Generated ${info.generatedAt.toISOString().slice(0, 10)} by ${info.generatedBy}`, regular, 10, MUTED, 14);
   table(["Slide", "Title", "Status"], [1, 10, 2.5], slides.map((s) => ({ cells: [String(s.number), s.title, s.isDraft ? "Draft: data pending" : "All approved"], approved: !s.isDraft })));
@@ -109,7 +111,7 @@ export async function buildPdf(slides: StudioSlide[], info: Info): Promise<Uint8
   for (const s of slides) {
     newPage();
     write(`Slide ${s.number}`, bold, 9, MUTED, 0);
-    write(s.title, bold, 15, NAVY, 2);
+    write(s.title, bold, 15, BRAND, 2);
     if (s.isDraft) write("Draft: data pending", italic, 9, AMBER, 2);
     y -= 6;
     const t = slideTable(s);
