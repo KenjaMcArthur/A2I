@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import type { ReadinessStatus } from "@/generated/prisma/enums";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { PlanningError } from "./errors";
+import { refuseIfPaused } from "./paused";
 
 /**
  * Day 1 readiness (FR-22): a checklist of what must be in place on completion day, with an owner, deadline,
@@ -108,4 +109,31 @@ export async function getReadiness(actorId: string, acquisitionId: string) {
     items: items.map((i) => ({ ...i, resolved: isResolved(i), gaps: criticalGaps(i) })),
     summary: readinessSummary(items),
   };
+}
+
+/** The statuses a Day 1 item can be moved to from the deal board. "Not applicable" needs the full form. */
+export const MOVABLE_READINESS: ReadinessStatus[] = ["NOT_STARTED", "IN_PROGRESS", "BLOCKED", "READY"];
+
+/**
+ * Move a Day 1 item from the deal board (D-31): only its status and reason change, and every rule of the full form
+ * still applies (a critical item needs evidence before it is ready; a blocked item needs a reason).
+ */
+export async function moveReadinessItem(actorId: string, acquisitionId: string, id: string, input: { status: ReadinessStatus; note: string }) {
+  const { acquisition } = await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
+  refuseIfPaused(acquisition.stage);
+  if (!MOVABLE_READINESS.includes(input.status)) throw new PlanningError("Choose where the item has got to.");
+  const item = await db.readinessItem.findFirst({ where: { id, acquisitionId } });
+  if (!item) throw new PlanningError("Readiness item not found.");
+  if (input.status === "READY" && item.critical && !item.evidence?.trim()) {
+    throw new PlanningError("This item is critical, so add its evidence on the Day 1 readiness page before marking it ready.");
+  }
+  await updateReadinessItem(actorId, acquisitionId, id, {
+    status: input.status,
+    ownerRole: item.ownerRole,
+    dueDay: item.dueDay,
+    evidence: item.evidence,
+    contingency: item.contingency,
+    escalation: item.escalation,
+    statusReason: input.note,
+  });
 }

@@ -1,9 +1,10 @@
 import { db } from "@/lib/db";
-import type { AcquisitionRole } from "@/generated/prisma/enums";
+import type { AcquisitionRole, ActivityProgress } from "@/generated/prisma/enums";
 import { isWorkstream } from "@/modules/assessment/library";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { scheduleConflicts, wouldCreateCycle, type Conflict } from "./dependencies";
 import { PlanningError } from "./errors";
+import { refuseIfPaused } from "./paused";
 import { generatePlan, type PlanInputs } from "./generate";
 import { phaseForDay, RULES_VERSION, type Priority } from "./library";
 
@@ -218,4 +219,40 @@ export async function removeDependency(actorId: string, acquisitionId: string, d
   if (!dep) throw new PlanningError("Dependency not found.");
   await db.activityDependency.delete({ where: { id: dependencyId } });
   await audit(acquisitionId, actorId, "dependency.removed", "ActivityDependency", dependencyId, { dependentId: dep.dependentId, prerequisiteId: dep.prerequisiteId });
+}
+
+export const ACTIVITY_PROGRESS: { key: ActivityProgress; label: string }[] = [
+  { key: "NOT_STARTED", label: "To do" },
+  { key: "IN_PROGRESS", label: "In progress" },
+  { key: "BLOCKED", label: "Blocked" },
+  { key: "DONE", label: "Done" },
+];
+
+/**
+ * Record how far an activity has got (deal board, decision D-31). Progress is kept apart from the fields the
+ * Portfolio Director approves (see planContent in gates.ts), so it never makes an approved plan out of date.
+ */
+export async function setActivityProgress(actorId: string, acquisitionId: string, id: string, input: { progress: ActivityProgress; note: string }) {
+  const { acquisition } = await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
+  refuseIfPaused(acquisition.stage);
+  const activity = await db.activity.findFirst({ where: { id, acquisitionId, removed: false } });
+  if (!activity) throw new PlanningError("Activity not found.");
+  if (!ACTIVITY_PROGRESS.some((p) => p.key === input.progress)) throw new PlanningError("Choose where the activity has got to.");
+  const progressNote = input.note.trim().slice(0, 1000) || null;
+  if (input.progress === "BLOCKED" && !progressNote) throw new PlanningError("Say what is blocking this activity.");
+  if (activity.progress === input.progress && activity.progressNote === progressNote) return;
+  await db.$transaction([
+    db.activity.update({ where: { id }, data: { progress: input.progress, progressNote } }),
+    db.auditEvent.create({
+      data: {
+        acquisitionId,
+        actorId,
+        action: "activity.progress_changed",
+        entityType: "Activity",
+        entityId: id,
+        before: { status: activity.progress },
+        after: { title: `${activity.ref} ${activity.title}`, status: input.progress, note: progressNote },
+      },
+    }),
+  ]);
 }

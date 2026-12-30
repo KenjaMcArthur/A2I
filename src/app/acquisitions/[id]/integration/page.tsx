@@ -9,6 +9,7 @@ import { EDITOR_ROLES } from "@/security/access";
 import { getCurrentUser } from "@/security/session";
 import { WORKSTREAMS } from "@/modules/assessment/library";
 import { getIntegration, type IntegrationView } from "@/modules/planning/queries";
+import { ACTIVITY_PROGRESS } from "@/modules/planning/plan";
 import { phaseLabel } from "@/modules/planning/library";
 import { loadAcquisitionForPage } from "../data";
 import {
@@ -53,6 +54,8 @@ const sourceLabel: Record<string, string> = {
   MANDATE: "approved mandate item",
   TOM: "approved operating model decision",
 };
+const progressLabel = Object.fromEntries(ACTIVITY_PROGRESS.map((p) => [p.key, p.label]));
+const progressTone = { IN_PROGRESS: "teal", BLOCKED: "critical", DONE: "good" } as const;
 const workstreams = WORKSTREAMS.map((w) => ({ key: w.key, name: w.name }));
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const fmt = (d: Date | null) => (d ? dateFmt.format(d) : null);
@@ -254,6 +257,7 @@ function ActivityList({ v, id, canEdit, isPd }: { v: IntegrationView; id: string
               <Badge tone={a.priority === "CRITICAL" ? "critical" : a.priority === "HIGH" ? "warning" : "neutral"}>{priorityLabel[a.priority]}</Badge>
               {a.mandatory && <Badge tone="teal">Mandatory</Badge>}
               {a.origin === "MANUAL" ? <Badge>Added by a person</Badge> : a.editedByPerson ? <Badge>Generated, edited</Badge> : <Badge>Generated draft</Badge>}
+              {a.progress !== "NOT_STARTED" && <Badge tone={progressTone[a.progress]}>{progressLabel[a.progress]}</Badge>}
               {a.conflicts.length > 0 && <Badge tone="warning">Timing conflict</Badge>}
               {a.sourceNoLongerApplies && <Badge tone="warning">Source no longer applies</Badge>}
             </summary>

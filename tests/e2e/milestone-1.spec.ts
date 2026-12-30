@@ -64,6 +64,7 @@ test("upload the Atlas IM, extract facts, review them, and see the approved prof
 
   // 6. The overview profile shows approved facts only, each linked to its source page.
   await page.getByRole("link", { name: "Acquisition Overview" }).click();
+  await page.getByRole("navigation", { name: "Overview sections" }).getByRole("link", { name: "Summary" }).click();
   await expect(page.getByTestId("profile-revenue")).toContainText("£5,200,000");
   await expect(page.getByTestId("profile-ceo_name")).toContainText("Daniel Price");
   await expect(page.getByTestId("profile-employee_count")).toContainText("62");

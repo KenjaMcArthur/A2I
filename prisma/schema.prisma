@@ -513,6 +513,10 @@ model Activity {
   /// Set when regeneration finds the triggering record no longer qualifies (for example, a risk was rejected).
   sourceNoLongerApplies Boolean              @default(false)
   removed               Boolean              @default(false)
+  /// How far the work has got (deal board, D-31). Not part of the plan approval, so recording progress never undoes it.
+  progress              ActivityProgress     @default(NOT_STARTED)
+  /// What is blocking it (required while blocked), or a short note.
+  progressNote          String?
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
   prerequisites         ActivityDependency[] @relation("Dependent")
@@ -712,6 +716,13 @@ enum PlanPhase {
   DAYS_1_30
   DAYS_31_60
   DAYS_61_100
+}
+
+enum ActivityProgress {
+  NOT_STARTED
+  IN_PROGRESS
+  BLOCKED
+  DONE
 }
 
 enum ActivityOrigin {

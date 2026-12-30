@@ -14,6 +14,27 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Deal board, part 1: summary and board (30 Dec 2026)
+
+**Objective.** Show the whole deal in one place: a summary for Portfolio Directors and a four-column board for the people doing the work (D-31, new scope beyond PRD v1.2).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Summary tab: Day 1 countdown, plan progress, gates, approvals waiting, overdue or blocked, decisions for this person, progress by workstream | Verified | unit, integration and e2e tests |
+| Board tab: plan activities, Day 1 items, due diligence, reviews and approvals in four columns, with filters | Verified | unit, integration and e2e tests |
+| Integration Managers and Portfolio Directors move activities and Day 1 items; every move is audited | Verified | integration and e2e tests |
+| Recording progress leaves the plan approval as it was | Verified | integration test |
+| Hidden records never appear in cards or counts | Verified | integration test |
+
+**Database.** One migration adds `progress` and `progressNote` to `Activity`. Existing activities start as To do.
+
+**Tests performed** (30 Dec 2026, development container): 417 unit, integration and security tests, 16 end-to-end tests, lint
+and type check all pass. Also on Kenja's PC the same day: 417 and 16, all passed.
+
+**Known limitations.** Owners of activities and Day 1 items are typed text until part 2, so "Only mine" covers due diligence questions,
+reviews and decisions. The page updates when it loads or a card moves, not live. Day 1 items have no workstream, so they are not in
+the workstream table. The investment envelope is listed for approval only once every activity has an effort estimate.
+
 ## Documents page layout (29 Dec 2026)
 
 **Objective.** Once a deal has documents, put the library beside Next steps and move the upload box to the right (Kenja's request).
