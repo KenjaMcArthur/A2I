@@ -30,7 +30,7 @@ export type BoardCard = {
   column: ColumnKey;
   /** Null for cards that don't belong to one workstream (Day 1 items, grouped approvals, reviews). */
   workstream: string | null;
-  /** Names of people, or the job role typed on the record. Empty = nobody set. */
+  /** The named person first, then the job role typed on the record. Empty = nobody set. */
   owners: string[];
   /** True when this person owns it, was asked to review it, or may decide it. */
   mine: boolean;
@@ -41,6 +41,8 @@ export type BoardCard = {
   href: string;
   /** How many records a grouped approval card stands for; 1 for every other card. */
   count: number;
+  /** Set only on cards whose owner can be named, and only for people who may name one. */
+  assign: { type: "activity" | "readiness"; id: string; ownerId: string | null } | null;
   /** Set only when this person can move the card. Approvals never have it. */
   move: { type: "activity" | "readiness"; id: string; current: string } | null;
 };

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { activityColumn, daysUntil, filterCards, isPast, questionsColumn, questionsSummary, readinessColumn, reviewColumn, sortCards, summariseCards, type BoardCard } from "@/modules/board/columns";
+import { mayMove } from "@/modules/planning/owners";
 
 const card = (over: Partial<BoardCard>): BoardCard => ({
   key: "k", kind: "activity", title: "Card", detail: null, column: "TODO", workstream: null, owners: [], mine: false,
-  critical: false, blocked: false, overdue: false, due: null, href: "/", count: 1, move: null, ...over,
+  critical: false, blocked: false, overdue: false, due: null, href: "/", count: 1, move: null, assign: null, ...over,
 });
 
 describe("which column a card belongs in", () => {
@@ -49,6 +50,17 @@ describe("due dates", () => {
       { status: "OPEN", priority: "CRITICAL", dueDate: new Date("2027-03-01") },
     ]);
     expect(s).toEqual({ closed: 1, total: 3, waiting: 1, criticalOpen: 1, due: new Date("2027-03-01") });
+  });
+});
+
+describe("who may move work", () => {
+  it("editors move anything; a functional lead only what is assigned to them; nobody else", () => {
+    expect(mayMove("INTEGRATION_MANAGER", "me", null)).toBe(true);
+    expect(mayMove("PORTFOLIO_DIRECTOR", "me", "other")).toBe(true);
+    expect(mayMove("FUNCTIONAL_LEAD", "me", "me")).toBe(true);
+    expect(mayMove("FUNCTIONAL_LEAD", "me", "other")).toBe(false);
+    expect(mayMove("FUNCTIONAL_LEAD", "me", null)).toBe(false);
+    for (const role of ["MA_TEAM", "ACQUIRED_LEADERSHIP", "VIEWER"] as const) expect(mayMove(role, "me", "me")).toBe(false);
   });
 });
 

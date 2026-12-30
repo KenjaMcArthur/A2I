@@ -14,7 +14,7 @@ export async function getIntegration(actorId: string, acquisitionId: string) {
   const [mandate, tom, activities, edges] = await Promise.all([
     db.mandateItem.findMany({ where: { acquisitionId, status: { not: "SUPERSEDED" } }, orderBy: [{ kind: "asc" }, { createdAt: "asc" }] }),
     db.tomDecision.findMany({ where: { acquisitionId, status: { not: "SUPERSEDED" } }, orderBy: { createdAt: "desc" } }),
-    db.activity.findMany({ where: { acquisitionId, removed: false }, orderBy: [{ startDay: "asc" }, { ref: "asc" }] }),
+    db.activity.findMany({ where: { acquisitionId, removed: false }, include: { owner: { select: { name: true } } }, orderBy: [{ startDay: "asc" }, { ref: "asc" }] }),
     db.activityDependency.findMany({
       where: { dependent: { acquisitionId, removed: false }, prerequisite: { removed: false } },
       select: { id: true, dependentId: true, prerequisiteId: true },

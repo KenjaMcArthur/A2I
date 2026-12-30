@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import type { ReadinessStatus } from "@/generated/prisma/enums";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { PlanningError } from "./errors";
+import { requireMayMove } from "./owners";
 import { refuseIfPaused } from "./paused";
 
 /**
@@ -81,6 +82,11 @@ export type ReadinessUpdate = {
 
 export async function updateReadinessItem(actorId: string, acquisitionId: string, id: string, input: ReadinessUpdate) {
   await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
+  await saveReadinessItem(actorId, acquisitionId, id, input);
+}
+
+/** The rules of a Day 1 item, shared by the full form and the deal board. The caller has checked the person's role. */
+async function saveReadinessItem(actorId: string, acquisitionId: string, id: string, input: ReadinessUpdate) {
   const item = await db.readinessItem.findFirst({ where: { id, acquisitionId } });
   if (!item) throw new PlanningError("Readiness item not found.");
   if (!READINESS_STATUSES.some((s) => s.key === input.status)) throw new PlanningError("Choose a status.");
@@ -104,7 +110,7 @@ export async function updateReadinessItem(actorId: string, acquisitionId: string
 
 export async function getReadiness(actorId: string, acquisitionId: string) {
   await requireAcquisitionAccess(actorId, acquisitionId);
-  const items = await db.readinessItem.findMany({ where: { acquisitionId }, orderBy: [{ dueDay: "asc" }, { libraryKey: "asc" }] });
+  const items = await db.readinessItem.findMany({ where: { acquisitionId }, include: { owner: { select: { name: true } } }, orderBy: [{ dueDay: "asc" }, { libraryKey: "asc" }] });
   return {
     items: items.map((i) => ({ ...i, resolved: isResolved(i), gaps: criticalGaps(i) })),
     summary: readinessSummary(items),
@@ -119,15 +125,16 @@ export const MOVABLE_READINESS: ReadinessStatus[] = ["NOT_STARTED", "IN_PROGRESS
  * still applies (a critical item needs evidence before it is ready; a blocked item needs a reason).
  */
 export async function moveReadinessItem(actorId: string, acquisitionId: string, id: string, input: { status: ReadinessStatus; note: string }) {
-  const { acquisition } = await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
+  const { acquisition, role } = await requireAcquisitionAccess(actorId, acquisitionId);
+  const item = await db.readinessItem.findFirst({ where: { id, acquisitionId } });
+  requireMayMove(role, actorId, item?.ownerId ?? null);
   refuseIfPaused(acquisition.stage);
   if (!MOVABLE_READINESS.includes(input.status)) throw new PlanningError("Choose where the item has got to.");
-  const item = await db.readinessItem.findFirst({ where: { id, acquisitionId } });
   if (!item) throw new PlanningError("Readiness item not found.");
   if (input.status === "READY" && item.critical && !item.evidence?.trim()) {
-    throw new PlanningError("This item is critical, so add its evidence on the Day 1 readiness page before marking it ready.");
+    throw new PlanningError("This item is critical, so it needs evidence before it is ready. An Integration Manager or Portfolio Director adds it on the Day 1 readiness page.");
   }
-  await updateReadinessItem(actorId, acquisitionId, id, {
+  await saveReadinessItem(actorId, acquisitionId, id, {
     status: input.status,
     ownerRole: item.ownerRole,
     dueDay: item.dueDay,

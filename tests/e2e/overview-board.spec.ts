@@ -5,6 +5,11 @@ const DIRECTOR = "portfolio.director@northbridge.example";
 
 test("deal board: move a card, filter, and a Portfolio Director opens on the summary", async ({ page }) => {
   test.setTimeout(120_000);
+  const signOut = async () => {
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  };
   await signIn(page);
   await page.goto("/acquisitions/new");
   await page.getByLabel("Code name").fill("Project Board");
@@ -59,8 +64,7 @@ test("deal board: move a card, filter, and a Portfolio Director opens on the sum
   await page.getByLabel("Role", { exact: true }).selectOption({ label: "Portfolio Director" });
   await page.getByRole("button", { name: "Add to team" }).click();
   await expect(page.getByText(/^Added .* as Portfolio Director\.$/)).toBeVisible();
-  await page.goto("/settings");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut();
   await signIn(page, DIRECTOR);
   await page.goto(base);
   await expect(page.getByRole("heading", { name: "Needs your decision" })).toBeVisible();
@@ -68,4 +72,28 @@ test("deal board: move a card, filter, and a Portfolio Director opens on the sum
   await expect(page.getByRole("list", { name: "Needs attention" })).toContainText("Agree payroll cover");
   await page.getByRole("row", { name: /HR/ }).getByRole("link").click();
   await expect(column("In progress")).toContainText("Agree payroll cover");
+
+  // 6. The Integration Manager assigns the activity to Ben, who sees it in My actions and finishes it himself.
+  await signOut();
+  await signIn(page);
+  await page.goto(`${base}/team`);
+  await page.getByLabel("Person", { exact: true }).selectOption({ label: "Ben Okafor (functional.lead@northbridge.example)" });
+  await page.getByLabel("Role", { exact: true }).selectOption({ label: "Functional lead" });
+  await page.getByRole("button", { name: "Add to team" }).click();
+  await expect(page.getByText("Added Ben Okafor as Functional lead.")).toBeVisible();
+  await page.goto(base);
+  await column("In progress").getByLabel("Assign Agree payroll cover").click();
+  await column("In progress").getByLabel("Person responsible").selectOption({ label: "Ben Okafor" });
+  await column("In progress").getByRole("button", { name: "Save owner" }).click();
+  await expect(column("In progress")).toContainText("Ben Okafor, HR lead");
+
+  await signOut();
+  await signIn(page, "functional.lead@northbridge.example");
+  await page.getByRole("list", { name: "My actions" }).getByRole("link", { name: /Finish 1 piece of work assigned to you/ }).click();
+  await expect(page.getByLabel("Only mine")).toBeChecked();
+  await expect(page.getByLabel("Assign Agree payroll cover")).toHaveCount(0);
+  await column("In progress").getByLabel("Move Agree payroll cover").click();
+  await column("In progress").getByLabel("Move to").selectOption("DONE");
+  await column("In progress").getByRole("button", { name: "Save" }).click();
+  await expect(column("Done")).toContainText("Agree payroll cover");
 });
