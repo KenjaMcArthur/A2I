@@ -1,5 +1,6 @@
 import type { SlideContent, SlideValue } from "./deck-data";
 import { DRAFT } from "./draft";
+import { visible } from "./colour-maths";
 import type { Box, Look } from "./look";
 
 /**
@@ -41,7 +42,8 @@ export type DeckLabels = { codeName: string; footer: string };
 export function fitTitle(text: string, box: Box, size: number): number {
   for (let s = size; s > 12; s--) {
     const lines = Math.ceil((text.length * s * 0.56) / (box.w * 72));
-    if (lines * s * 1.2 <= box.h * 72 + 1) return s;
+    const room = box.h * 72 * (lines > 1 ? 0.9 : 1); // several lines need a little air above and below
+    if (lines * s * 1.2 <= room + 1) return s;
   }
   return 12;
 }
@@ -79,6 +81,34 @@ const STANDARD_HEIGHT = 4.95;
 const shrink = (look: Look) => Math.max(0.8, Math.min(1, look.frame.content.h / STANDARD_HEIGHT));
 
 const PADDING = { x: 0.1, y: 0.05 };
+
+/** About how tall a table will be, counting words that wrap onto more lines. Letters are about half as wide as tall. */
+function tableHeight(t: TableShape): number {
+  return t.rows.reduce((sum, row) => {
+    const cells = row.map((c, i) => {
+      const size = c.size ?? t.size;
+      const lines = Math.max(1, Math.ceil((c.text.length * size * 0.5) / ((t.widths[i] - 2 * t.padding.x) * 72)));
+      return (lines * size * 1.2) / 72 + 2 * t.padding.y;
+    });
+    return sum + Math.max(t.rowHeight, ...cells);
+  }, 0);
+}
+
+/** Makes a table smaller, a little at a time, until it fits above the small print. Never below 7 points. */
+function fitTable(t: TableShape): TableShape {
+  let fitted = t;
+  while (tableHeight(fitted) > t.box.h + 0.01 && fitted.size * 0.96 >= 7) {
+    const { size, rowHeight, padding, rows } = fitted;
+    fitted = {
+      ...fitted,
+      size: size * 0.96,
+      rowHeight: rowHeight * 0.96,
+      padding: { ...padding, y: padding.y * 0.96 },
+      rows: rows.map((row) => row.map((c) => (c.size ? { ...c, size: c.size * 0.96 } : c))),
+    };
+  }
+  return fitted;
+}
 const valueColour = (v: SlideValue, look: Look) => (v.approved ? look.colours.ink : look.colours.warning);
 const heading = (text: string, look: Look, align?: Align): Cell => ({ text, bold: true, colour: look.colours.accentInk, fill: look.colours.accent, align });
 const footnote = (text: string, look: Look): Shape => ({ kind: "text", box: look.frame.footnote, text, size: 9, italic: true, colour: look.colours.muted, valign: "middle" });
@@ -91,7 +121,7 @@ function facts(slide: SlideContent, look: Look): Shape[] {
     { text: v.label, colour: look.colours.muted, size: 12 * k },
     { text: v.display, colour: valueColour(v, look), bold: v.approved, italic: !v.approved, size: 13 * k },
   ]);
-  return [{ kind: "table", box: c, widths: [c.w * 0.29, c.w * 0.71], rowHeight: 0.48 * k, size: 12 * k, padding: PADDING, line: look.colours.line, rows }];
+  return [fitTable({ kind: "table", box: c, widths: [c.w * 0.29, c.w * 0.71], rowHeight: 0.48 * k, size: 12 * k, padding: PADDING, line: look.colours.line, rows })];
 }
 
 function periods(slide: SlideContent, look: Look): Shape[] {
@@ -114,10 +144,10 @@ function periods(slide: SlideContent, look: Look): Shape[] {
     }),
   ];
   const label = width / (names.length + 1);
-  const shapes: Shape[] = [{ kind: "table", box: { ...c, w: width }, widths: [label, ...names.map(() => label)], rowHeight: 0.45 * k, size: 12 * k, padding: PADDING, line: look.colours.line, rows }];
+  const shapes: Shape[] = [fitTable({ kind: "table", box: { ...c, w: width }, widths: [label, ...names.map(() => label)], rowHeight: 0.45 * k, size: 12 * k, padding: PADDING, line: look.colours.line, rows })];
 
   // The chart is drawn only from approved numbers.
-  const chartColours = [look.colours.accent, look.colours.accent2];
+  const chartColours = [look.colours.accent, look.colours.accent2].map((c) => visible(c, look.colours.page, look.colours.ink));
   const series = (slide.chart?.fields ?? []).flatMap((key) => {
     const cells = slide.values.filter((v) => v.fieldKey === key);
     if (cells.length === 0 || cells.some((v) => !v.approved || v.number === null)) return [];
@@ -166,7 +196,7 @@ function table(slide: SlideContent, look: Look): Shape[] {
     ),
   ];
   const shapes: Shape[] = [
-    {
+    fitTable({
       kind: "table",
       box: c,
       widths: data.widths.map((w) => (w / total) * c.w),
@@ -175,7 +205,7 @@ function table(slide: SlideContent, look: Look): Shape[] {
       padding: data.compact ? { x: 0.1, y: 0.02 } : PADDING,
       line: look.colours.line,
       rows,
-    },
+    }),
   ];
   if (data.footnote) shapes.push(footnote(data.footnote, look));
   return shapes;

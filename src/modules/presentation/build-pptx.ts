@@ -83,9 +83,9 @@ function paint(slide: PptxGenJS.Slide, shape: Shape, look: Look, s: number, forC
       if (forCanva) return chartShapes(shape).forEach((part) => paint(slide, part, look, s, forCanva));
       slide.addChart("bar", shape.series.map((x) => ({ name: x.name, labels: shape.periods, values: x.bars.map((b) => b.value) })), {
         ...at(shape.box), barDir: "col", barGrouping: "clustered", chartColors: shape.series.map((x) => x.colour),
-        showLegend: true, legendPos: "b", legendFontFace: font(), legendColor: shape.colours.ink, catAxisLabelFontFace: font(), catAxisLabelColor: shape.colours.ink,
+        showLegend: true, legendPos: "b", dataLabelFontFace: font(), legendFontFace: font(), legendColor: shape.colours.ink, catAxisLabelFontFace: font(), catAxisLabelColor: shape.colours.ink,
         valAxisLabelFontFace: font(), valAxisLabelColor: shape.colours.ink, valAxisLabelFormatCode: "£#,##0,K",
-        showTitle: true, title: "GBP, approved figures only", titleFontSize: 11, titleColor: shape.colours.muted,
+        showTitle: true, title: "GBP, approved figures only", titleFontFace: font(), titleFontSize: 11, titleColor: shape.colours.muted,
       });
   }
 }

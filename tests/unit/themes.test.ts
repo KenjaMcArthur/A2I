@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildPptx } from "@/modules/presentation/build-pptx";
-import { contrast, withLightness } from "@/modules/presentation/colour-maths";
+import { contrast, visible, withLightness } from "@/modules/presentation/colour-maths";
 import { drawSlide, fitTitle, type Shape } from "@/modules/presentation/draw-slide";
 import { SLIDE_H, SLIDE_W, type Look } from "@/modules/presentation/look";
 import { readPptx } from "@/modules/presentation/read-pptx";
@@ -34,6 +34,8 @@ describe.each(STANDARD_LOOKS.map((l) => [l.name, l] as [string, Look]))("the the
     const slide = await zip.file("ppt/slides/slide4.xml")!.async("string");
     expect(slide).toContain(`<a:srgbClr val="${look.colours.accent}"`);
     expect(slide).toContain(`typeface="${look.fonts.body}"`);
+    const chart = await zip.file(/ppt\/charts\/chart\d+\.xml$/)[0].async("string");
+    expect(chart.match(/typeface="[^"]*"/g)!.every((f) => f === `typeface="${look.fonts.body}"`), String(chart.match(/typeface="[^"]*"/g))).toBe(true);
   });
 });
 
@@ -58,6 +60,24 @@ describe("drawing a slide", () => {
     const box = { x: 0, y: 0, w: 12, h: 0.65 };
     expect(fitTitle("Short", box, 22)).toBe(22);
     expect(fitTitle("x".repeat(160), box, 22)).toBeLessThan(22);
+  });
+
+  it("makes a full table smaller when a template leaves it less height, so it stays clear of the small print", () => {
+    const standard = STANDARD_LOOKS[0];
+    const { content } = standard.frame;
+    const low = { ...standard, frame: { ...standard.frame, content: { ...content, h: 3.5 } } };
+    const slide = SAMPLE_SLIDES.find((s) => s.layout === "table")!;
+    const table = (look: Look) => drawSlide(slide, look, labels).find((s) => s.kind === "table")!;
+    expect(table(standard)).toMatchObject({ size: 10, rowHeight: 0.29 }); // unchanged where there is room
+    const fitted = table(low);
+    expect(fitted.rowHeight * fitted.rows.length).toBeLessThanOrEqual(3.51);
+    expect(fitted.size).toBeGreaterThanOrEqual(7);
+  });
+
+  it("moves a chart colour only when it would disappear into the page", () => {
+    expect(visible("1F5F99", "FFFFFF", "1A1A1A")).toBe("1F5F99");
+    expect(contrast("8B1A1A", "0F4C4C")).toBeLessThan(2.5);
+    expect(contrast(visible("8B1A1A", "0F4C4C", "FFFFFF"), "0F4C4C")).toBeGreaterThanOrEqual(2.5);
   });
 
   it("works out PowerPoint's lighter and darker colours", () => {

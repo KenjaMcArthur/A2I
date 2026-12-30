@@ -21,6 +21,13 @@ export function readable(background: string, choices: string[], needed = 4.5): s
 /** A blend of two colours: share 0 gives a, share 1 gives b. */
 export const mix = (a: string, b: string, share: number) => toHex(parts(a).map((c, i) => c + (parts(b)[i] - c) * share));
 
+/** The colour itself, or moved towards the ink just far enough for a chart bar to stand out from the page. */
+export function visible(colour: string, page: string, ink: string): string {
+  let c = colour;
+  for (let share = 0.1; contrast(c, page) < 2.5 && share <= 1; share += 0.1) c = mix(colour, ink, share);
+  return c;
+}
+
 /** PowerPoint's "lighter 40%" style of colour: multiply the lightness, then add to it. */
 export function withLightness(hex: string, multiply: number, add: number): string {
   const [r, g, b] = parts(hex).map((c) => c / 255);
