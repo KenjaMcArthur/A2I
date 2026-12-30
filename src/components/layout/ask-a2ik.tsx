@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useTransition, type ReactNode } fr
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MessageSquareText, Sparkles, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { askAction } from "@/modules/advisor/actions";
 import { SUGGESTED_QUESTIONS, type AskResult } from "@/modules/advisor/suggested";
 
@@ -33,13 +34,10 @@ export function AskA2ikButton() {
       onClick={() => setOpen(!open)}
       aria-expanded={open}
       aria-controls="ask-a2ik-panel"
-      className="flex items-center gap-3 rounded-xl border border-white/25 bg-white/5 px-4 py-3 text-left text-white backdrop-blur transition hover:bg-white/10"
+      className="ml-3 flex items-center gap-2 rounded-md bg-highlight px-3.5 py-2 text-[15px] font-bold whitespace-nowrap text-highlight-ink hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight"
     >
-      <MessageSquareText className="size-6 text-teal-50" aria-hidden />
-      <span>
-        <span className="block text-base font-semibold">Ask A2IK</span>
-        <span className="block text-xs text-slate-300">Analyse, explore, challenge</span>
-      </span>
+      <MessageSquareText className="size-[18px]" aria-hidden />
+      Ask A2IK
     </button>
   );
 }
@@ -76,14 +74,18 @@ export function AskA2ikPanel() {
     <aside
       id="ask-a2ik-panel"
       aria-label="Ask A2IK"
-      className="sticky top-0 flex h-screen w-100 shrink-0 flex-col border-l border-line bg-card"
+      className={cn(
+        "sticky flex w-100 shrink-0 flex-col border-l border-line bg-card",
+        // Below the top bar, which has a second row inside an acquisition.
+        acquisitionId ? "top-25 h-[calc(100vh-6.25rem)]" : "top-14 h-[calc(100vh-3.5rem)]",
+      )}
     >
-      <div className="flex items-center justify-between bg-navy-900 px-5 py-4 text-white">
+      <div className="flex items-center justify-between bg-bar px-5 py-4 text-white">
         <div className="flex items-center gap-3">
-          <Sparkles className="size-5 text-teal-600" aria-hidden />
+          <Sparkles className="size-5 text-highlight" aria-hidden />
           <div>
             <div className="font-semibold">Ask A2IK</div>
-            <div className="text-xs text-slate-300">Read-only · answers from approved records you can see</div>
+            <div className="text-xs text-white/80">Read-only · answers from approved records you can see</div>
           </div>
         </div>
         <button type="button" onClick={() => setOpen(false)} aria-label="Close Ask A2IK" className="rounded p-1 hover:bg-white/10">
@@ -129,9 +131,9 @@ export function AskA2ikPanel() {
                 onChange={(ev) => setQuestion(ev.target.value)}
                 maxLength={500}
                 placeholder="Ask about this acquisition"
-                className="flex-1 rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-teal-600"
+                className="flex-1 rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-link"
               />
-              <button type="submit" disabled={pending || !question.trim()} className="rounded-lg bg-teal-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
+              <button type="submit" disabled={pending || !question.trim()} className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
                 Ask
               </button>
             </div>
@@ -166,7 +168,7 @@ function AnswerView({ entry }: { entry: Entry }) {
                 {p.sources.map((s) => (
                   <li key={s.key} className="text-xs text-ink-muted">
                     Source:{" "}
-                    <Link href={s.href} className="text-teal-700 underline">{s.title}</Link>
+                    <Link href={s.href} className="text-link underline">{s.title}</Link>
                     {s.source && ` (${s.source})`}
                   </li>
                 ))}
@@ -183,7 +185,7 @@ function AnswerView({ entry }: { entry: Entry }) {
               <ul className="mt-2 space-y-2">
                 {r.hits.map((h) => (
                   <li key={h.key} className="rounded-lg border border-line p-2">
-                    <Link href={h.href} className="text-sm font-medium text-teal-800 underline">{h.title}</Link>
+                    <Link href={h.href} className="text-sm font-medium text-link underline">{h.title}</Link>
                     <p className="mt-1 text-xs text-ink-muted">{h.excerpt}</p>
                     <p className="mt-1 text-xs text-ink-subtle">{h.kind === "passage" ? "Document passage (not reviewed)" : "Approved record"} · {h.source}</p>
                   </li>

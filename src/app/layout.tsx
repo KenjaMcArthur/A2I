@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Figtree } from "next/font/google";
 import { Suspense } from "react";
-import { Sidebar, SidebarFallback } from "@/components/layout/sidebar";
+import { TopBar, TopBarFallback } from "@/components/layout/top-bar";
 import { AskA2ikProvider, AskA2ikPanel } from "@/components/layout/ask-a2ik";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "A2IK", template: "%s · A2IK" },
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full font-sans">
+    <html lang="en-GB" className={`${figtree.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
         <AskA2ikProvider>
-          <Suspense fallback={<SidebarFallback />}>
-            <Sidebar />
+          <Suspense fallback={<TopBarFallback />}>
+            <TopBar />
           </Suspense>
           <div className="flex min-w-0 flex-1">
             <main className="min-w-0 flex-1">{children}</main>

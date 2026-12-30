@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Stat } from "@/components/ui/stat";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { workstreamName } from "@/modules/assessment/library";
 import type { Board } from "@/modules/board/queries";
@@ -28,9 +29,8 @@ export function StatTiles({ board }: { board: Board }) {
   return (
     <ul aria-label="Headline figures" className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
       {tiles.map((t) => (
-        <li key={t.label} className="rounded-card border border-line bg-card p-4">
-          <div className="tabular text-2xl font-semibold text-ink">{t.value}</div>
-          <div className="text-sm text-ink-muted">{t.label}</div>
+        <li key={t.label}>
+          <Stat value={t.value} label={t.label} />
         </li>
       ))}
     </ul>
@@ -50,7 +50,7 @@ export function DealSummary({ board, acquisitionId }: { board: Board; acquisitio
             <ul aria-label="Needs your decision" className="divide-y divide-line">
               {decisions.map((c) => (
                 <li key={c.key} className="py-2.5">
-                  <Link href={c.href} className="text-[15px] text-teal-700 underline">{c.title}</Link>
+                  <Link href={c.href} className="text-[15px] text-link underline">{c.title}</Link>
                   {c.detail && <span className="text-sm text-ink-muted"> · {c.detail}</span>}
                 </li>
               ))}
@@ -72,7 +72,7 @@ export function DealSummary({ board, acquisitionId }: { board: Board; acquisitio
             </ul>
           )}
           {attention.length > SHOWN && (
-            <Link href={`/acquisitions/${acquisitionId}?view=board`} className="mt-3 inline-block text-sm text-teal-700 underline">
+            <Link href={`/acquisitions/${acquisitionId}?view=board`} className="mt-3 inline-block text-sm text-link underline">
               {attention.length - SHOWN} more on the board
             </Link>
           )}
@@ -94,7 +94,7 @@ export function DealSummary({ board, acquisitionId }: { board: Board; acquisitio
                 {workstreams.map((w) => (
                   <tr key={w.workstream}>
                     <th scope="row" className="py-2 pr-4 font-normal">
-                      <Link href={`/acquisitions/${acquisitionId}?view=board&ws=${w.workstream}`} className="text-teal-700 underline">{workstreamName(w.workstream)}</Link>
+                      <Link href={`/acquisitions/${acquisitionId}?view=board&ws=${w.workstream}`} className="text-link underline">{workstreamName(w.workstream)}</Link>
                     </th>
                     {[w.todo, w.inProgress, w.needsApproval, w.done].map((n, i) => <td key={i} className="py-2 pr-4">{n}</td>)}
                     <td className={w.troubled ? "py-2 pr-4 font-semibold text-critical" : "py-2 pr-4"}>{w.troubled}</td>

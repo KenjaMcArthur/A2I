@@ -59,7 +59,7 @@ async function Delete({ params }: { params: Promise<{ id: string }> }) {
               <DeleteForm acquisitionId={id} codeName={acquisition.codeName} />
             )}
           </div>
-          <Link href={`/acquisitions/${id}`} className="mt-4 inline-block text-sm text-teal-700 underline">
+          <Link href={`/acquisitions/${id}`} className="mt-4 inline-block text-sm text-link underline">
             Cancel and go back
           </Link>
         </Card>

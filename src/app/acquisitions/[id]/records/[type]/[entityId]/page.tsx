@@ -43,7 +43,7 @@ async function RecordView({ params }: { params: Promise<{ id: string; type: stri
       <PageHero eyebrow={`${acquisition.codeName} · ${RECORD_TYPES[type].label}`} title={record.title} subtitle="Comments, review requests and every recorded change to this record." />
       <PageBody>
         <p className="text-sm">
-          <Link href={record.whereHref} className="text-teal-700 underline">← {record.whereLabel}</Link>
+          <Link href={record.whereHref} className="text-link underline">← {record.whereLabel}</Link>
         </p>
 
         <Card>

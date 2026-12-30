@@ -1,5 +1,11 @@
 # Changelog
 
+## New look, part 1 (30 Dec 2026)
+
+- **Workboard look:** navigation moves to the top, so pages get the full width. New typeface, large headline figures, and sections under strong rules instead of grey boxes.
+- **Status you can see at a glance:** solid blocks of colour, each with its word. The deal board's columns are coloured too.
+- **Colours in one place:** the whole scheme is one short list in `src/app/globals.css`, ready for the final colours.
+
 ## Safe storage, part 2 (30 Dec 2026)
 
 - **Back up now:** one button in Settings saves an encrypted copy of every deal and document, then proves it restores. Set a USB drive as the backup folder in `.env`.

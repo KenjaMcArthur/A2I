@@ -77,11 +77,11 @@ export function AdjustmentsSection({ data, id, canEdit, periods }: { data: Adjus
                         <li key={n} className="text-sm text-ink-muted">
                           {c.quoteVerified ? <CheckCircle2 className="mr-1 inline size-4 text-good" aria-label="Quote verified" /> : <AlertTriangle className="mr-1 inline size-4 text-critical" aria-label="Quote or amount not found in source" />}
                           &ldquo;{c.quote}&rdquo;{" "}
-                          <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-teal-700 underline">{c.documentTitle}, {c.locator}</Link>
+                          <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-link underline">{c.documentTitle}, {c.locator}</Link>
                         </li>
                       ))}
                     </ul>
-                    <Link href={`/acquisitions/${id}/records/adjustment/${i.id}`} className="mt-1 inline-block text-xs text-teal-700 underline">Comments and history</Link>
+                    <Link href={`/acquisitions/${id}/records/adjustment/${i.id}`} className="mt-1 inline-block text-xs text-link underline">Comments and history</Link>
                     {canEdit && (i.status === "PROPOSED" || i.status === "APPROVED") && <AdjustmentReview acquisitionId={id} id={i.id} title={i.title} status={i.status} verified={verified} supportedAmount={i.supportedAmount} />}
                   </li>
                 );

@@ -14,6 +14,22 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## New look, part 1: the shared foundation (30 Dec 2026)
+
+**Objective.** Give A2IK a look of its own, with colours that are easy to change (D-35).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Every colour in one file, named by its job; pages can't use their own | Verified | unit test |
+| Text stays readable on every colour it is used on (contrast 4.5 to 1 or better) | Verified | unit test |
+| Top navigation, new typeface, solid status blocks, coloured board columns | Verified | e2e tests, and every main page checked by eye |
+
+**Tests performed** (30 Dec 2026, development container): 489 unit, integration and security tests, 19 end-to-end tests, lint and
+type check all pass.
+
+**Known limitations.** The colours are a first version. The deal board as grouped rows and the other main screens come in part 2.
+The PowerPoint deck keeps its old colours until a later part. Built for computer screens; small phones aren't designed for.
+
 ## Safe storage, part 2: back up and let go (30 Dec 2026)
 
 **Objective.** Survive a broken PC, and decide on purpose how long each deal is kept (D-33).
@@ -28,6 +44,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Deletion block for a deal and its documents, in the decision register | Verified | integration and e2e tests |
 
 **Tests performed** (30 Dec 2026, development container): 467 unit, integration and security tests, 19 end-to-end tests, lint and type check all pass.
+Also on Kenja's PC the same day: 467 and 19, all passed, and a deal backed up there was restored into an empty A2IK.
 
 **Known limitations.** Backups run when someone presses the button, not on a schedule. The default backup folder is on the same
 disk as A2IK, and Settings says so until another is chosen. A backup can't be opened without the document key. Backups made

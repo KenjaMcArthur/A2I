@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
+import { Stat } from "@/components/ui/stat";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { EDITOR_ROLES } from "@/security/access";
@@ -55,7 +56,7 @@ const sourceLabel: Record<string, string> = {
   TOM: "approved operating model decision",
 };
 const progressLabel = Object.fromEntries(ACTIVITY_PROGRESS.map((p) => [p.key, p.label]));
-const progressTone = { IN_PROGRESS: "teal", BLOCKED: "critical", DONE: "good" } as const;
+const progressTone = { IN_PROGRESS: "warning", BLOCKED: "critical", DONE: "good" } as const;
 const workstreams = WORKSTREAMS.map((w) => ({ key: w.key, name: w.name }));
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const fmt = (d: Date | null) => (d ? dateFmt.format(d) : null);
@@ -100,10 +101,7 @@ async function Integration({ params, searchParams }: { params: Promise<{ id: str
             { label: "Mandate items approved", value: `${v.summary.mandateApproved} of ${v.summary.mandateApproved + v.summary.mandateWaiting}` },
             { label: "Expected completion", value: fmt(v.completion) ?? "Not set" },
           ].map((s) => (
-            <Card key={s.label} className="p-4">
-              <div className="text-2xl font-semibold text-ink">{s.value}</div>
-              <div className="text-sm text-ink-muted">{s.label}</div>
-            </Card>
+            <Stat key={s.label} value={s.value} label={s.label} />
           ))}
         </div>
 
@@ -115,7 +113,7 @@ async function Integration({ params, searchParams }: { params: Promise<{ id: str
               aria-current={t.key === tab ? "page" : undefined}
               className={cn(
                 "-mb-px border-b-2 px-4 py-2 text-sm font-semibold",
-                t.key === tab ? "border-teal-700 text-teal-800" : "border-transparent text-ink-muted hover:text-ink",
+                t.key === tab ? "border-primary text-link" : "border-transparent text-ink-muted hover:text-ink",
               )}
             >
               {t.label}
@@ -194,7 +192,7 @@ function PlanTab({ v, id, canEdit, isPd, dateChange }: { v: IntegrationView; id:
   );
 }
 
-const barTone = { CRITICAL: "bg-navy-700", HIGH: "bg-accent-blue", NORMAL: "bg-teal-600" } as const;
+const barTone = { CRITICAL: "bg-critical", HIGH: "bg-warning-solid", NORMAL: "bg-info" } as const;
 
 /** A simple Gantt chart in HTML and CSS: one row per activity, bars placed by day. */
 function Gantt({ v }: { v: IntegrationView }) {
@@ -255,7 +253,7 @@ function ActivityList({ v, id, canEdit, isPd }: { v: IntegrationView; id: string
               <span className="font-mono text-xs text-ink-muted">{a.ref}</span>
               <span className="font-medium">{a.title}</span>
               <Badge tone={a.priority === "CRITICAL" ? "critical" : a.priority === "HIGH" ? "warning" : "neutral"}>{priorityLabel[a.priority]}</Badge>
-              {a.mandatory && <Badge tone="teal">Mandatory</Badge>}
+              {a.mandatory && <Badge tone="accent">Mandatory</Badge>}
               {a.origin === "MANUAL" ? <Badge>Added by a person</Badge> : a.editedByPerson ? <Badge>Generated, edited</Badge> : <Badge>Generated draft</Badge>}
               {a.progress !== "NOT_STARTED" && <Badge tone={progressTone[a.progress]}>{progressLabel[a.progress]}</Badge>}
               {a.conflicts.length > 0 && <Badge tone="warning">Timing conflict</Badge>}
@@ -280,7 +278,7 @@ function ActivityList({ v, id, canEdit, isPd }: { v: IntegrationView; id: string
               ))}
               {!canEdit && a.prerequisites.length > 0 && <p>Depends on: {a.prerequisites.map((p) => p.ref).join(", ")}</p>}
               <p>
-                <Link href={`/acquisitions/${id}/records/activity/${a.id}`} className="text-teal-700 underline">Comments and history</Link>
+                <Link href={`/acquisitions/${id}/records/activity/${a.id}`} className="text-link underline">Comments and history</Link>
               </p>
             </div>
             {canEdit && (
@@ -434,7 +432,7 @@ function DateChangeCard({ d, id, canEdit }: { d: NonNullable<DateChange>; id: st
         <p className="mb-3 text-sm text-warning"><AlertTriangle className="mr-1 inline size-4" aria-hidden />{d.late} activit{d.late === 1 ? "y" : "ies"} would start on a date that has already passed.</p>
       )}
       <details>
-        <summary className="cursor-pointer text-sm font-medium text-teal-800">Show every activity&apos;s dates before and after</summary>
+        <summary className="cursor-pointer text-sm font-medium text-link">Show every activity&apos;s dates before and after</summary>
         <table className="mt-2 w-full text-left text-sm">
           <thead className="text-ink-muted">
             <tr><th className="py-1 pr-3">Activity</th><th className="py-1 pr-3">Now</th><th className="py-1 pr-3">Proposed</th></tr>
@@ -501,7 +499,7 @@ function ReadinessTab({ r, id, canEdit }: { r: Readiness; id: string; canEdit: b
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-ink">{i.title}</span>
                   <Badge tone={readinessTone[i.status]}>{readinessLabel[i.status]}</Badge>
-                  {i.critical && <Badge tone={i.resolved ? "teal" : "critical"}>Critical</Badge>}
+                  {i.critical && <Badge tone={i.resolved ? "accent" : "critical"}>Critical</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">
                   Owner: {[i.owner?.name, i.ownerRole].filter(Boolean).join(", ") || "not set"} · Due {dayLabel(i.dueDay)} · Escalation: {i.escalation ?? "not set"}

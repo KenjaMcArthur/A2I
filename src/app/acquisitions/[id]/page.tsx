@@ -79,13 +79,13 @@ async function Overview({ params, searchParams }: { params: Promise<{ id: string
               key={v.key}
               href={`/acquisitions/${id}?view=${v.key}`}
               aria-current={v.key === view ? "page" : undefined}
-              className={cn("-mb-px border-b-2 px-4 py-2 text-sm font-semibold", v.key === view ? "border-teal-700 text-teal-800" : "border-transparent text-ink-muted hover:text-ink")}
+              className={cn("-mb-px border-b-2 px-4 py-2 text-sm font-semibold", v.key === view ? "border-primary text-link" : "border-transparent text-ink-muted hover:text-ink")}
             >
               {v.label}
             </Link>
           ))}
           <span className="ml-auto self-center">
-            <Badge tone="teal">Your role: {ROLE_LABELS[role]}</Badge>
+            <Badge tone="accent">Your role: {ROLE_LABELS[role]}</Badge>
           </span>
         </nav>
         {view === "board" ? <BoardTab board={board} acquisitionId={id} filter={filter} /> : <SummaryTab a={a} role={role} userId={user.id} board={board} />}
@@ -108,7 +108,7 @@ async function SummaryTab({ a, role, userId, board }: { a: Awaited<ReturnType<ty
         </div>
         <p className="text-[15px] text-ink-muted">
           The executive summary is slide 1 of the deck in{" "}
-          <Link href={`/acquisitions/${a.id}/presentation`} className="text-teal-700 underline">
+          <Link href={`/acquisitions/${a.id}/presentation`} className="text-link underline">
             Presentation Studio
           </Link>
           . It is written by code from approved records only, like the company profile below, and anything not yet approved
@@ -146,7 +146,7 @@ async function SummaryTab({ a, role, userId, board }: { a: Awaited<ReturnType<ty
 
       {EDITOR_ROLES.includes(role) && (
         <div className="flex flex-wrap justify-end gap-4">
-          <Link href={`/acquisitions/${a.id}/retention`} className="text-sm text-teal-700 underline">
+          <Link href={`/acquisitions/${a.id}/retention`} className="text-sm text-link underline">
             How long to keep this deal
           </Link>
           <Link href={`/acquisitions/${a.id}/delete`} className="inline-flex items-center gap-1.5 text-sm text-critical underline">

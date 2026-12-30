@@ -33,7 +33,7 @@ async function NotificationList() {
         <p className="text-sm text-ink-muted">{unread} unread</p>
         {unread > 0 && (
           <form action={markAllReadAction}>
-            <button type="submit" className="text-sm text-teal-700 underline">Mark all as read</button>
+            <button type="submit" className="text-sm text-link underline">Mark all as read</button>
           </form>
         )}
       </div>

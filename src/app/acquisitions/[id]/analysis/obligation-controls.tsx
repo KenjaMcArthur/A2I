@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
  * The server re-checks roles and rules; these forms only ask.
  */
 const input =
-  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 const label = "text-sm font-medium text-ink";
 
 function Feedback({ state }: { state: ActionState }) {

@@ -5,7 +5,7 @@ export function DeletionBlocked({ acquisitionId, reason }: { acquisitionId: stri
   return (
     <p role="alert" className="rounded-lg bg-warning/10 px-4 py-3 text-[15px] text-ink">
       <strong>Deletion is blocked for this deal:</strong> {reason}{" "}
-      <Link href={`/acquisitions/${acquisitionId}/retention`} className="text-teal-700 underline">
+      <Link href={`/acquisitions/${acquisitionId}/retention`} className="text-link underline">
         See the block
       </Link>
     </p>

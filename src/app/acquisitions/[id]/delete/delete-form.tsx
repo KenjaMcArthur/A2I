@@ -26,7 +26,7 @@ export function DeleteForm({ acquisitionId, codeName }: { acquisitionId: string;
         <button
           type="submit"
           disabled={!matches || pending}
-          className="inline-flex items-center gap-2 rounded-lg bg-critical px-4 py-2 text-sm font-medium text-white hover:bg-critical/90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-lg bg-critical px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Trash2 className="size-4" aria-hidden />
           {pending ? "Deleting…" : "Delete permanently"}

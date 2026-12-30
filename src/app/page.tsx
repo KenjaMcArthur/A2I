@@ -102,7 +102,7 @@ async function AcquisitionList({ searchParams }: { searchParams: PageProps<"/">[
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {a.isSynthetic && <Badge>Synthetic</Badge>}
-                  <Badge tone="teal">{DEAL_STAGE_LABELS[a.stage]}</Badge>
+                  <Badge tone="accent">{DEAL_STAGE_LABELS[a.stage]}</Badge>
                   <span className="text-xs text-ink-muted">{ROLE_LABELS[a.role]}</span>
                 </div>
               </Link>
