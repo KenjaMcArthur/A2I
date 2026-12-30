@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { COLOURS } from "@/modules/presentation/colours";
 import { describe, expect, it } from "vitest";
 
 /** The colour scheme lives in src/app/globals.css alone, so it can be changed in one place (docs/ux/design-system.md). */
@@ -24,6 +25,11 @@ describe("colour scheme", () => {
     ["white", "good"], ["white", "critical"], ["white", "info"], ["white", "todo"], ["warning-ink", "warning-solid"],
   ])("%s text is readable on %s", (text, background) => {
     expect(contrast(colours[text], colours[background])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("PowerPoint, Excel and PDF files use the app's colours", () => {
+    // If this fails after you change globals.css, copy the new values into src/modules/presentation/colours.ts.
+    for (const [name, value] of Object.entries(COLOURS)) expect(`#${value.toLowerCase()}`, name).toBe(colours[name]);
   });
 
   it("no page or component has a colour of its own", () => {

@@ -1,3 +1,4 @@
+import { COLOURS } from "./colours";
 import ExcelJS from "exceljs";
 import type { GanttContent } from "./integration-slides";
 import type { StudioSlide } from "./studio";
@@ -9,8 +10,8 @@ import type { StudioSlide } from "./studio";
  */
 type Info = { codeName: string; generatedAt: Date; generatedBy: string; versionLabel: string };
 
-const HEADER_FILL: ExcelJS.Fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF077B78" } };
-const DRAFT_FONT: Partial<ExcelJS.Font> = { italic: true, color: { argb: "FFB45309" } };
+const HEADER_FILL: ExcelJS.Fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${COLOURS.primary}` } };
+const DRAFT_FONT: Partial<ExcelJS.Font> = { italic: true, color: { argb: `FF${COLOURS.warning}` } };
 
 function headerRow(sheet: ExcelJS.Worksheet, cells: string[]) {
   const row = sheet.addRow(cells);
@@ -44,7 +45,7 @@ function slideRows(sheet: ExcelJS.Worksheet, s: StudioSlide) {
  * A Gantt sheet (decision D-27): the rows with their days, then one narrow column per week with the weeks each row
  * runs in shaded, so the chart can be read and filtered in Excel. Days are shown counted from Day 1, as on the slide.
  */
-export const WEEK_FILL: ExcelJS.Fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0D9488" } };
+export const WEEK_FILL: ExcelJS.Fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${COLOURS.info}` } };
 const FIXED_COLUMNS = 5;
 
 function ganttRows(sheet: ExcelJS.Worksheet, g: GanttContent) {

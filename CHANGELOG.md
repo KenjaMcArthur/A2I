@@ -9,6 +9,10 @@
 - **Decisions:** the Portfolio Director chooses to get back on plan, change the case or accept it, with a reason. A changed case is a new version beside the old one.
 - **Ninth approval gate:** "Investment case still holds" is gate 8 and your approval is now gate 9. **Deals already in A2IK need their case locked before their plan can be approved.** A plan you approved earlier stays approved.
 
+## New look, part 3 (30 Dec 2026)
+
+- **Decks and exports match the app:** PowerPoint, Canva, Excel and PDF files use the same colours. In Gantt charts red is critical, amber is high and purple is normal.
+
 ## New look, part 2 (30 Dec 2026)
 
 - **Deal board as rows:** work is grouped by when it is due (up to Day 1, Days 1 to 30, after Day 30), with a solid block for its status. Waiting approvals come first, and finished work is folded away.

@@ -31,13 +31,27 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 **Database.** One migration adds `CaseDraft`, `CaseVersion`, `CaseItem`, `CaseCheck` and `DriftDecision`.
 
-**Tests performed** (30 Dec 2026, development container): 575 unit, integration and security tests, 22 end-to-end tests, lint and
-type check all pass, together with parts 1 and 2 of the new look. In an earlier full browser run the milestone 0 test failed, because it expects an
+**Tests performed** (30 Dec 2026, development container): 576 unit, integration and security tests, 22 end-to-end tests, lint and
+type check all pass, together with parts 1 to 3 of the new look. In an earlier full browser run the milestone 0 test failed, because it expects an
 empty portfolio and the new test ran before it. The new test was renamed so it runs later (no app code changed).
 
 **Known limitations.** A person types the numbers: A2IK doesn't read them out of the thesis. The mandate check finds only numbers in the
 same unit, about the same subject. Gate 8 passes with a note while some assumptions are unchecked. Answering "accept" for an objective
 with no activity doesn't satisfy gate 3, which still needs an activity. Reviews after Day 1 come in part 2.
+
+## New look, part 3: exported files (30 Dec 2026)
+
+**Objective.** Make the app and the deck it produces look like one product (D-35).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| PowerPoint, Canva, Excel and PDF files use the app's colours; a test fails if they differ | Verified | unit test, and slides checked by eye |
+
+**Tests performed** (30 Dec 2026, development container): 542 unit, integration and security tests, 21 end-to-end tests, lint and
+type check all pass. Also on Kenja's PC the same day: 542 and 21, all passed.
+
+**Known limitations.** The deck keeps the Calibri typeface, because Figtree isn't installed on most PCs. A deck approved before this
+change shows as changed if it includes the six-month roadmap, because the words of that slide's legend changed. Approve it again.
 
 ## New look, part 2: the main screens (30 Dec 2026)
 
@@ -51,8 +65,9 @@ with no activity doesn't satisfy gate 3, which still needs an activity. Reviews 
 
 **Tests performed** (30 Dec 2026, development container): 541 unit, integration and security tests, 21 end-to-end tests, lint and
 type check all pass. The board's end-to-end test needed one correction and was then run on its own.
+Also on Kenja's PC the same day: 541 and 21, all passed.
 
-**Known limitations.** Rows can't be dragged; use Move. The PowerPoint deck keeps its old colours until part 3.
+**Known limitations.** Rows can't be dragged; use Move.
 
 ## New look, part 1: the shared foundation (30 Dec 2026)
 
