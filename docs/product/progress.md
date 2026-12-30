@@ -36,9 +36,14 @@ Speaker notes, commentary boxes, reordering, layouts and presenting are new scop
 **Tests performed** (30 Dec 2026, development container): 676 unit, integration and security tests, 24 end-to-end tests, lint and
 type check all pass. The suites ran in parallel groups, each with its own database.
 
+**On Kenja's Windows PC** (commit d0f0517): 676 of 676 tests and 24 of 24 browser tests pass, with no re-runs. Three sample decks (Boardroom,
+and Facet with and without edits) open in PowerPoint with no repair message. The first run found a long table running into its footnote in
+Facet once a takeaway was added; tables now give up spare row height before their words get smaller, and the second run confirmed the fix.
+
 **Known limitations.** The number check doesn't read numbers written as words and can't judge meaning. A person sees only a warning when
 a commentary box lies over the figures, or when a long table doesn't fit its space. Two people editing the same words at once: the last one saved wins. Slides keep their printed
-number when moved. Excel and PDF tables follow the new order and titles, but leave out takeaways, commentary and notes.
+number when moved. Excel and PDF tables follow the new order and titles, but leave out takeaways, commentary and notes. A 16-row
+table in a low template has 8-point text. The "table is too long" warning is covered by a unit test but hasn't been seen on screen.
 
 ## Presentation Studio, part 1: themes and slides you work on in the app (30 Dec 2026)
 
