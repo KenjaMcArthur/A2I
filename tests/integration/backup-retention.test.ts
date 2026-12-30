@@ -18,7 +18,9 @@ import { uploadDocument } from "@/modules/documents/service";
 import { readStoredFile } from "@/modules/documents/storage";
 import { getDecisionRegister } from "@/modules/governance/register";
 import { addMember } from "@/modules/team/service";
+import { uploadTemplate } from "@/modules/presentation/theme-service";
 import { resetDatabase } from "../support/fixtures";
+import { sampleTemplate } from "../support/sample-template";
 
 /** Safe storage part 2 (decision D-33): backups that are proved to restore, review dates and the deletion block. */
 const pack = new Uint8Array(readFileSync(path.join(process.cwd(), "test-data/project-atlas/synthetic-documents/03-financial-pack.xlsx")));
@@ -84,6 +86,27 @@ describe("backups", () => {
       expect((await makeBackup(targetUrl.href)).manifest.rows).toEqual(manifest.rows);
     } finally {
       await query(databaseUrl, `DROP DATABASE ${target} WITH (FORCE)`);
+    }
+  });
+
+  it("includes deck templates, and still works on a database from before they existed", async () => {
+    const { id } = await uploadTemplate(users.im.id, acquisitionId, "Northbridge.potx", await sampleTemplate(), true);
+    const template = (await db.deckTemplate.findUniqueOrThrow({ where: { id } })).storagePath;
+    const { name, manifest } = await makeBackup(databaseUrl);
+    expect(manifest.files).toEqual([storagePath, template].sort());
+    expect(manifest.missing).toEqual([]);
+
+    const old = `a2ik_old_${randomBytes(4).toString("hex")}`;
+    const oldUrl = new URL(databaseUrl);
+    oldUrl.pathname = `/${old}`;
+    await query(databaseUrl, `CREATE DATABASE ${old}`);
+    try {
+      await query(oldUrl.href, 'CREATE TABLE "Acquisition" (id text)');
+      await restoreBackup(oldUrl.href, path.join(backups, name));
+      await query(oldUrl.href, 'DROP TABLE "DeckTheme", "DeckTemplate"');
+      expect((await makeBackup(oldUrl.href)).manifest.files).toEqual([storagePath]);
+    } finally {
+      await query(databaseUrl, `DROP DATABASE ${old} WITH (FORCE)`);
     }
   });
 

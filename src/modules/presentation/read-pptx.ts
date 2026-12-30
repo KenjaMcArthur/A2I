@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { StudioError } from "./studio";
+import { StudioError } from "./studio-error";
 
 /**
  * Reads the words and numbers out of a PowerPoint file, slide by slide, with ordinary code (decision D-32).

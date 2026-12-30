@@ -114,6 +114,8 @@ model Acquisition {
   deckSlideSettings  DeckSlideSetting[]
   deckApprovals      DeckApproval[]
   deckCopies         DeckCopy[]
+  deckTemplates      DeckTemplate[]
+  deckTheme          DeckTheme?
   keyRoles           KeyRole[]
   retentionPackages  RetentionPackage[]
   employmentChecks   EmploymentCheck[]
@@ -1095,6 +1097,35 @@ model DeckCopy {
   createdAt     DateTime    @default(now())
 
   @@index([acquisitionId, createdAt])
+}
+
+/// A PowerPoint template someone uploaded for this acquisition's deck (decision D-37). The file is stored encrypted like
+/// a document but is never read as deal data. `reading` holds its colours, fonts and layouts (read-template.ts).
+model DeckTemplate {
+  id            String      @id @default(cuid())
+  acquisitionId String
+  acquisition   Acquisition @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  fileName      String
+  storagePath   String
+  reading       Json
+  uploadedById  String
+  createdAt     DateTime    @default(now())
+  chosen        DeckTheme[]
+
+  @@index([acquisitionId, createdAt])
+}
+
+/// The theme chosen for an acquisition's deck. No row yet means the Studio opens on the theme choice.
+/// Either a standard theme (themeKey) or an uploaded template with one of its layouts.
+model DeckTheme {
+  acquisitionId String        @id
+  acquisition   Acquisition   @relation(fields: [acquisitionId], references: [id], onDelete: Cascade)
+  themeKey      String
+  templateId    String?
+  template      DeckTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  layoutPart    String?
+  updatedById   String
+  updatedAt     DateTime      @updatedAt
 }
 
 // ---------------------------------------------------------------------------

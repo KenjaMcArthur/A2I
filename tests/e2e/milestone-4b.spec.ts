@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { execSync } from "node:child_process";
 import path from "node:path";
-import { signIn } from "./helpers";
+import { signIn, openStudio } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 const DOCS = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents");
@@ -126,12 +126,12 @@ test("obligations, Day 1 readiness, milestones, date changes, handover, risk acc
   await expect(page.getByText(/The handover has changed since then\./)).toBeVisible();
 
   // 8. The integration slides read approved records only; the roadmap stays draft until the plan is approved.
-  await page.goto(`${base}/presentation`);
-  await expect(page.getByTestId("slide-4")).toContainText("Calder Logistics consent to change of control");
-  await expect(page.getByTestId("slide-4")).not.toContainText("Optional management incentive plan");
-  await expect(page.getByTestId("slide-14")).toContainText("Bank mandates updated");
-  const roadmap = page.getByTestId("slide-16");
-  await expect(roadmap).toContainText("100-day roadmap");
+  const milestones = await openStudio(page, base, 4);
+  await expect(milestones).toContainText("Calder Logistics consent to change of control");
+  await expect(milestones).not.toContainText("Optional management incentive plan");
+  await expect(await openStudio(page, base, 14)).toContainText("Bank mandates updated");
+  const roadmap = await openStudio(page, base, 16);
+  await expect(roadmap.getByLabel("Title for slide 16")).toHaveValue(/100-day roadmap/);
   await expect(roadmap).toContainText("Draft: data pending");
   await expect(roadmap).toContainText("Meet obligation: Calder Logistics consent");
 });

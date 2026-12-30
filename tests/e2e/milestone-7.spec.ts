@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import JSZip from "jszip";
-import { signIn } from "./helpers";
+import { signIn, openExports, openStudio } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 const PD = "portfolio.director@northbridge.example";
@@ -27,7 +27,7 @@ test("Presentation Studio: outline, sections, titles, warnings, Excel export and
   await expect(page.getByText("Added Sam Patel as Portfolio Director.")).toBeVisible();
 
   // 1. The outline lists all 27 slides in six sections; a whole section can be left out of exports.
-  await page.goto(`${base}/presentation`);
+  await openStudio(page, base);
   const outline = page.getByRole("list", { name: "Outline" });
   await expect(outline).toContainText("Acquisition overview");
   await expect(outline).toContainText("26. Success metrics and accountability");
@@ -38,15 +38,21 @@ test("Presentation Studio: outline, sections, titles, warnings, Excel export and
   await expect(page.getByRole("list", { name: "Review warnings" })).toContainText("3 slides are left out of exports.");
 
   // 2. A person rewords a title; the slide says so, and the warning list too.
+  await outline.getByRole("button", { name: /^9\. / }).click();
   const s9 = page.getByTestId("slide-9");
-  await s9.getByText("Edit title").click();
-  await s9.getByLabel("Title for slide 9").fill("Risks the board should watch");
-  await s9.getByRole("button", { name: "Save title" }).click();
-  await expect(s9.getByRole("heading", { name: "Risks the board should watch" })).toBeVisible();
+  const title = s9.getByLabel("Title for slide 9");
+  await title.fill("Something I change my mind about");
+  await title.press("Escape");
+  await expect(title).not.toHaveValue("Something I change my mind about");
+  await title.fill("Risks the board should watch");
+  await title.press("Enter");
   await expect(s9).toContainText("Title written by Alex Morgan");
+  await expect(title).toHaveValue("Risks the board should watch");
+  await expect(outline).toContainText("9. Risks the board should watch");
   await expect(page.getByRole("list", { name: "Review warnings" })).toContainText("Title written by Alex Morgan, not built from the records.");
 
   // 3. The slide tables download as Excel...
+  await openExports(page);
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download Excel tables" }).click();
   expect((await download).suggestedFilename()).toBe("Project-Atlas-Studio-deck-tables.xlsx");
@@ -75,13 +81,15 @@ test("Presentation Studio: outline, sections, titles, warnings, Excel export and
   await page.getByRole("button", { name: "Check this deck" }).click();
   await expect(page.getByRole("table", { name: "Changes in the returned deck" })).toContainText("Risks the board should watchOnly 2 small risks");
   await page.screenshot({ path: "test-results/studio-tools.png" });
-  await page.reload();
-  await expect(s9.getByRole("heading", { name: "Risks the board should watch" })).toBeVisible();
+  await page.reload(); // the address keeps the slide you were on
+  await expect(title).toHaveValue("Risks the board should watch");
+  await s9.getByRole("button", { name: "Use the built title" }).click();
+  await expect(title).not.toHaveValue("Risks the board should watch");
 
   // 4. The Portfolio Director can't approve a deck that still has draft slides.
   await signOut(page);
   await signIn(page, PD);
-  await page.goto(`${base}/presentation`);
+  await openStudio(page, base);
   await expect(page.getByText("Not approved yet")).toBeVisible();
   await page.getByRole("button", { name: "Approve this version" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "are still draft" })).toContainText("Approve their records or leave them out first.");

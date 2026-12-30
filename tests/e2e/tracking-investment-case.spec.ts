@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { signIn, openStudio } from "./helpers";
 
 const DOCS = path.join(process.cwd(), "test-data/project-brij/synthetic-documents");
 const DIRECTOR = "portfolio.director@northbridge.example";
@@ -163,8 +163,7 @@ test("Investment case: lock it, spot Brij's broken assumptions, decide, change t
   await form.getByRole("button", { name: "Save figure" }).click();
   await expect(page.getByTestId("target-review")).toContainText("90%, 2 percentage points below the target of at least 92%.");
   await expect(page.getByTestId("adds-up")).toContainText("Not calculable");
-  await page.goto(`${base}/presentation?slide=26`);
-  await expect(page.getByText("Position now")).toBeVisible();
+  await expect((await openStudio(page, base, 26)).getByRole("cell", { name: "Position now" })).toBeVisible();
   await signOut();
 
   // 7. The functional lead sees the one target they own and nothing else of the case.
@@ -175,4 +174,10 @@ test("Investment case: lock it, spot Brij's broken assumptions, decide, change t
   await expect(page.getByText("EBITDA")).toHaveCount(0);
   await page.goto(`${base}/decisions`);
   await expect(page.getByText("A six-month handover is agreed")).toHaveCount(0);
+  // The deck opens straight on the slides: choosing a theme and rewording titles are for the deal's editors.
+  await page.goto(`${base}/presentation?slide=26`);
+  await expect(page.getByTestId("slide-26")).toBeVisible();
+  await expect(page.getByTestId("slide-26").getByText("Position now")).toHaveCount(0);
+  await expect(page.getByLabel("Title for slide 26")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Change theme" })).toHaveCount(0);
 });

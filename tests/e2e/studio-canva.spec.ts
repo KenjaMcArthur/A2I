@@ -2,7 +2,7 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import JSZip from "jszip";
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { signIn, openStudio } from "./helpers";
 
 const PACK = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents/03-financial-pack.xlsx");
 
@@ -23,7 +23,7 @@ test("a deck goes to Canva only once approved, without charts and with visible s
   await expect(page.getByTestId("fact-revenue").first()).toContainText("Approved by");
 
   // Keep only slide 5, which is now fully approved. Until the deck is approved, there is nothing to download for Canva.
-  await page.goto(`${base}/presentation`);
+  await openStudio(page, base);
   for (const section of ["Acquisition overview", "Assessment", "Strategy", "Operational plan", "Growth", "Decisions"]) {
     await page.getByRole("button", { name: `Leave out all of ${section}` }).click();
     await expect(page.getByRole("button", { name: `Leave out all of ${section}` })).toHaveCount(0);
@@ -42,7 +42,7 @@ test("a deck goes to Canva only once approved, without charts and with visible s
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await signIn(page, "portfolio.director@northbridge.example");
-  await page.goto(`${base}/presentation`);
+  await openStudio(page, base);
   await page.getByRole("button", { name: "Approve this version" }).click();
   await expect(page.getByText("Approved version 1", { exact: true })).toBeVisible();
 

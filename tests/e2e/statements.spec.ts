@@ -1,5 +1,5 @@
 import path from "node:path";
-import { signIn } from "./helpers";
+import { signIn, dealPath, openStudio } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 const DOCS = path.join(process.cwd(), "test-data/project-brij/synthetic-documents");
@@ -65,7 +65,7 @@ test("the balance sheet and cash flow are read by code and reach the Financials 
   await form.getByRole("button", { name: "Add as a proposal" }).click();
   await expect(page.getByTestId("adjustment").filter({ hasText: "Added by hand" })).toContainText("-£420,000");
 
-  await page.getByRole("navigation").getByRole("link", { name: "Presentation Studio" }).click();
-  await expect(page.getByTestId("slide-5")).toContainText("Supported adjusted EBITDA");
-  await expect(page.getByTestId("slide-5")).toContainText("£630,400");
+  const s5 = await openStudio(page, dealPath(page), 5);
+  await expect(s5).toContainText("Supported adjusted EBITDA");
+  await expect(s5).toContainText("£630,400");
 });

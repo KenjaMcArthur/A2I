@@ -20,6 +20,7 @@ import { getCaseForDeck } from "@/modules/investment-case/queries";
 import { getPeopleForDeck } from "@/modules/people/queries";
 import { getHandover } from "@/modules/planning/handover";
 import { approveDeck, loadStudio, StudioError } from "./studio";
+import { getDeckStyle } from "./theme-service";
 import { buildPdf } from "./build-pdf";
 import { buildXlsx } from "./build-xlsx";
 import { compareDecks } from "./compare-decks";
@@ -106,17 +107,18 @@ async function buildDeckCopy(actorId: string, acquisitionId: string, { forCanva 
   const c = await exportContent(actorId, acquisitionId);
   if (c.slides.length === 0) throw new StudioError("Every slide is left out. Include at least one slide to export.");
   if (forCanva && !c.matches) throw new StudioError("Only an approved deck can go to Canva. Ask the Portfolio Director to approve this version first.");
+  const style = await getDeckStyle(actorId, acquisitionId);
   const ref = `A2IK-${randomBytes(4).toString("hex").toUpperCase()}`;
   const generatedAt = new Date();
-  const file = await buildPptx(c.slides, { codeName: c.acquisition.codeName, generatedAt, generatedBy: c.user.name, versionLabel: c.versionLabel, ref }, { forCanva });
-  return { c, ref, file, generatedAt };
+  const file = await buildPptx(c.slides, { codeName: c.acquisition.codeName, generatedAt, generatedBy: c.user.name, versionLabel: c.versionLabel, ref }, { forCanva, style });
+  return { c, ref, file, generatedAt, theme: style.look.name };
 }
 
 /** Keep what a copy said, so an edited one can be compared with it later, and record the export in the audit log. */
 async function recordDeckCopy(actorId: string, acquisitionId: string, action: string, copy: Awaited<ReturnType<typeof buildDeckCopy>>, fileName: string, extra: object = {}) {
   const { slides } = await readPptx(copy.file);
   await db.deckCopy.create({ data: { ref: copy.ref, acquisitionId, fileName, versionLabel: copy.c.versionLabel, slides, createdById: actorId } });
-  await audit(actorId, acquisitionId, action, copy.c, { ref: copy.ref, fileName, ...extra });
+  await audit(actorId, acquisitionId, action, copy.c, { ref: copy.ref, fileName, theme: copy.theme, ...extra });
 }
 
 /** Build the PowerPoint file for download. Any member may export; every export is recorded in the audit log. */

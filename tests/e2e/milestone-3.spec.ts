@@ -1,5 +1,5 @@
 import path from "node:path";
-import { signIn } from "./helpers";
+import { signIn, dealPath, openExports, openStudio } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 const DOCS = path.join(process.cwd(), "test-data/project-atlas/synthetic-documents");
@@ -90,12 +90,12 @@ test("thesis, risks, maturity and due diligence are proposed, reviewed by a pers
   await expect(panel.getByTestId("ask-answer").nth(1)).toContainText("DD notes, Section 4");
 
   // 7. The deck: risk slide uses approved risks only and stays draft while proposals await review.
-  await page.getByRole("link", { name: "Presentation Studio" }).click();
-  const s9 = page.getByTestId("slide-9");
-  await expect(s9).toContainText("Risk assessment"); // no conclusion title while six risks await review
+  const s9 = await openStudio(page, dealPath(page), 9);
+  await expect(s9.getByLabel("Title for slide 9")).toHaveValue("Risk assessment"); // no conclusion title while six risks await review
   await expect(s9).toContainText("Large customers may terminate on change of control");
   await expect(s9).toContainText("Draft: data pending");
-  await expect(page.getByTestId("slide-10")).toContainText("Due diligence is 1% complete");
+  await expect((await openStudio(page, dealPath(page), 10)).getByLabel("Title for slide 10")).toHaveValue(/Due diligence is 1% complete/);
+  await openExports(page);
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PowerPoint" }).click();
   expect((await download).suggestedFilename()).toBe("Project-Atlas-Assessment-executive-deck.pptx");
