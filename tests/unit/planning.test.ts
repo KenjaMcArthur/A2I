@@ -265,13 +265,22 @@ describe("approval gates", () => {
     conflicts: 0,
     dateChangeWaiting: false,
     approvalCurrent: false,
+    investmentCase: { locked: true, undecided: false, unchecked: false },
   };
 
-  it("has eight gates; only the approval fails when everything else is in place", () => {
+  it("has nine gates; only the approval fails when everything else is in place", () => {
     const gates = evaluateGates(passing);
-    expect(gates.map((g) => g.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(gates.map((g) => g.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(gates.filter((g) => !g.passed).map((g) => g.key)).toEqual(["pd-approval"]);
     expect(evaluateGates({ ...passing, approvalCurrent: true }).every((g) => g.passed)).toBe(true);
+  });
+
+  it("gate 8 needs a locked case and an answer for a broken assumption, and says nothing about either in detail", () => {
+    const gate8 = (investmentCase: GateInputs["investmentCase"]) => evaluateGates({ ...passing, investmentCase })[7];
+    expect(gate8({ locked: false, undecided: false, unchecked: false })).toMatchObject({ key: "investment-case", passed: false, problems: [expect.stringContaining("isn't locked yet")] });
+    expect(gate8({ locked: true, undecided: true, unchecked: false }).problems).toEqual(["The investment case has a point waiting for the Portfolio Director's decision."]);
+    // Unchecked assumptions are pointed out but don't stop approval.
+    expect(gate8({ locked: true, undecided: false, unchecked: true })).toMatchObject({ passed: true, notes: [expect.stringContaining("haven't been checked")] });
   });
 
   it("fails gate 1 while employment checks are open, without giving a count", () => {

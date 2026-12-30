@@ -14,6 +14,29 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Investment case, part 1: lock the case and spot the drift (30 Dec 2026)
+
+**Objective.** Keep a deal true to what it was approved on, or change that on purpose and say why (FR-18, D-36).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| The Portfolio Director locks approved objectives and assumptions as version 1, once investment approval is recorded | Verified | unit, integration and e2e tests |
+| A change is a new version with a reason; version 1 stays readable | Verified | integration and e2e tests |
+| Success measures as a starting value, target, date and owner | Verified | integration and e2e tests |
+| Assumption status: by code from approved figures (Brij's profit and retention show as Broken), otherwise by a person with linked evidence | Verified | unit, integration and e2e tests |
+| Drift list: broken assumptions, objectives with no activity, mandate clashes, work with no link | Verified | unit and integration tests |
+| Portfolio Director decisions with a reason, in the decision register; asked again if the figure moves | Verified | unit, integration and e2e tests |
+| Approval gate 8, "Investment case still holds"; plan approval is now gate 9 | Verified | unit, integration and e2e tests |
+| Functional leads and others see only the targets they own | Verified | integration, security and e2e tests |
+
+**Database.** One migration adds `CaseDraft`, `CaseVersion`, `CaseItem`, `CaseCheck` and `DriftDecision`.
+
+**Tests performed** TESTS_HERE
+
+**Known limitations.** A person types the numbers: A2IK doesn't read them out of the thesis. The mandate check finds only numbers in the
+same unit, about the same subject. Gate 8 passes with a note while some assumptions are unchecked. Answering "accept" for an objective
+with no activity doesn't satisfy gate 3, which still needs an activity. Reviews after Day 1 come in part 2.
+
 ## HR and key people, part 2: communication and change plan (30 Dec 2026)
 
 **Objective.** Plan who hears what and when, see which teams face the most change, and check how staff are doing (FR-24, D-34).

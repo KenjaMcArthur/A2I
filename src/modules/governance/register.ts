@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { PEOPLE_ROLES, requireAcquisitionAccess } from "@/security/access";
+import { CASE_ROLES, PEOPLE_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { RECORD_TYPES, type RecordType } from "@/modules/collaboration/records";
 
 /**
@@ -29,6 +29,9 @@ const OTHER_DECISIONS = new Set([
   "message.shared",
   "message.sharing_stopped",
   "change.rated",
+  "case.locked",
+  "case.checked",
+  "drift.decided",
 ]);
 
 /** Which kind of decision an audit action is, or null for routine activity (uploads, sign-ins, proposals). */
@@ -87,13 +90,17 @@ const DECISION_FILTER = {
 /** Records that live on the People page. Their decisions are left out for anyone who can't open it (D-34). */
 const PEOPLE_ENTITIES = ["KeyRole", "RetentionPackage", "EmploymentCheck", "CommsMessage", "ChangeImpact", "StaffCheckIn"];
 
+/** The investment case comes from an investment paper, so its decisions are left out for anyone outside the deal team (D-36). */
+const CASE_ENTITIES = ["CaseVersion", "CaseCheck", "DriftDecision"];
+
 export type DecisionRow = { id: string; at: Date; kind: DecisionKind; action: string; label: string; detail: string; who: string; whoId: string; entityType: string; entityId: string };
 
 /** Every decision on the acquisition, newest first, optionally filtered by kind and by who made it. */
 export async function getDecisionRegister(actorId: string, acquisitionId: string, filter: { kind?: string; who?: string } = {}) {
   const { role } = await requireAcquisitionAccess(actorId, acquisitionId);
+  const hidden = [...(PEOPLE_ROLES.includes(role) ? [] : PEOPLE_ENTITIES), ...(CASE_ROLES.includes(role) ? [] : CASE_ENTITIES)];
   const events = await db.auditEvent.findMany({
-    where: { acquisitionId, ...DECISION_FILTER, ...(PEOPLE_ROLES.includes(role) ? {} : { entityType: { notIn: PEOPLE_ENTITIES } }), ...(filter.who ? { actorId: filter.who } : {}) },
+    where: { acquisitionId, ...DECISION_FILTER, entityType: { notIn: hidden }, ...(filter.who ? { actorId: filter.who } : {}) },
     include: { actor: { select: { id: true, name: true } } },
     orderBy: { createdAt: "desc" },
   });

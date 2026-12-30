@@ -13,6 +13,8 @@ import { ANSWER_ROLES } from "@/modules/assessment/dd";
 import { MATURITY_LEVELS, RISK_SCORING, maturityLabel } from "@/modules/assessment/library";
 import { getField } from "@/modules/profile-fields/catalogue";
 import { loadAcquisitionForPage } from "../data";
+import { CaseTab } from "./case-tab";
+import { getInvestmentCase } from "@/modules/investment-case/queries";
 import { FinancialsTab } from "./financials-tab";
 import { AdjustmentsSection } from "./adjustments-section";
 import { getAdjustments } from "@/modules/knowledge-base/adjustments";
@@ -29,6 +31,7 @@ import { getObligations, obligationSourceDocuments, type ObligationView } from "
  */
 const TABS = [
   { key: "thesis", label: "Investment thesis" },
+  { key: "case", label: "Investment case" },
   { key: "financials", label: "Financials" },
   { key: "dd", label: "Due diligence" },
   { key: "risks", label: "Findings and risks" },
@@ -57,13 +60,14 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
   const tab: Tab = TABS.some((t) => t.key === requested) ? (requested as Tab) : "thesis";
   const { acquisition, role } = await loadAcquisitionForPage(id);
   const user = await getCurrentUser();
-  const [a, options, obligations, obligationDocs, financials, adjustments] = await Promise.all([
+  const [a, options, obligations, obligationDocs, financials, adjustments, investmentCase] = await Promise.all([
     getAssessment(user.id, id),
     getDdOptions(user.id, id),
     getObligations(user.id, id),
     obligationSourceDocuments(user.id, id),
     tab === "financials" ? getFinancials(user.id, id) : null,
     tab === "financials" ? getAdjustments(user.id, id) : null,
+    tab === "case" ? getInvestmentCase(user.id, id) : null,
   ]);
   const canEdit = EDITOR_ROLES.includes(role);
 
@@ -120,6 +124,7 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
         </nav>
 
         {tab === "thesis" && <ThesisTab a={a} id={id} canEdit={canEdit} />}
+        {investmentCase && <CaseTab c={investmentCase} id={id} />}
         {financials && <FinancialsTab f={financials} id={id} />}
         {financials && adjustments && <AdjustmentsSection data={adjustments} id={id} canEdit={canEdit} periods={financials.periods} />}
         {tab === "dd" && <DdTab a={a} id={id} canEdit={canEdit} canAnswer={ANSWER_ROLES.includes(role)} options={options} />}

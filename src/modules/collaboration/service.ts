@@ -5,6 +5,7 @@ import { backupReminder } from "@/modules/backup/settings";
 import { dayToDate, endDay } from "@/modules/planning/dependencies";
 import { isResolved } from "@/modules/planning/readiness";
 import { NEEDS_RELEASE, stagesReached, visibleConfidentiality } from "@/security/stage-permissions";
+import { CASE_HREF, getCaseWork } from "@/modules/investment-case/queries";
 import { getPeopleActions } from "@/modules/people/queries";
 import { findRecord, recordHref, RECORD_TYPES, type RecordSummary, type RecordType } from "./records";
 
@@ -267,6 +268,10 @@ export async function getMyActions(userId: string): Promise<MyAction[]> {
       if (facts > 0) actions.push({ key: `facts-${m.id}`, text: `${facts} ${facts === 1 ? "fact waits" : "facts wait"} for review`, href: `/acquisitions/${m.id}/documents`, acquisition: acquisitions.get(m.id) ?? "" });
     }
     if (m.role === "PORTFOLIO_DIRECTOR") {
+      const c = await getCaseWork(userId, m.id);
+      const investmentCase = { href: CASE_HREF(m.id), acquisition: acquisitions.get(m.id) ?? "" };
+      if (c?.readyToLock) actions.push({ key: `case-lock-${m.id}`, text: "Lock the investment case", ...investmentCase });
+      if (c?.toDecide) actions.push({ key: `case-drift-${m.id}`, text: `${c.toDecide} ${c.toDecide === 1 ? "point" : "points"} away from the investment case ${c.toDecide === 1 ? "waits" : "wait"} for your decision`, ...investmentCase });
       const [mandate, tom, opportunities] = await Promise.all([
         db.mandateItem.count({ where: { acquisitionId: m.id, status: "PROPOSED" } }),
         db.tomDecision.count({ where: { acquisitionId: m.id, status: "PROPOSED" } }),

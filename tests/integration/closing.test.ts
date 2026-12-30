@@ -16,6 +16,8 @@ import { getReadiness, startReadinessChecklist, updateReadinessItem } from "@/mo
 import { changeCompletionDate, decideDateChange, getDateChangePreview, recordStage } from "@/modules/planning/stages";
 import { AccessDeniedError } from "@/security/access";
 import { recordAnswer, startEmploymentChecks } from "@/modules/people/checks";
+import { getInvestmentCase } from "@/modules/investment-case/queries";
+import { lockCase } from "@/modules/investment-case/service";
 import { resetDatabase } from "../support/fixtures";
 
 const docs = path.join(process.cwd(), "test-data/project-atlas");
@@ -130,12 +132,12 @@ describe("approval gates, risk acceptance and plan approval", () => {
     });
   }
 
-  it("blocks approval until gates 1 to 7 pass, then lets only the Portfolio Director approve; changes need re-approval", async () => {
+  it("blocks approval until gates 1 to 8 pass, then lets only the Portfolio Director approve; changes need re-approval", async () => {
     const risk = await seriousRisk();
     await changeCompletionDate(users.im.id, acquisitionId, new Date("2027-03-31"), "Expected");
     await generateActivities(users.im.id, acquisitionId);
     let g = await getGates(users.pd.id, acquisitionId);
-    expect(g.gates.filter((x) => !x.passed).map((x) => x.number)).toEqual([1, 6, 8]); // DD and Day 1 not started; no envelope; not approved
+    expect(g.gates.filter((x) => !x.passed).map((x) => x.number)).toEqual([1, 6, 8, 9]); // DD and Day 1 not started; no envelope; no locked investment case; not approved
     await expect(approvePlan(users.pd.id, acquisitionId, "")).rejects.toThrow(/Failing: 1 Critical gaps resolved/);
 
     // Gate 1: no critical DD questions in this test, and every critical Day 1 item is ready or not applicable.
@@ -169,6 +171,13 @@ describe("approval gates, risk acceptance and plan approval", () => {
     g = await getGates(users.pd.id, acquisitionId);
     expect(g.gates.find((x) => x.key === "cost-resource")!.problems).toEqual(["The Portfolio Director hasn't approved the investment envelope (Value Creation)."]);
     await approveEnvelope(users.pd.id, acquisitionId, "");
+
+    // Gate 8: the investment case is locked once investment approval is recorded (D-36).
+    await db.thesisItem.create({ data: { acquisitionId, kind: "ASSUMPTION", title: "Founders stay", detail: "d", status: "APPROVED" } });
+    await recordStage(users.im.id, acquisitionId, { stage: "INVESTMENT_APPROVAL", occurredOn: new Date("2027-01-10"), note: "" });
+    expect((await getGates(users.pd.id, acquisitionId)).readyForApproval).toBe(false);
+    const c = await getInvestmentCase(users.pd.id, acquisitionId);
+    await lockCase(users.pd.id, acquisitionId, c.scope === "all" ? c.draftHash : "", "");
 
     g = await getGates(users.pd.id, acquisitionId);
     expect(g.readyForApproval).toBe(true);

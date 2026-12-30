@@ -9,6 +9,7 @@ import { getGates } from "@/modules/planning/gates";
 import { mayMove, possibleOwners } from "@/modules/planning/owners";
 import { pausedLabel } from "@/modules/planning/paused";
 import { isResolved } from "@/modules/planning/readiness";
+import { CASE_HREF, getCaseWork } from "@/modules/investment-case/queries";
 import { getPeopleWork } from "@/modules/people/queries";
 import {
   activityColumn,
@@ -47,7 +48,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
   const completion = acquisition.expectedCompletion;
   const dateOf = (day: number) => (completion ? dayToDate(completion, day) : null);
 
-  const [activities, readiness, questions, reviews, approvals, gates, people, peopleWork] = await Promise.all([
+  const [activities, readiness, questions, reviews, approvals, gates, people, peopleWork, caseWork] = await Promise.all([
     db.activity.findMany({ where: { acquisitionId, removed: false }, include: { owner: { select: { name: true } } } }),
     db.readinessItem.findMany({ where: { acquisitionId }, include: { owner: { select: { name: true } } } }),
     db.ddQuestion.findMany({ where: { acquisitionId }, select: { workstream: true, status: true, priority: true, dueDate: true, owner: { select: { id: true, name: true } } } }),
@@ -56,6 +57,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
     getGates(userId, acquisitionId),
     canAssign ? possibleOwners(acquisitionId) : [],
     getPeopleWork(userId, acquisitionId),
+    getCaseWork(userId, acquisitionId),
   ]);
   const cards: BoardCard[] = [];
 
@@ -183,6 +185,13 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
         href: `${page}?tab=checks`,
       });
     }
+  }
+
+  // The investment case (D-36) becomes a card only for the deal team.
+  if (caseWork) {
+    const card = { ...base, kind: "approval" as const, column: "NEEDS_APPROVAL" as const, owners: [PD_LABEL], mine: caseWork.mine, href: CASE_HREF(acquisitionId) };
+    if (caseWork.readyToLock) cards.push({ ...card, key: "lock-case", title: "Lock the investment case" });
+    if (caseWork.toDecide) cards.push({ ...card, key: "decide-drift", title: `${caseWork.toDecide} ${caseWork.toDecide === 1 ? "point" : "points"} away from the investment case to decide`, count: caseWork.toDecide });
   }
 
   if (gates.readyForApproval && !gates.approved) {

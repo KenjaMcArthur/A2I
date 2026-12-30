@@ -72,4 +72,5 @@ export async function clearOwnership(tx: Tx, acquisitionId: string, userId: stri
   const own = { where: { acquisitionId, ownerId: userId }, data: { ownerId: null } };
   await tx.activity.updateMany(own);
   await tx.readinessItem.updateMany(own);
+  await tx.caseDraft.updateMany({ where: { ownerId: userId, thesisItem: { acquisitionId } }, data: { ownerId: null } });
 }

@@ -598,7 +598,7 @@ function ApprovalTab({ g, id, isPd }: { g: Gates; id: string; isPd: boolean }) {
       <Card>
         <SectionTitle
           title="Approval gates"
-          description="Checked by code from the records. The Portfolio Director can approve the plan once gates 1 to 7 pass. Any later change to activities, dependencies or the completion date means approving again. Gate 6 checks that every activity has an effort estimate and the investment envelope on Value Creation is approved and current."
+          description="Checked by code from the records. The Portfolio Director can approve the plan once gates 1 to 8 pass. Any later change to activities, dependencies or the completion date means approving again. Gate 6 checks that every activity has an effort estimate and the investment envelope on Value Creation is approved and current. Gate 8 checks that the investment case is locked and every broken assumption has a decision."
         />
         <ol className="divide-y divide-line">
           {g.gates.map((x) => (
@@ -606,7 +606,7 @@ function ApprovalTab({ g, id, isPd }: { g: Gates; id: string; isPd: boolean }) {
               {x.passed ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-good" aria-label="Passed" /> : <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" aria-label="Not passed" />}
               <div>
                 <div className="font-medium text-ink">{x.number}. {x.label}</div>
-                {x.problems.map((p, i) => <p key={i} className="text-sm text-ink-muted">{p}</p>)}
+                {[...x.problems, ...x.notes].map((p) => <p key={p} className="text-sm text-ink-muted">{p}</p>)}
               </div>
             </li>
           ))}
@@ -628,7 +628,7 @@ function ApprovalTab({ g, id, isPd }: { g: Gates; id: string; isPd: boolean }) {
         {g.approved ? null : isPd ? (
           <ApprovePlan acquisitionId={id} ready={g.readyForApproval} />
         ) : (
-          <p className="text-sm text-ink-muted">{g.readyForApproval ? "Ready for the Portfolio Director to approve." : g.paused ? "Not ready while the deal is paused or closed." : "Not ready: gates 1 to 7 must pass first."}</p>
+          <p className="text-sm text-ink-muted">{g.readyForApproval ? "Ready for the Portfolio Director to approve." : g.paused ? "Not ready while the deal is paused or closed." : "Not ready: gates 1 to 8 must pass first."}</p>
         )}
       </Card>
     </>
