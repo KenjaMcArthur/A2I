@@ -29,7 +29,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 **Database.** One migration adds `CaseReading`.
 
 **Tests performed** (30 Dec 2026, development container): 596 unit, integration and security tests, 22 end-to-end tests, lint and
-type check all pass.
+type check all pass. Also on Kenja's PC the same day, in one complete run with no re-runs: 596 and 22.
 
 **Known limitations.** People type the figures and their source; A2IK doesn't check them against a document. The benefit comparison is
 for a full year once everything runs and leaves out normal growth. A missed target is shown but isn't part of the drift list, so it
