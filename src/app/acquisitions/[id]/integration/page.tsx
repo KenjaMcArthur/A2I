@@ -146,7 +146,7 @@ function PlanTab({ v, id, canEdit, isPd, dateChange }: { v: IntegrationView; id:
         <Card>
           <SectionTitle
             title="Build the plan"
-            description="Generating reads approved risks (High or escalated), approved maturity targets, thesis objectives, mandatory mandate items and operating model decisions, and applies the activity rules. Your edits, removals and own activities are kept when you regenerate. No AI is used."
+            description="Turns approved records into draft activities with fixed rules. No AI is used." help="It reads approved risks (High or escalated), approved maturity targets, thesis objectives, mandatory mandate items and operating model decisions. Your edits, removals and own activities are kept when you regenerate."
           />
           <div className="flex flex-wrap items-start justify-between gap-6">
             <GenerateButton acquisitionId={id} hasPlan={v.plan.length > 0} />
@@ -379,7 +379,7 @@ function TomTab({ v, id, canEdit, isPd }: { v: IntegrationView; id: string; canE
     <Card>
       <SectionTitle
         title="Target operating model by function"
-        description="For each function, choose whether it is retained, assessed, aligned to the group standard or developed locally. A Portfolio Director approves. Align, Assess and Develop decisions create plan activities."
+        description="For each function, choose whether it is retained, assessed, aligned to the group standard or developed locally." help="A Portfolio Director approves. Align, Assess and Develop decisions create plan activities."
       />
       <ul className="divide-y divide-line">
         {v.tomRows.map((r) => (
@@ -477,7 +477,7 @@ function ReadinessTab({ r, id, canEdit }: { r: Readiness; id: string; canEdit: b
       <Card>
         <SectionTitle
           title="Day 1 readiness"
-          description="Internal readiness only: it is not legal authorisation to close. Critical items need an owner, a deadline, evidence and an escalation route; unresolved critical items block internal sign-off (approval gate 1) and nothing else."
+          description="Internal readiness only: it is not legal authorisation to close." help="Critical items need an owner, a deadline, evidence and an escalation route; unresolved critical items block internal sign-off (approval gate 1) and nothing else."
         />
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
@@ -547,7 +547,7 @@ function HandoverTab({ h, id, isIm }: { h: Handover; id: string; isIm: boolean }
       <Card>
         <SectionTitle
           title="M&A handover"
-          description="What the deal team hands to integration, built only from approved records. The Integration Manager acknowledges it; if anything changes afterwards, the page says so."
+          description="What the deal team hands to integration, built only from approved records." help="The Integration Manager acknowledges it; if anything changes afterwards, the page says so."
         />
         {ack ? (
           <p className={cn("text-sm", ack.current ? "text-good" : "text-warning")}>
@@ -596,7 +596,7 @@ function ApprovalTab({ g, id, isPd }: { g: Gates; id: string; isPd: boolean }) {
       <Card>
         <SectionTitle
           title="Approval gates"
-          description="Checked by code from the records. The Portfolio Director can approve the plan once gates 1 to 7 pass. Any later change to activities, dependencies or the completion date means approving again. Gate 6 checks that every activity has an effort estimate and the investment envelope on Value Creation is approved and current."
+          description="Checked by code from the records." help="The Portfolio Director can approve the plan once gates 1 to 7 pass. Any later change to activities, dependencies or the completion date means approving again. Gate 6 checks that every activity has an effort estimate and the investment envelope on Value Creation is approved and current."
         />
         <ol className="divide-y divide-line">
           {g.gates.map((x) => (

@@ -95,7 +95,7 @@ async function Analysis({ params, searchParams }: { params: Promise<{ id: string
           <Card>
             <SectionTitle
               title="Propose from documents"
-              description="Reads each Word or PDF document that hasn't been through this step and proposes thesis items, findings, risks and maturity ratings, each with exact quotes checked by code. Recorded AI answers only (no paid AI): documents without a recording are skipped. Nothing is approved until you approve it."
+              description="Proposes thesis items, findings, risks and maturity ratings from your documents. Nothing is approved until you approve it." help="It reads each Word or PDF document that hasn't been through this step, and code checks every quote. Recorded AI answers only (no paid AI): documents without a recording are skipped."
             />
             <ProposeButton acquisitionId={id} />
           </Card>

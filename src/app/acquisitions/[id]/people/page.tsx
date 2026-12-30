@@ -154,7 +154,7 @@ function RolesTab({ p, id }: { p: People; id: string }) {
         </Card>
       )}
       <Card>
-        <SectionTitle title="Key roles" description="Code checks each role for a missing stand-in and for a leaving date that is too early for the handover. It rates the gap in the role, never the person." />
+        <SectionTitle title="Key roles" description="Code checks each role for a missing stand-in and for a leaving date that is too early for the handover." help="It rates the gap in the role, never the person." />
         {p.hiddenRoles > 0 && (
           <p className="mb-3 text-sm text-warning">
             <AlertTriangle className="mr-1 inline size-4" aria-hidden />

@@ -39,6 +39,8 @@ export type BoardCard = {
   blocked: boolean;
   overdue: boolean;
   due: Date | null;
+  /** The due day counted from completion (0 = the completion day, "Day 1"). Null when it has no date to count from. */
+  day: number | null;
   href: string;
   /** How many records a grouped approval card stands for; 1 for every other card. */
   count: number;
@@ -144,4 +146,36 @@ export function summariseCards(cards: BoardCard[]) {
       };
     }),
   };
+}
+
+/** The board's groups of rows, top to bottom. Like the columns, a group is worked out each time and never stored. */
+export const GROUPS = [
+  { key: "DECISIONS", label: "Waiting for approval" },
+  { key: "UP_TO_DAY_1", label: "Up to Day 1" },
+  { key: "DAYS_1_TO_30", label: "Days 1 to 30" },
+  { key: "AFTER_DAY_30", label: "After Day 30" },
+  { key: "NO_DATE", label: "No date yet" },
+  { key: "DONE", label: "Done" },
+] as const;
+export type GroupKey = (typeof GROUPS)[number]["key"];
+
+export function groupOf(card: Pick<BoardCard, "column" | "kind" | "day">): GroupKey {
+  if (card.column === "DONE") return "DONE";
+  if (card.column === "NEEDS_APPROVAL") return "DECISIONS";
+  if (card.day === null) return card.kind === "dd" ? "UP_TO_DAY_1" : "NO_DATE"; // due diligence belongs before completion
+  if (card.day <= 0) return "UP_TO_DAY_1";
+  return card.day <= 30 ? "DAYS_1_TO_30" : "AFTER_DAY_30";
+}
+
+type HeadlineFacts = { codeName: string; paused: string | null; daysToCompletion: number | null; troubled: number; decisions: number };
+
+/** The two sentences that open the Summary tab. Written by code from the same counts as the figures above them. */
+export function dealHeadline(f: HeadlineFacts): { headline: string; next: string } {
+  const next = f.decisions === 0 ? "No decision is waiting for you." : f.decisions === 1 ? "One decision is waiting for you." : `${f.decisions} decisions are waiting for you.`;
+  if (f.paused) return { headline: `${f.codeName} is ${f.paused}`, next };
+  const days = f.daysToCompletion;
+  const where =
+    days === null ? "has no completion date yet" : days > 0 ? `is ${days} ${days === 1 ? "day" : "days"} from Day 1` : days === 0 ? "is on Day 1 today" : `is on Day ${1 - days}`;
+  const trouble = f.troubled === 0 ? "with nothing overdue or blocked" : `with ${f.troubled} ${f.troubled === 1 ? "piece" : "pieces"} of work overdue or blocked`;
+  return { headline: `${f.codeName} ${where}, ${trouble}`, next };
 }

@@ -110,7 +110,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
               <Card>
                 <SectionTitle
                   title={hasDocuments ? "Upload more documents" : "Upload documents"}
-                  description="PDF and Word documents, or Excel in the A2IK financial data template. Each one is read as soon as it's uploaded. Use synthetic or authorised public documents only, never real deal material."
+                  description="PDF and Word documents, or Excel in the A2IK financial data template. Use synthetic or authorised public documents only, never real deal material." help="Each document is read as soon as it's uploaded."
                 />
                 <UploadForm acquisitionId={id} narrow={hasDocuments} />
               </Card>
