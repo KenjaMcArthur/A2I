@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import type { AcquisitionRole, Confidentiality } from "@/generated/prisma/enums";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
+import { canOwnWork, clearOwnership } from "@/modules/planning/owners";
 import { canReleaseAccess, NEEDS_RELEASE, stagesReached } from "@/security/stage-permissions";
 
 /**
@@ -85,6 +86,7 @@ export async function changeRole(actorId: string, acquisitionId: string, userId:
   const accessReleasedAt = NEEDS_RELEASE.includes(role) ? null : member.accessReleasedAt;
   await db.$transaction(async (tx) => {
     await tx.acquisitionMember.update({ where: { id: member.id }, data: { role, accessReleasedAt, accessReleasedById: accessReleasedAt ? member.accessReleasedById : null } });
+    if (!canOwnWork({ role, accessReleasedAt })) await clearOwnership(tx, acquisitionId, userId);
     await audit(tx, acquisitionId, actorId, "member.role_changed", member.id, { name: member.user.name, role: member.role }, { name: member.user.name, role });
   });
   return member.user.name;
@@ -98,6 +100,7 @@ export async function removeMember(actorId: string, acquisitionId: string, userI
     throw new TeamChangeRejectedError("Every acquisition needs an Integration Manager. Make someone else Integration Manager first.");
   await db.$transaction(async (tx) => {
     await tx.acquisitionMember.delete({ where: { id: member.id } });
+    await clearOwnership(tx, acquisitionId, userId);
     await audit(tx, acquisitionId, actorId, "member.removed", member.id, { name: member.user.name, role: member.role });
   });
   return member.user.name;

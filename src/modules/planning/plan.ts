@@ -4,6 +4,7 @@ import { isWorkstream } from "@/modules/assessment/library";
 import { EDITOR_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { scheduleConflicts, wouldCreateCycle, type Conflict } from "./dependencies";
 import { PlanningError } from "./errors";
+import { requireMayMove } from "./owners";
 import { refuseIfPaused } from "./paused";
 import { generatePlan, type PlanInputs } from "./generate";
 import { phaseForDay, RULES_VERSION, type Priority } from "./library";
@@ -233,9 +234,10 @@ export const ACTIVITY_PROGRESS: { key: ActivityProgress; label: string }[] = [
  * Portfolio Director approves (see planContent in gates.ts), so it never makes an approved plan out of date.
  */
 export async function setActivityProgress(actorId: string, acquisitionId: string, id: string, input: { progress: ActivityProgress; note: string }) {
-  const { acquisition } = await requireAcquisitionAccess(actorId, acquisitionId, EDITOR_ROLES);
-  refuseIfPaused(acquisition.stage);
+  const { acquisition, role } = await requireAcquisitionAccess(actorId, acquisitionId);
   const activity = await db.activity.findFirst({ where: { id, acquisitionId, removed: false } });
+  requireMayMove(role, actorId, activity?.ownerId ?? null);
+  refuseIfPaused(acquisition.stage);
   if (!activity) throw new PlanningError("Activity not found.");
   if (!ACTIVITY_PROGRESS.some((p) => p.key === input.progress)) throw new PlanningError("Choose where the activity has got to.");
   const progressNote = input.note.trim().slice(0, 1000) || null;
