@@ -14,6 +14,21 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## New look, part 2: the main screens (30 Dec 2026)
+
+**Objective.** Make the deal board and summary read at a glance, like the approved mock-up (D-35).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Board rows grouped by due date, with solid status blocks, one status bar, and Move and Assign on each row | Verified | unit and e2e tests |
+| Summary headline written by code from the board's own counts | Verified | unit and e2e tests |
+| Long explanations behind "How this works"; safety rules stay visible | Implemented | checked by eye |
+
+**Tests performed** (30 Dec 2026, development container): 541 unit, integration and security tests, 21 end-to-end tests, lint and
+type check all pass. The board's end-to-end test needed one correction and was then run on its own.
+
+**Known limitations.** Rows can't be dragged; use Move. The PowerPoint deck keeps its old colours until part 3.
+
 ## New look, part 1: the shared foundation (30 Dec 2026)
 
 **Objective.** Give A2IK a look of its own, with colours that are easy to change (D-35).
@@ -26,6 +41,7 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 **Tests performed** (30 Dec 2026, development container): 539 unit, integration and security tests, 21 end-to-end tests, lint and
 type check all pass, together with the HR and key people work.
+Also on Kenja's PC the same day: 539 and 21, all passed.
 
 **Known limitations.** The colours are a first version. The deal board as grouped rows and the other main screens come in part 2.
 The PowerPoint deck keeps its old colours until a later part. Built for computer screens; small phones aren't designed for.

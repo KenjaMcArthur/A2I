@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Stat } from "@/components/ui/stat";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { workstreamName } from "@/modules/assessment/library";
+import { dealHeadline } from "@/modules/board/columns";
 import type { Board } from "@/modules/board/queries";
 import { CardFlags } from "./board-tab";
 
@@ -37,10 +38,15 @@ export function StatTiles({ board }: { board: Board }) {
   );
 }
 
-export function DealSummary({ board, acquisitionId }: { board: Board; acquisitionId: string }) {
-  const { decisions, attention, workstreams } = board.summary;
+export function DealSummary({ board, acquisitionId, codeName }: { board: Board; acquisitionId: string; codeName: string }) {
+  const { decisions, attention, workstreams, daysToCompletion, troubled } = board.summary;
+  const { headline, next } = dealHeadline({ codeName, paused: board.paused, daysToCompletion, troubled, decisions: decisions.length });
   return (
     <>
+      <div>
+        <h2 className="max-w-[26ch] text-[40px] leading-[1.08] font-extrabold tracking-tight text-balance text-ink">{headline}</h2>
+        <p className="mt-3 text-lg text-ink-muted">{next}</p>
+      </div>
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Card>
           <SectionTitle title="Needs your decision" />
@@ -80,7 +86,7 @@ export function DealSummary({ board, acquisitionId }: { board: Board; acquisitio
       </div>
       {workstreams.length > 0 && (
         <Card>
-          <SectionTitle title="Progress by workstream" description="Cards for plan activities and due diligence. Day 1 items, reviews and grouped approvals are on the board." />
+          <SectionTitle title="Progress by workstream" description="Plan activities, due diligence and people work. Day 1 items, reviews and grouped approvals are on the board." />
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-ink-muted">

@@ -25,8 +25,8 @@ export function MoveCard({ acquisitionId, title, move }: { acquisitionId: string
   const [state, action, pending] = useActionState<ActionState, FormData>(moveCardAction.bind(null, acquisitionId, move.type, move.id), {});
   const options = OPTIONS[move.type];
   return (
-    <details className="mt-2">
-      <summary className="cursor-pointer text-xs font-medium text-link" aria-label={`Move ${title}`}>
+    <details>
+      <summary className="cursor-pointer text-sm font-medium text-link" aria-label={`Move ${title}`}>
         Move
       </summary>
       <form action={action} className="mt-2 space-y-2">
@@ -56,7 +56,7 @@ export function AssignCard({ acquisitionId, title, assign, people }: { acquisiti
   const [state, action, pending] = useActionState<ActionState, FormData>(assignOwnerAction.bind(null, acquisitionId, assign.type, assign.id), {});
   return (
     <details className="mt-1">
-      <summary className="cursor-pointer text-xs font-medium text-link" aria-label={`Assign ${title}`}>
+      <summary className="cursor-pointer text-sm font-medium text-link" aria-label={`Assign ${title}`}>
         Assign
       </summary>
       <form action={action} className="mt-2 space-y-2">

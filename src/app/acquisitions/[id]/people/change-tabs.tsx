@@ -43,7 +43,7 @@ export function MessagesTab({ plan, rights, id }: { plan: ChangePlan; rights: Pe
   return (
     <>
       <Card>
-        <SectionTitle title="Communication plan" description="Who hears what, from whom and when. A2IK never sends a message. HR checks each one, then a different person approves it. Dates move with the completion date." />
+        <SectionTitle title="Communication plan" description="Who hears what, from whom and when. A2IK never sends a message." help="HR checks each message, then a different person approves it. Dates move with the completion date." />
         {plan.messages.length === 0 ? (
           <p className="text-[15px] text-ink-muted">No messages yet.</p>
         ) : (

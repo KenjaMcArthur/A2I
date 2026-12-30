@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 /** The colour scheme lives in src/app/globals.css alone, so it can be changed in one place (docs/ux/design-system.md). */
 const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
-const colours = Object.fromEntries([...css.matchAll(/--color-([a-z-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]));
+const colours = Object.fromEntries([...css.matchAll(/--color-([a-z0-9-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]));
 
 /** WCAG contrast ratio between two colours: 4.5 or more is readable for normal text. */
 function contrast(a: string, b: string): number {

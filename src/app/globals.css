@@ -36,6 +36,11 @@
   --color-info: #5a4bd1;
   --color-todo: #6f6673;
 
+  /* The coloured edge of each group of rows on the deal board. */
+  --color-group-1: #4a1a45;
+  --color-group-2: #d4568f;
+  --color-group-3: #9a6bb0;
+
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --radius-card: 6px;
 }

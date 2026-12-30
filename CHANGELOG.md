@@ -1,5 +1,12 @@
 # Changelog
 
+## New look, part 2 (30 Dec 2026)
+
+- **Deal board as rows:** work is grouped by when it is due (up to Day 1, Days 1 to 30, after Day 30), with a solid block for its status. Waiting approvals come first, and finished work is folded away.
+- **One bar for the whole deal:** see at a glance how much is done, waiting, in progress or blocked.
+- **Summary:** opens with the position in one sentence, for example "Project Brij is 42 days from Day 1, with 2 pieces of work overdue or blocked".
+- **Less text on the page:** longer explanations sit behind "How this works".
+
 ## New look, part 1 (30 Dec 2026)
 
 - **Workboard look:** navigation moves to the top, so pages get the full width. New typeface, large headline figures, and sections under strong rules instead of grey boxes.
