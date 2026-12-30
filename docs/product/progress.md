@@ -36,10 +36,11 @@ type check all pass. The suites ran in parallel groups, each with its own databa
 On Kenja's PC the same day, the first run gave 631 of 631 and 22 of 23: the milestone 0 test expects an empty portfolio and the new themes
 test ran before it. Running in parallel groups had hidden this. The new test was renamed so it runs later. The PowerPoint check there also
 found a table running into its footnote in one Office design and a chart colour too close to a dark page; both were fixed.
+The second run there, after the fixes: 633 of 633 and 23 of 23 with no re-runs, and the decks opened in PowerPoint with no repair message.
 
 **Known limitations.** The preview is close to PowerPoint, not identical: the chart is drawn slightly differently, a font missing from the
 computer is replaced, and some template shapes and gradients aren't shown on screen (the page says so). A template title in a dark colour
-over a dark picture stays hard to read. A table shrinks to fit, but not below 7 points, so an extremely long one can still run past the bottom of a slide. Excel and PDF files keep the A2IK look.
+over a dark picture stays hard to read. In a template with little room, a long table's text can shrink to about 7 points, which is small on a projector; an extremely long table can still run past the bottom of a slide. Excel and PDF files keep the A2IK look.
 Commentary, own notes and reordering come in part 2.
 
 ## Investment case, part 2: keep checking after Day 1 (30 Dec 2026)
