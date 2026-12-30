@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 /** Record a deal milestone with the date it happened (FR-23). A2IK records milestones; it doesn't execute them. */
 const input =
-  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 const label = "text-sm font-medium text-ink";
 
 export function StageRecorder({ acquisitionId, stages }: { acquisitionId: string; stages: { key: string; label: string }[] }) {

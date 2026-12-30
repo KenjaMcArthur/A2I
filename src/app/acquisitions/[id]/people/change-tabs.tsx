@@ -11,7 +11,7 @@ export type PeopleRights = { canEdit: boolean; canDescribeChange: boolean; canAp
 
 const audiences = Object.entries(AUDIENCES).map(([key, name]) => ({ key, name }));
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const MESSAGE_STATUS = { DRAFT: ["warning", "Draft"], CHECKED: ["teal", "Checked by HR"], APPROVED: ["good", "Approved"] } as const;
+const MESSAGE_STATUS = { DRAFT: ["warning", "Draft"], CHECKED: ["accent", "Checked by HR"], APPROVED: ["good", "Approved"] } as const;
 const DIFFICULTY_TONE = { LOW: "good", MEDIUM: "warning", HIGH: "critical" } as const;
 
 function Warning({ children }: { children: React.ReactNode }) {
@@ -31,7 +31,7 @@ export function MessageText({ m }: { m: { audience: MessageAudience; body: strin
       <p className="mt-2 rounded-lg bg-surface p-3 text-sm whitespace-pre-wrap text-ink">{m.body}</p>
       {m.likelyQuestions && (
         <details className="mt-2 text-sm">
-          <summary className="cursor-pointer text-teal-700">Likely questions</summary>
+          <summary className="cursor-pointer text-link">Likely questions</summary>
           <p className="mt-1 whitespace-pre-wrap text-ink">{m.likelyQuestions}</p>
         </details>
       )}
@@ -55,7 +55,7 @@ export function MessagesTab({ plan, rights, id }: { plan: ChangePlan; rights: Pe
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-ink">{m.title}</span>
                     <Badge tone={tone}>{status}</Badge>
-                    {m.sharedAt && <Badge tone="teal">Shared with acquired leadership</Badge>}
+                    {m.sharedAt && <Badge tone="accent">Shared with acquired leadership</Badge>}
                   </div>
                   <p className="mt-1 text-sm text-ink">{dayText(m.day, m.date)}</p>
                   {m.warning && <Warning>{m.warning}</Warning>}

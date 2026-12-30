@@ -9,7 +9,7 @@ permanent-capital software investors.
 
 ## What works today (milestone 5)
 
-- The A2IK interface: navy navigation, portfolio page, acquisition workspace with its sections.
+- The A2IK interface: top navigation, portfolio page, acquisition workspace with its sections.
 - Creating an acquisition workspace (for example Project Atlas) at the letter-of-intent stage.
 - Acquisition-level access control: you only see deals you are a member of.
 - **Documents:** upload a PDF, extract facts with Claude, and review each fact against the exact quote on its page.
@@ -104,7 +104,7 @@ the Start A2IK icon runs each time): `integration.manager@northbridge.example` (
 `hr.lead@northbridge.example` (Nadia Clarke) and
 `outsider@northbridge.example` (Jordan Lee, useful for checking isolation). Whoever creates an acquisition becomes
 its Integration Manager and adds the others, with a role, on its **Team** page.
-To try collaboration, comment on a fact and ask Ben Okafor to review it, then sign in as Ben: the bell in the sidebar
+To try collaboration, comment on a fact and ask Ben Okafor to review it, then sign in as Ben: the bell in the top bar
 and "My actions" on the Portfolio Overview show what is waiting. Sign out under **Settings**.
 
 ## Where things live

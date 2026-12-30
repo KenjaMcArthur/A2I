@@ -128,10 +128,10 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
               <>
               {canEdit && (
                 <p className="flex flex-wrap gap-4 text-sm">
-                  <Link href={`/acquisitions/${id}/documents/access`} className="text-teal-700 underline">
+                  <Link href={`/acquisitions/${id}/documents/access`} className="text-link underline">
                     See who opened which document
                   </Link>
-                  <Link href={`/acquisitions/${id}/retention`} className="text-teal-700 underline">
+                  <Link href={`/acquisitions/${id}/retention`} className="text-link underline">
                     How long to keep this deal
                   </Link>
                 </p>
@@ -144,7 +144,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                   return (
                     <li key={doc.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                       <div className="flex min-w-0 items-start gap-3">
-                        <FileText className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden />
+                        <FileText className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />
                         <div className="min-w-0">
                           <div className="font-semibold text-ink">{doc.title}</div>
                           <div className="mt-0.5 text-sm text-ink-muted">
@@ -155,7 +155,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                             {run && run.status === "FAILED" && isNoRecordedAnswer(run.error) ? (
                               <Badge>No recorded answer for facts</Badge>
                             ) : run ? (
-                              <Badge tone={run.status === "SUCCEEDED" ? "teal" : run.status === "FAILED" ? "critical" : "warning"}>
+                              <Badge tone={run.status === "SUCCEEDED" ? "accent" : run.status === "FAILED" ? "critical" : "warning"}>
                                 Extraction: {RUN_STATUS_LABELS[run.status]}
                               </Badge>
                             ) : (
@@ -171,7 +171,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                           )}
                           <p className="mt-2 flex gap-4 text-sm">
                             {/* A plain link, not <Link>: Next.js would fetch a <Link> in advance, which would log an opening that never happened. */}
-                            <a className="text-teal-700 underline" href={`/acquisitions/${id}/documents/${version.id}/file`} target="_blank" rel="noopener" aria-label={`Open the original of ${doc.title}`}>
+                            <a className="text-link underline" href={`/acquisitions/${id}/documents/${version.id}/file`} target="_blank" rel="noopener" aria-label={`Open the original of ${doc.title}`}>
                               Open original
                             </a>
                             {canEdit && (
@@ -195,7 +195,7 @@ async function Documents({ params }: { params: Promise<{ id: string }> }) {
                           <ExtractButton acquisitionId={id} versionId={version.id} again={run?.status === "SUCCEEDED"} spreadsheet={isSpreadsheet(version)} />
                         )}
                         {!run && !canEdit && (
-                          <Link className="text-sm text-teal-700 underline" href={`/acquisitions/${id}/documents/${version.id}`}>
+                          <Link className="text-sm text-link underline" href={`/acquisitions/${id}/documents/${version.id}`}>
                             View document
                           </Link>
                         )}

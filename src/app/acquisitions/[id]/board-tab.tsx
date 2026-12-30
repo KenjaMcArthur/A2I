@@ -8,6 +8,12 @@ import { AssignCard, MoveCard } from "./move-card";
 
 /** The Board tab (decision D-31): all the deal's work in four columns, with filters kept in the page address. */
 const SHOWN = 6;
+const COLUMN_COLOUR = {
+  TODO: "bg-todo text-white",
+  IN_PROGRESS: "bg-warning-solid text-warning-ink",
+  NEEDS_APPROVAL: "bg-info text-white",
+  DONE: "bg-good text-white",
+} as const;
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const kindLabel = Object.fromEntries(CARD_KINDS.map((k) => [k.key, k.label]));
 const select = "mt-1 block max-w-56 rounded-lg border border-line bg-card px-3 py-2 text-sm";
@@ -19,7 +25,7 @@ export function BoardTab({ board, acquisitionId, filter }: { board: Board; acqui
         <p className="font-medium text-ink">Nothing on the board yet</p>
         <p className="mt-1 text-[15px] text-ink-muted">
           Work appears here by itself as the deal moves on. Start by{" "}
-          <Link href={`/acquisitions/${acquisitionId}/documents`} className="text-teal-700 underline">uploading its documents</Link>.
+          <Link href={`/acquisitions/${acquisitionId}/documents`} className="text-link underline">uploading its documents</Link>.
         </p>
       </Card>
     );
@@ -30,7 +36,7 @@ export function BoardTab({ board, acquisitionId, filter }: { board: Board; acqui
 
   return (
     <>
-      <Card className="p-4">
+      <Card>
         <form className="flex flex-wrap items-end gap-3" aria-label="Filter the board">
           <input type="hidden" name="view" value="board" />
           <label className="text-sm font-medium text-ink">
@@ -58,16 +64,16 @@ export function BoardTab({ board, acquisitionId, filter }: { board: Board; acqui
             <input key={String(filter.mine)} type="checkbox" name="mine" value="1" defaultChecked={filter.mine} /> Only mine
           </label>
           <button type="submit" className="rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-ink hover:bg-surface">Filter</button>
-          <Link href={`/acquisitions/${acquisitionId}?view=board`} className="py-2 text-sm text-teal-700 underline">Clear</Link>
+          <Link href={`/acquisitions/${acquisitionId}?view=board`} className="py-2 text-sm text-link underline">Clear</Link>
         </form>
       </Card>
       <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
         {COLUMNS.map((col) => {
           const own = cards.filter((c) => c.column === col.key);
           return (
-            <section key={col.key} aria-label={col.label} className="rounded-card border border-line bg-slate-100 p-3">
-              <h2 className="flex items-center justify-between px-1 text-sm font-semibold text-ink">
-                {col.label} <span className="font-normal text-ink-muted">{own.length}</span>
+            <section key={col.key} aria-label={col.label} className="overflow-hidden rounded-card bg-surface px-3 pb-3">
+              <h2 className={`-mx-3 flex items-center justify-between px-4 py-2.5 text-base font-bold ${COLUMN_COLOUR[col.key]}`}>
+                {col.label} <span className="tabular">{own.length}</span>
               </h2>
               {own.length === 0 ? (
                 <p className="px-1 py-3 text-sm text-ink-muted">Nothing here.</p>
@@ -76,7 +82,7 @@ export function BoardTab({ board, acquisitionId, filter }: { board: Board; acqui
               )}
               {own.length > SHOWN && (
                 <details className="mt-3">
-                  <summary className="cursor-pointer px-1 text-sm text-teal-700">Show {own.length - SHOWN} more</summary>
+                  <summary className="cursor-pointer px-1 text-sm text-link">Show {own.length - SHOWN} more</summary>
                   <CardList cards={own.slice(SHOWN)} people={board.people} acquisitionId={acquisitionId} label={`More in ${col.label}`} />
                 </details>
               )}

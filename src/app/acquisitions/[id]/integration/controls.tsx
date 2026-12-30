@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
  * rule (Portfolio Director approval, no dependency loops, valid days) before anything changes.
  */
 const input =
-  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 const label = "text-sm font-medium text-ink";
 
 type Option = { key: string; name: string };
@@ -266,7 +266,7 @@ function RemoveDependency({ acquisitionId, dependencyId, refName }: { acquisitio
   const [state, action, pending] = useActionState<ActionState>(removeDependencyAction.bind(null, acquisitionId, dependencyId), {});
   return (
     <form action={action} className="inline">
-      <button type="submit" disabled={pending} aria-label={`Remove dependency on ${refName}`} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-ink hover:bg-slate-200">
+      <button type="submit" disabled={pending} aria-label={`Remove dependency on ${refName}`} className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium text-ink hover:bg-line">
         {refName} ✕
       </button>
       <Feedback state={state} />

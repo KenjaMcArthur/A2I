@@ -1,21 +1,26 @@
 # Design system
 
-Tokens live in `src/app/globals.css` (`@theme`). Use token names (`bg-navy-950`, `text-ink-muted`), never hex.
+**To change the colour scheme, edit the values at the top of `src/app/globals.css`.** No page or component holds a colour of its
+own, and `tests/unit/theme.test.ts` fails if one does, or if a new value makes text hard to read (contrast below 4.5 to 1).
+The PowerPoint deck still has its own colours in `src/modules/presentation/build-pptx.ts`.
 
-| Token | Value | Use |
+The look is "Workboard" (chosen by Kenja, 30 Dec 2026). These colours are a first version; the final scheme comes later.
+
+| Name | Value now | Use |
 | --- | --- | --- |
-| navy-950 | #0B1F30 | Sidebar |
-| navy-900 → navy-700 | #112E49 → #235C73 | Page banner gradient, active navigation |
-| surface / card / line | #F6F8FB / #FFFFFF / #E2E8F0 | Workspace, cards, borders |
-| teal-600 / teal-800 | #04948F / #0A5159 | Primary accent / primary button |
-| accent-blue | #2563EB | Links and informational highlights |
-| ink / ink-muted / ink-subtle | #0F172A / #475569 / #94A3B8 | Text |
-| good / warning / critical | #169657 / #D97706 / #DC2626 | Status only |
+| bar | #4A1A45 | Top bar, sign-in background |
+| highlight / highlight-ink | #FF9ECB / #3A1136 | The page you are on, and the Ask A2IK button |
+| primary / primary-hover | #4A1A45 / #6B2A64 | Main buttons |
+| link / tint | #7A2470 / #F4EBF3 | Links and headline figures / pale labels |
+| surface / card / line | #F8F5F8 / #FFFFFF / #E3DBE5 | Quiet panels, page, thin rules |
+| ink / ink-muted / ink-subtle | #241A26 / #5F5463 / #756A79 | Text |
+| good, critical, info, todo | #0B7A55, #C9253F, #5A4BD1, #6F6673 | Status: done, blocked or critical, needs approval, to do |
+| warning-solid / warning-ink / warning | #FFB52E / #2B1C00 / #945400 | Status: in progress or needs care. Amber block, text on it, amber text |
 
-Typography: Inter. Scale 32 / 24 / 18 / 15 / 13 px. Cards: 12 px radius, light border, no heavy shadows.
+Status colours mean status only, and always come with a word. Typeface: Figtree, served by the app itself.
 
-**Page pattern:** banner (identity, stage, Ask A2IK) → summary → headline indicators → next actions →
-detail behind tabs or links. Do not fit everything on one dashboard.
+**Page pattern:** top bar (portfolio, then the deal's sections) → deal name and large page title → headline figures → tabs →
+sections, each under a strong rule instead of in a box. Do not fit everything on one dashboard.
 
-**Components so far:** `PageHero`, `PageBody`, `Card`, `SectionTitle`, `Badge`, `Button`, `ButtonLink`,
-`StageTimeline`, `Sidebar`, `AskA2ikButton`, `AskA2ikPanel`.
+**Components:** `TopBar`, `PageHero`, `PageBody`, `Card` (a section), `SectionTitle`, `Stat`, `Badge`, `Button`, `ButtonLink`,
+`StageTimeline`, `AskA2ikButton`, `AskA2ikPanel`.

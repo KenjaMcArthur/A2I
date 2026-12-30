@@ -70,7 +70,7 @@ export function BulkApprove({
 export function BulkTick({ formId, id, label }: { formId: string; id: string; label: string }) {
   return (
     <label className="inline-flex items-center gap-2 text-sm text-ink">
-      <input type="checkbox" name="id" value={id} form={formId} className="size-4 accent-teal-700" aria-label={`Tick ${label} for approval`} />
+      <input type="checkbox" name="id" value={id} form={formId} className="size-4 accent-primary" aria-label={`Tick ${label} for approval`} />
       Tick for approval
     </label>
   );

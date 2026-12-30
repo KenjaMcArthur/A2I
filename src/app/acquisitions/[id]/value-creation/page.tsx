@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
+import { Stat } from "@/components/ui/stat";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { Calculation } from "@/modules/finance";
@@ -90,10 +91,7 @@ async function ValueCreation({ params, searchParams }: { params: Promise<{ id: s
             { label: "Run-rate EBITDA from initiatives", value: t ? money(t.runRateEbitda) : "Not calculable" },
             { label: "Investment envelope", value: g.envelope.approval ? (g.envelope.approval.current ? "Approved" : "Changed since approval") : "Not approved" },
           ].map((s) => (
-            <Card key={s.label} className="p-4">
-              <div className="text-2xl font-semibold text-ink">{s.value}</div>
-              <div className="text-sm text-ink-muted">{s.label}</div>
-            </Card>
+            <Stat key={s.label} value={s.value} label={s.label} />
           ))}
         </div>
 
@@ -105,7 +103,7 @@ async function ValueCreation({ params, searchParams }: { params: Promise<{ id: s
               aria-current={x.key === tab ? "page" : undefined}
               className={cn(
                 "-mb-px border-b-2 px-4 py-2 text-sm font-semibold",
-                x.key === tab ? "border-teal-700 text-teal-800" : "border-transparent text-ink-muted hover:text-ink",
+                x.key === tab ? "border-primary text-link" : "border-transparent text-ink-muted hover:text-ink",
               )}
             >
               {x.label}
@@ -201,11 +199,11 @@ function OpportunitiesTab({ g, id, canEdit, isPd }: { g: GrowthView; id: string;
                     <span className="font-mono text-xs text-ink-muted">{o.ref}</span>
                     <span className="font-medium">{o.title}</span>
                     <Badge tone={statusTone[o.status]}>{statusLabel[o.status]}</Badge>
-                    <Badge tone="teal">{benefitLabel[o.benefitType]}</Badge>
+                    <Badge tone="accent">{benefitLabel[o.benefitType]}</Badge>
                     {!o.countBenefit && <Badge tone="warning">Benefit left out of totals</Badge>}
                   </summary>
                   <OpportunityDetail o={o} />
-                  <Link href={`/acquisitions/${id}/records/opportunity/${o.id}`} className="mt-2 inline-block text-xs text-teal-700 underline">Comments and history</Link>
+                  <Link href={`/acquisitions/${id}/records/opportunity/${o.id}`} className="mt-2 inline-block text-xs text-link underline">Comments and history</Link>
                   {o.status !== "REJECTED" && canEdit && <EditOpportunity {...formProps} id={o.id} refLabel={o.ref} values={valuesOf(o)} approved={o.status === "APPROVED"} />}
                   {o.status === "PROPOSED" && isPd && <DecideOpportunity acquisitionId={id} id={o.id} refLabel={o.ref} />}
                   {o.status === "PROPOSED" && !isPd && <p className="mt-3 text-sm text-ink-muted">Waiting for the Portfolio Director to approve or reject.</p>}
@@ -294,7 +292,7 @@ function OpportunityDetail({ o }: { o: Opportunity }) {
         <div className="grid gap-1">
           <p className="font-medium text-ink">Evidence</p>
           {o.citations.map((c, n) => (
-            <blockquote key={n} className="border-l-2 border-teal-600 pl-3">
+            <blockquote key={n} className="border-l-2 border-link pl-3">
               “{c.quote}”
               <span className="block text-xs">
                 {c.documentTitle}, {c.locator} · {c.quoteVerified ? "quote checked against the document" : "quote not found in the document"}
@@ -421,7 +419,7 @@ function ImpactEffortChart({ g }: { g: GrowthView }) {
         const cy = y(r.valueScore) - n * 10;
         return (
           <g key={r.id}>
-            <circle cx={cx} cy={cy} r={7} className={r.status === "APPROVED" ? "fill-teal-600" : "fill-accent-blue"} opacity={0.85} />
+            <circle cx={cx} cy={cy} r={7} className={r.status === "APPROVED" ? "fill-primary" : "fill-info"} opacity={0.85} />
             <text x={cx + 10} y={cy + 4} className="fill-ink text-[11px]">{r.ref}</text>
           </g>
         );
@@ -433,7 +431,7 @@ function ImpactEffortChart({ g }: { g: GrowthView }) {
 // --- Six-month roadmap -------------------------------------------------------------------------------------
 
 const ROADMAP_DAYS = 180;
-const phaseTone = { QUICK_WIN: "good", SPANS: "teal", LATER: "neutral" } as const;
+const phaseTone = { QUICK_WIN: "good", SPANS: "accent", LATER: "neutral" } as const;
 
 function RoadmapTab({ r, c, id, canEdit }: { r: Roadmap; c: ThesisCoverage; id: string; canEdit: boolean }) {
   const pct = (day: number) => (Math.min(ROADMAP_DAYS, Math.max(0, day)) / ROADMAP_DAYS) * 100;
@@ -498,7 +496,7 @@ function RoadmapTab({ r, c, id, canEdit }: { r: Roadmap; c: ThesisCoverage; id: 
                       <div className="relative h-5 flex-1 rounded bg-surface">
                         <div className="absolute top-0 h-full border-l-2 border-ink/30" style={{ left: `${pct(100)}%` }} aria-hidden />
                         <div
-                          className={cn("absolute top-0.5 h-4 rounded", i.phase === "QUICK_WIN" ? "bg-teal-600" : "bg-accent-blue", i.needs.some((n) => n.conflict) && "ring-2 ring-warning")}
+                          className={cn("absolute top-0.5 h-4 rounded", i.phase === "QUICK_WIN" ? "bg-primary" : "bg-info", i.needs.some((n) => n.conflict) && "ring-2 ring-warning")}
                           style={{ left: `${pct(i.startDay)}%`, width: `${Math.max(0.6, pct(i.endDay + 1) - pct(i.startDay))}%` }}
                           title={`${i.ref}: Day ${i.startDay + 1} to Day ${i.endDay + 1}`}
                         />

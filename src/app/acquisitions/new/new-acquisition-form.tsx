@@ -33,7 +33,7 @@ export function NewAcquisitionForm() {
               required={f.required}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${f.name}-error` : undefined}
-              className="mt-1.5 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50 aria-invalid:border-critical"
+              className="mt-1.5 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint aria-invalid:border-critical"
             />
             {error && (
               <p id={`${f.name}-error`} className="mt-1 text-xs text-critical">

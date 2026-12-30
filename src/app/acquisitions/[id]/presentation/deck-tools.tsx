@@ -36,7 +36,7 @@ export function CheckReturnedDeck({ acquisitionId }: { acquisitionId: string }) 
           name="file"
           accept=".pptx"
           aria-label="Returned PowerPoint file"
-          className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint"
         />
         <Button type="submit" disabled={pending}>{pending ? "Checking…" : "Check this deck"}</Button>
       </form>

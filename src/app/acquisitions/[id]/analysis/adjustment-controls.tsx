@@ -6,7 +6,7 @@ import type { ActionState } from "@/modules/assessment/actions";
 import { addAdjustmentAction, approveAdjustmentAction, proposeAdjustmentsAction, rejectAdjustmentAction } from "@/modules/knowledge-base/adjustment-actions";
 
 /** Forms for adjustments and debt-like items. The server re-checks roles, quotes and amounts. */
-const input = "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+const input = "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 const label = "text-sm font-medium text-ink";
 type Source = { versionId: string; title: string; alreadyRead: boolean };
 

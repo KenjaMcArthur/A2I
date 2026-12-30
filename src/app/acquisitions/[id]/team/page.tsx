@@ -38,7 +38,7 @@ async function Team({ params }: { params: Promise<{ id: string }> }) {
                   <div className="font-semibold text-ink">{m.name}</div>
                   <div className="text-sm text-ink-muted">{m.email}</div>
                   <div className="mt-1 flex flex-wrap gap-2">
-                    <Badge tone="teal">{ROLE_LABELS[m.role]}</Badge>
+                    <Badge tone="accent">{ROLE_LABELS[m.role]}</Badge>
                     {m.awaitingRelease && (
                       <Badge tone="warning">{team.canRelease ? "Access waiting for release" : "No access until completion and release"}</Badge>
                     )}

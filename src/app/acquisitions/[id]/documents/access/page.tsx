@@ -64,7 +64,7 @@ async function AccessLog({ params }: { params: Promise<{ id: string }> }) {
               </table>
             </div>
           )}
-          <Link href={`/acquisitions/${id}/documents`} className="mt-4 inline-block text-sm text-teal-700 underline">
+          <Link href={`/acquisitions/${id}/documents`} className="mt-4 inline-block text-sm text-link underline">
             Back to Documents
           </Link>
         </Card>

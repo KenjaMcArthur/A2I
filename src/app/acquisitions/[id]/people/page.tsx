@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { PageBody, PageHero } from "@/components/ui/page-hero";
 import { Card, SectionTitle } from "@/components/ui/card";
+import { Stat } from "@/components/ui/stat";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { AccessDeniedError } from "@/security/access";
@@ -81,9 +82,8 @@ async function PeopleView({ params, searchParams }: { params: Promise<{ id: stri
         )}
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-4" aria-label="People summary">
           {tiles.map((t) => (
-            <li key={t.label} className="rounded-card border border-line bg-card p-4">
-              <div className="text-2xl font-semibold text-ink">{t.value}</div>
-              <div className="text-sm text-ink-muted">{t.label}</div>
+            <li key={t.label}>
+              <Stat value={t.value} label={t.label} />
             </li>
           ))}
         </ul>
@@ -93,7 +93,7 @@ async function PeopleView({ params, searchParams }: { params: Promise<{ id: stri
               key={t.key}
               href={`/acquisitions/${id}/people?tab=${t.key}`}
               aria-current={t.key === tab ? "page" : undefined}
-              className={cn("-mb-px border-b-2 px-4 py-2 text-sm font-semibold", t.key === tab ? "border-teal-700 text-teal-800" : "border-transparent text-ink-muted hover:text-ink")}
+              className={cn("-mb-px border-b-2 px-4 py-2 text-sm font-semibold", t.key === tab ? "border-primary text-link" : "border-transparent text-ink-muted hover:text-ink")}
             >
               {t.label}
             </Link>
@@ -174,7 +174,7 @@ function RolesTab({ p, id }: { p: People; id: string }) {
                     <span className="font-semibold text-ink">{r.title}</span>
                     <Badge>{r.workstreamName}</Badge>
                     <Badge tone={tone}>{label}</Badge>
-                    {r.critical && r.gaps.length > 0 ? <Badge tone="critical">Critical gap</Badge> : r.gaps.length > 0 ? <Badge tone="warning">Gap</Badge> : r.critical && <Badge tone="teal">Critical role</Badge>}
+                    {r.critical && r.gaps.length > 0 ? <Badge tone="critical">Critical gap</Badge> : r.gaps.length > 0 ? <Badge tone="warning">Gap</Badge> : r.critical && <Badge tone="accent">Critical role</Badge>}
                   </div>
                   <p className="mt-1 text-sm text-ink">{r.why}</p>
                   {r.gaps.map((g) => (
@@ -200,7 +200,7 @@ function RolesTab({ p, id }: { p: People; id: string }) {
                       <li key={n} className="text-sm text-ink-muted">
                         {c.quoteVerified ? <CheckCircle2 className="mr-1 inline size-4 text-good" aria-label="Quote verified" /> : <AlertTriangle className="mr-1 inline size-4 text-critical" aria-label="Quote, number or name not found in source" />}
                         &ldquo;{c.quote}&rdquo;{" "}
-                        <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-teal-700 underline">{c.documentTitle}, {c.locator}</Link>
+                        <Link href={`/acquisitions/${id}/documents/${c.versionId}`} className="text-link underline">{c.documentTitle}, {c.locator}</Link>
                       </li>
                     ))}
                   </ul>
@@ -280,7 +280,7 @@ function ChecksTab({ p, id }: { p: People; id: string }) {
               <Badge tone={c.answer ? "good" : "warning"}>{c.answer ? "Answered" : "Open"}</Badge>
             </div>
             <p className="mt-1 text-sm text-ink-muted">
-              {c.question.guidance} {c.question.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="mr-2 text-teal-700 underline">{s.label}</a>)}
+              {c.question.guidance} {c.question.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="mr-2 text-link underline">{s.label}</a>)}
             </p>
             <p className="mt-1 text-sm text-ink">Owner: {c.owner?.name ?? "Nobody"} · Due: {dueText(c.dueDay)}{c.due && ` (${dateFmt.format(c.due)})`}</p>
             {c.answer && <p className="mt-2 rounded-lg bg-surface p-3 text-sm whitespace-pre-wrap text-ink">{c.answer}<span className="mt-1 block text-ink-muted">{c.answeredBy}{c.answeredOn && `, ${dateFmt.format(c.answeredOn)}`}</span></p>}

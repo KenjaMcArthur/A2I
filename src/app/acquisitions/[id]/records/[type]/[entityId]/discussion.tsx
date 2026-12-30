@@ -5,7 +5,7 @@ import type { ActionState } from "@/modules/assessment/actions";
 import { addCommentAction, completeReviewAction, requestReviewAction } from "@/modules/collaboration/actions";
 import { Button } from "@/components/ui/button";
 
-const input = "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-50";
+const input = "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-tint";
 type Person = { id: string; name: string };
 
 function Feedback({ state }: { state: ActionState }) {
