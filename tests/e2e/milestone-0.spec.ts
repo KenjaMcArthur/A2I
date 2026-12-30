@@ -32,6 +32,7 @@ test("sign in, create Project Atlas, and an outsider cannot see it", async ({ pa
   await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
   await expect(page.getByText(/No documents yet\. Upload everything you have/)).toBeVisible();
   await page.getByRole("link", { name: "Acquisition Overview" }).click();
+  await page.getByRole("navigation", { name: "Overview sections" }).getByRole("link", { name: "Summary" }).click();
   await expect(page.getByText("Project Atlas").first()).toBeVisible();
   await expect(page.getByText("Your role: Integration Manager")).toBeVisible();
   const timeline = page.getByRole("list", { name: "Deal lifecycle" });

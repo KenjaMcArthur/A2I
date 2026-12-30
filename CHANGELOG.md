@@ -1,5 +1,12 @@
 # Changelog
 
+## Deal board, part 1 (30 Dec 2026)
+
+- **Summary:** Portfolio Directors open a deal on how close it is to Day 1, what needs their decision, what is in trouble and progress by workstream.
+- **Board:** everyone else opens on the deal's work in four columns (To do, In progress, Needs approval, Done), with filters. Either tab is one click away.
+- **Progress on plan activities:** Integration Managers and Portfolio Directors can mark an activity as in progress, blocked or done. This never undoes the plan's approval.
+- **Next steps box removed:** the three fixed tips on the Acquisition Overview are replaced by the deal's real work.
+
 ## Documents page layout (29 Dec 2026)
 
 - **Once a deal has documents:** the document library sits side by side with Next steps, and the upload box moves to the right as "Upload more documents". A deal with no documents still opens with the upload box at the top.

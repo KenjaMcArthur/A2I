@@ -1,0 +1,222 @@
+import { db } from "@/lib/db";
+import type { AcquisitionRole } from "@/generated/prisma/enums";
+import { citationsVisibleTo, controlledRecordsVisibleTo, EDITOR_ROLES, evidenceVisibleTo, requireAcquisitionAccessWithLevels } from "@/security/access";
+import { workstreamName } from "@/modules/assessment/library";
+import { findRecord, recordHref, recordTypeOfEntity } from "@/modules/collaboration/records";
+import { envelopeApprovalStatus, envelopeProblems } from "@/modules/growth/economics";
+import { dayToDate, endDay } from "@/modules/planning/dependencies";
+import { getGates } from "@/modules/planning/gates";
+import { pausedLabel } from "@/modules/planning/paused";
+import { isResolved } from "@/modules/planning/readiness";
+import {
+  activityColumn,
+  daysUntil,
+  isPast,
+  questionsColumn,
+  questionsSummary,
+  readinessColumn,
+  reviewColumn,
+  summariseCards,
+  type BoardCard,
+} from "./columns";
+
+/**
+ * The deal board (decision D-31): every piece of work on one acquisition, gathered from the records that already
+ * hold it. There is no separate task table. Records this person can't see (role, stage and document level, FR-27)
+ * never become a card and are never counted, so a number on the page can't give them away.
+ */
+const PD_ONLY: AcquisitionRole[] = ["PORTFOLIO_DIRECTOR"];
+const PD_LABEL = "Portfolio Director";
+const EDITORS_LABEL = "Integration Manager or Portfolio Director";
+const base = { detail: null, workstream: null, owners: [], mine: false, critical: false, blocked: false, overdue: false, due: null, count: 1, move: null } satisfies Partial<BoardCard>;
+
+export async function getBoard(userId: string, acquisitionId: string, today: Date) {
+  const { acquisition, role, levels } = await requireAcquisitionAccessWithLevels(userId, acquisitionId);
+  const paused = pausedLabel(acquisition.stage);
+  const canMove = EDITOR_ROLES.includes(role) && !paused;
+  // Nothing is late while a deal is paused or closed.
+  const late = (due: Date | null) => !paused && isPast(due, today);
+  const completion = acquisition.expectedCompletion;
+  const dateOf = (day: number) => (completion ? dayToDate(completion, day) : null);
+
+  const [activities, readiness, questions, reviews, approvals, gates] = await Promise.all([
+    db.activity.findMany({ where: { acquisitionId, removed: false } }),
+    db.readinessItem.findMany({ where: { acquisitionId } }),
+    db.ddQuestion.findMany({ where: { acquisitionId }, select: { workstream: true, status: true, priority: true, dueDate: true, owner: { select: { id: true, name: true } } } }),
+    db.reviewRequest.findMany({ where: { acquisitionId }, include: { assignee: { select: { name: true } } } }),
+    approvalCards(acquisitionId, role, levels),
+    getGates(userId, acquisitionId),
+  ]);
+  const cards: BoardCard[] = [];
+
+  for (const a of activities) {
+    const due = dateOf(endDay(a));
+    const column = activityColumn(a.progress);
+    cards.push({
+      ...base,
+      key: `activity-${a.id}`,
+      kind: "activity",
+      title: a.title,
+      detail: a.progress === "BLOCKED" ? `${a.ref} · Blocked: ${a.progressNote}` : a.ref,
+      column,
+      workstream: a.workstream,
+      owners: a.ownerRole ? [a.ownerRole] : [],
+      critical: a.priority === "CRITICAL",
+      blocked: a.progress === "BLOCKED",
+      overdue: column !== "DONE" && late(due),
+      due,
+      href: recordHref(acquisitionId, "activity", a.id),
+      move: canMove ? { type: "activity", id: a.id, current: a.progress } : null,
+    });
+  }
+
+  for (const r of readiness) {
+    const due = dateOf(r.dueDay);
+    const column = readinessColumn(r.status, isResolved(r));
+    cards.push({
+      ...base,
+      key: `readiness-${r.id}`,
+      kind: "readiness",
+      title: r.title,
+      detail: r.status === "BLOCKED" && r.statusReason ? `Blocked: ${r.statusReason}` : r.category,
+      column,
+      owners: r.ownerRole ? [r.ownerRole] : [],
+      critical: r.critical,
+      blocked: r.status === "BLOCKED",
+      overdue: column !== "DONE" && late(due),
+      due,
+      href: `/acquisitions/${acquisitionId}/integration?tab=day-1`,
+      move: canMove ? { type: "readiness", id: r.id, current: r.status } : null,
+    });
+  }
+
+  // Up to 88 questions would bury everything else, so each workstream's questions share one card.
+  for (const workstream of new Set(questions.map((q) => q.workstream))) {
+    const own = questions.filter((q) => q.workstream === workstream);
+    const open = own.filter((q) => q.status === "OPEN" || q.status === "ANSWERED");
+    const s = questionsSummary(own);
+    const column = questionsColumn(own.map((q) => q.status));
+    cards.push({
+      ...base,
+      key: `dd-${workstream}`,
+      kind: "dd",
+      title: `${workstreamName(workstream)} questions`,
+      detail: [`${s.closed} of ${s.total} closed`, ...(s.waiting ? [`${s.waiting} to accept`] : []), ...(s.criticalOpen ? [`${s.criticalOpen} critical open`] : [])].join(" · "),
+      column,
+      workstream,
+      owners: [...new Set(open.flatMap((q) => (q.owner ? [q.owner.name] : [])))].sort(),
+      mine: open.some((q) => q.owner?.id === userId) || (s.waiting > 0 && EDITOR_ROLES.includes(role)),
+      critical: s.criticalOpen > 0,
+      overdue: late(s.due),
+      due: s.due,
+      href: `/acquisitions/${acquisitionId}/analysis?tab=dd`,
+      count: column === "NEEDS_APPROVAL" ? s.waiting : 1,
+    });
+  }
+
+  const reviewCards = await Promise.all(
+    reviews.map(async (r): Promise<BoardCard | null> => {
+      const type = recordTypeOfEntity(r.entityType);
+      const record = type && (await findRecord(acquisitionId, type, r.entityId, levels));
+      if (!record) return null;
+      const column = reviewColumn(r.status);
+      return {
+        ...base,
+        key: `review-${r.id}`,
+        kind: "review",
+        title: `Review: ${record.title}`,
+        column,
+        owners: [r.assignee.name],
+        mine: r.assigneeId === userId,
+        overdue: column !== "DONE" && late(r.dueOn),
+        due: r.dueOn,
+        href: recordHref(acquisitionId, record.type, r.entityId),
+      };
+    }),
+  );
+  cards.push(...reviewCards.filter((c) => c !== null), ...approvals);
+
+  if (gates.readyForApproval && !gates.approved) {
+    cards.push({
+      ...base,
+      key: "approve-plan",
+      kind: "approval",
+      title: "Approve the 100-day plan",
+      detail: "Every other gate has passed",
+      column: "NEEDS_APPROVAL",
+      owners: [PD_LABEL],
+      mine: PD_ONLY.includes(role),
+      href: `/acquisitions/${acquisitionId}/integration?tab=approval`,
+    });
+  }
+
+  return {
+    role,
+    paused,
+    cards,
+    summary: {
+      ...summariseCards(cards),
+      daysToCompletion: completion ? daysUntil(completion, today) : null,
+      completion,
+      gatesPassed: gates.gates.filter((g) => g.passed).length,
+      gatesTotal: gates.gates.length,
+      /** Decisions this person can make. An abandoned or archived deal asks nothing more of anyone (as in My actions). */
+      decisions: acquisition.stage === "ABANDONED" || acquisition.stage === "ARCHIVED" ? [] : cards.filter((c) => c.column === "NEEDS_APPROVAL" && c.mine),
+    },
+  };
+}
+
+export type Board = Awaited<ReturnType<typeof getBoard>>;
+
+/** One card per type of proposal waiting for a person, linking to the page where the evidence is reviewed. */
+async function approvalCards(acquisitionId: string, role: AcquisitionRole, levels: Parameters<typeof citationsVisibleTo>[0]): Promise<BoardCard[]> {
+  const waiting = { acquisitionId, status: "PROPOSED" as const };
+  const controlled = controlledRecordsVisibleTo(levels);
+  const [facts, thesis, findings, risks, maturity, obligations, items, dates, mandate, tom, opportunities, withoutEffort, envelope, problems] = await Promise.all([
+    db.fact.count({ where: { ...waiting, ...evidenceVisibleTo(levels) } }),
+    db.thesisItem.count({ where: { ...waiting, ...citationsVisibleTo(levels) } }),
+    db.finding.count({ where: { ...waiting, ...controlled } }),
+    db.risk.count({ where: { ...waiting, ...controlled } }),
+    db.maturityAssessment.count({ where: { ...waiting, ...controlled } }),
+    db.obligation.count({ where: { ...waiting, ...controlled } }),
+    db.financialItem.count({ where: { ...waiting, ...controlled } }),
+    db.planDateChange.count({ where: waiting }),
+    db.mandateItem.count({ where: waiting }),
+    db.tomDecision.count({ where: waiting }),
+    db.opportunity.count({ where: { ...waiting, ...citationsVisibleTo(levels) } }),
+    db.activity.count({ where: { acquisitionId, removed: false, effortDays: null } }),
+    envelopeApprovalStatus(acquisitionId),
+    envelopeProblems(acquisitionId),
+  ]);
+  const page = `/acquisitions/${acquisitionId}`;
+  // Asked for only when it can sensibly be approved: every activity has an effort estimate (gate 6) and nothing blocks it.
+  const envelopeReady = withoutEffort === 0 && problems.length === 0 && !envelope?.current;
+  // [key, how many, singular, plural, who decides, where]
+  const rows: [string, number, string, string, "EDITORS" | "PD", string][] = [
+    ["facts", facts, "fact", "facts", "EDITORS", `${page}/documents`],
+    ["thesis", thesis, "thesis item", "thesis items", "EDITORS", `${page}/analysis?tab=thesis`],
+    ["findings", findings, "finding", "findings", "EDITORS", `${page}/analysis?tab=risks`],
+    ["risks", risks, "risk", "risks", "EDITORS", `${page}/analysis?tab=risks`],
+    ["maturity", maturity, "maturity rating", "maturity ratings", "EDITORS", `${page}/analysis?tab=maturity`],
+    ["obligations", obligations, "obligation", "obligations", "EDITORS", `${page}/analysis?tab=obligations`],
+    ["items", items, "adjustment or debt-like item", "adjustments or debt-like items", "EDITORS", `${page}/analysis?tab=financials`],
+    ["dates", dates, "completion date change", "completion date changes", "EDITORS", `${page}/integration?tab=plan`],
+    ["mandate", mandate, "mandate item", "mandate items", "PD", `${page}/integration?tab=mandate`],
+    ["tom", tom, "operating model decision", "operating model decisions", "PD", `${page}/integration?tab=operating-model`],
+    ["opportunities", opportunities, "growth initiative", "growth initiatives", "PD", `${page}/value-creation?tab=opportunities`],
+    ["envelope", envelopeReady ? 1 : 0, "investment envelope", "investment envelopes", "PD", `${page}/value-creation?tab=economics`],
+  ];
+  return rows
+    .filter(([, n]) => n > 0)
+    .map(([key, n, one, many, who, href]) => ({
+      ...base,
+      key: `approve-${key}`,
+      kind: "approval" as const,
+      title: `${n} ${n === 1 ? one : many} to decide`,
+      column: "NEEDS_APPROVAL" as const,
+      owners: [who === "PD" ? PD_LABEL : EDITORS_LABEL],
+      mine: (who === "PD" ? PD_ONLY : EDITOR_ROLES).includes(role),
+      count: n,
+      href,
+    }));
+}
