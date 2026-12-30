@@ -158,6 +158,14 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
     const people = { ...base, workstream: "WS04", kind: "people" as const };
     if (roles) cards.push({ ...people, key: "approve-key-roles", title: `${roles} key ${roles === 1 ? "role" : "roles"} to decide`, column: "NEEDS_APPROVAL", owners: [hr], mine: peopleWork.canEdit, count: roles, href: page });
     if (offers) cards.push({ ...people, key: "approve-retention", title: `${offers} retention ${offers === 1 ? "offer" : "offers"} to decide`, column: "NEEDS_APPROVAL", owners: [PD_LABEL], mine: peopleWork.canApproveRetention, count: offers, href: `${page}?tab=retention` });
+    const { messagesToCheck, messagesReturned, messagesToApprove, messagesForMe, messagesNeedDirector, changesToRate, changesToApprove, checkIns } = peopleWork;
+    const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+    if (messagesToCheck) cards.push({ ...people, key: "check-messages", title: `${count(messagesToCheck, "message")} for HR to check`, column: "NEEDS_APPROVAL", owners: [hr], mine: peopleWork.canEdit, count: messagesToCheck, href: `${page}?tab=messages` });
+    if (messagesReturned) cards.push({ ...people, key: "returned-messages", title: `${count(messagesReturned, "message")} sent back to change`, column: "IN_PROGRESS", owners: ["Integration Manager"], mine: peopleWork.canDescribeChange, count: messagesReturned, href: `${page}?tab=messages` });
+    if (messagesToApprove) cards.push({ ...people, key: "approve-messages", title: `${count(messagesToApprove, "message")} to approve`, column: "NEEDS_APPROVAL", owners: [messagesNeedDirector ? PD_LABEL : EDITORS_LABEL], mine: messagesForMe > 0, count: messagesToApprove, href: `${page}?tab=messages` });
+    if (changesToRate) cards.push({ ...people, key: "rate-changes", title: `${count(changesToRate, "change")} for HR to rate`, column: "NEEDS_APPROVAL", owners: [hr], mine: peopleWork.canEdit, count: changesToRate, href: `${page}?tab=changes` });
+    if (changesToApprove) cards.push({ ...people, key: "approve-changes", title: `${count(changesToApprove, "change")} to the mandate to approve`, column: "NEEDS_APPROVAL", owners: [PD_LABEL], mine: peopleWork.canApproveRetention, count: changesToApprove, href: `${page}?tab=changes` });
+    for (const c of checkIns) cards.push({ ...people, key: `check-in-${c.day}`, title: `Day ${c.day} staff check-in`, column: "TODO", owners: [hr], mine: peopleWork.canEdit, overdue: late(c.due), due: c.due, href: `${page}?tab=check-ins` });
     if (checks.length) {
       const open = checks.filter((c) => !c.answer);
       const due = open.length ? dateOf(Math.min(...open.map((c) => c.dueDay))) : null;

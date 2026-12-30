@@ -24,6 +24,11 @@ const OTHER_DECISIONS = new Set([
   "key_role.updated",
   "employment_check.answer_recorded",
   "employment_check.reopened",
+  "message.checked",
+  "message.returned",
+  "message.shared",
+  "message.sharing_stopped",
+  "change.rated",
 ]);
 
 /** Which kind of decision an audit action is, or null for routine activity (uploads, sign-ins, proposals). */
@@ -80,7 +85,7 @@ const DECISION_FILTER = {
 };
 
 /** Records that live on the People page. Their decisions are left out for anyone who can't open it (D-34). */
-const PEOPLE_ENTITIES = ["KeyRole", "RetentionPackage", "EmploymentCheck"];
+const PEOPLE_ENTITIES = ["KeyRole", "RetentionPackage", "EmploymentCheck", "CommsMessage", "ChangeImpact", "StaffCheckIn"];
 
 export type DecisionRow = { id: string; at: Date; kind: DecisionKind; action: string; label: string; detail: string; who: string; whoId: string; entityType: string; entityId: string };
 

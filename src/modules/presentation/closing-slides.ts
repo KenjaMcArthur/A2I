@@ -1,5 +1,7 @@
 import specsJson from "../../../library/slides/executive-deck.v6.json";
 import { workstreamName } from "@/modules/assessment/library";
+import { AUDIENCES } from "@/modules/people/change-plan";
+import type { PeopleForDeck } from "@/modules/people/queries";
 import { DRAFT, type SlideContent, type TableRow } from "./deck-data";
 
 /**
@@ -84,6 +86,8 @@ export type ClosingSlideInputs = {
   planApproval: Approval;
   envelopeApproval: Approval;
   handoverAck: Approval;
+  /** Approved People records, or null when this person can't open the People page. */
+  people: PeopleForDeck | null;
 };
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", {
@@ -207,22 +211,62 @@ function valueProtectionSlide(i: ClosingSlideInputs): SlideContent {
   };
 }
 
-/** Slide 15: approved findings and risks for HR and leadership (decision D-21). */
+/**
+ * Slide 15: approved findings and risks for HR and leadership (decision D-21), plus approved key-role gaps and the
+ * approved communication plan (D-34) for people who can open the People page.
+ */
 function leadershipSlide(i: ClosingSlideInputs): SlideContent {
   const s = spec(15);
-  const { findings, risks, pending } = inWorkstreams(i, s.workstreams!);
-  const rows: TableRow[] = [
-    ...risks.map(riskRow),
-    ...findings.map((f) => ({
+  const { findings, risks, pending: assessmentPending } = inWorkstreams(
+    i,
+    s.workstreams!,
+  );
+  const gaps = i.people?.gaps ?? [];
+  const messages = i.people?.messages ?? [];
+  const pending = assessmentPending || (i.people?.pending ?? false);
+  const groups: TableRow[][] = [
+    gaps.map((g) => ({
+      cells: [
+        g.critical ? "Critical gap" : "Gap",
+        workstreamName(g.workstream),
+        g.title,
+        g.gaps.join(" "),
+      ],
+      approved: true,
+      tone: g.critical ? ("critical" as const) : ("warning" as const),
+    })),
+    risks.map(riskRow),
+    messages.map((m) => ({
+      cells: [
+        "Message",
+        AUDIENCES[m.audience],
+        m.title,
+        `${m.date ? dateFmt.format(m.date) : dayLabel(m.day)}, from the ${m.senderRole}`,
+      ],
+      approved: true,
+    })),
+    findings.map((f) => ({
       cells: ["Finding", workstreamName(f.workstream), f.title, f.detail],
       approved: true,
     })),
   ];
+  const rows = groups.flat();
+  // Give every kind of record a place before any one kind fills the slide.
+  const first = groups.flatMap((g) => g.slice(0, 2));
+  const chosen = new Set(
+    [...first, ...rows.filter((r) => !first.includes(r))].slice(0, MAX_ROWS),
+  );
   let title = s.fallbackTitle;
-  if (!pending && risks.length > 0)
+  if (!pending && gaps.length > 0)
+    title = `Leadership and people: ${plural(gaps.length, "key role")} with a gap to close, led by: ${gaps[0].title}`;
+  else if (!pending && risks.length > 0)
     title = `Leadership and people: ${plural(risks.length, "risk")} to manage, led by: ${risks[0].title}`;
   else if (!pending && findings.length > 0)
     title = `Leadership and people: ${plural(findings.length, "finding")}, no risks recorded`;
+  const more =
+    rows.length > MAX_ROWS
+      ? ` ${rows.length - MAX_ROWS} more in the notes.`
+      : "";
   return {
     number: s.number,
     key: s.key,
@@ -232,11 +276,14 @@ function leadershipSlide(i: ClosingSlideInputs): SlideContent {
     values: [],
     periods: [],
     table: {
-      columns: ["Score", "Area", "Item", "Detail or mitigation"],
-      widths: [1.3, 2.6, 3.8, 4.6],
-      rows: rows.length ? rows.slice(0, MAX_ROWS) : emptyTable(4),
-      footnote:
-        "Approved findings and risks in HR and leadership. A communication and change plan (FR-24) is not built in A2IK yet, so none is shown.",
+      columns: ["Score or type", "Area", "Item", "Detail or mitigation"],
+      widths: [1.5, 2.6, 3.7, 4.5],
+      rows: rows.length ? rows.filter((r) => chosen.has(r)) : emptyTable(4),
+      footnote: `${
+        i.people
+          ? "Approved risks, findings, key-role gaps and planned messages. Jobs are named, never people."
+          : "Approved findings and risks in HR and leadership. Key roles and the communication plan are left out, because your role can't open the People page."
+      }${more}`,
     },
     notes: [
       "All approved items:",

@@ -14,6 +14,31 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## HR and key people, part 2: communication and change plan (30 Dec 2026)
+
+**Objective.** Plan who hears what and when, see which teams face the most change, and check how staff are doing (FR-24, D-34).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Communication plan: audience, wording, sender, date, likely questions. A2IK never sends anything | Verified | integration and e2e tests |
+| No message is approved without HR's check and a different approver; an edit takes both back | Verified | unit, integration and e2e tests |
+| Warning when customers or suppliers would hear before employees | Verified | unit and e2e tests |
+| Moving the completion date moves every message date | Verified | integration test |
+| Change list: teams, start, effect on people, support; the Portfolio Director approves changes to the mandate | Verified | integration and e2e tests |
+| Warning when a team faces several changes in one month | Verified | unit and e2e tests |
+| Staff check-ins at Day 30, 60 and 100 as company-wide totals, with the change since the last one | Verified | unit, integration and e2e tests |
+| Slide 15 shows approved key-role gaps and messages, for people who can open the People page | Verified | unit, integration and e2e tests |
+| Acquired leadership reads only shared messages, after completion and release | Verified | integration and e2e tests |
+
+**Database.** One migration adds the tables `CommsMessage`, `ChangeImpact` and `StaffCheckIn`.
+
+**Tests performed** (30 Dec 2026, development container): 517 unit, integration and security tests, 21 end-to-end tests, lint
+and type check all pass. Also on Kenja's PC the same day, in one complete run with no re-runs: 517 and 21.
+
+**Known limitations.** Messages have a day, not a time, so on the same day A2IK can only remind you that employees should hear first.
+People write the messages; A2IK doesn't draft them. A "month" is a calendar month, or a 30-day block until there is a completion
+date. Someone who can't open the People page gets a deck marked "Not an approved version" even when the full deck is approved.
+
 ## HR and key people, part 1: key roles, retention and employment checks (30 Dec 2026)
 
 **Objective.** Let the HR lead and Integration Manager see which roles the deal depends on, who could stand in, and what a UK employment lawyer must answer (D-34).
@@ -31,7 +56,9 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 **Tests performed** (30 Dec 2026, development container): 485 unit, integration and security tests, 19 end-to-end tests, lint
 and type check all pass, together with the safe storage work. Deleting a document now also removes key roles that rest on it alone. Also on Kenja's PC the
-same day: 485 and 19, all passed. After joining it with safe storage part 2: 499 and 20 in the development container.
+same day, joined with safe storage part 2: 499 passed, and 19 of 20 browser tests. The People browser test failed there twice,
+because it reloaded a page before a save had finished. After a fix to the test (no app code changed) it passed three times in a
+row on the PC, and then one complete run passed there with no re-runs: 499 and 20.
 
 **Known limitations.** Real AI accuracy is unmeasured. The employment questions are prompts for a lawyer, not legal advice, and the
 rules change during 2027, so the links need checking again. UK deals already in A2IK now need these questions answered before their

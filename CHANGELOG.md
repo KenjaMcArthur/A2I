@@ -1,5 +1,14 @@
 # Changelog
 
+## HR and key people, part 2 (30 Dec 2026)
+
+- **Communication plan:** draft who hears what, from whom and when. HR checks each message and a different person approves it. A2IK never sends anything.
+- **Warnings:** if customers or suppliers would hear before employees, or a team faces several changes in one month.
+- **Changes:** list what changes for which teams. HR rates how hard it is; the Portfolio Director approves changes to the mandate.
+- **Staff check-ins:** type in company-wide totals at Day 30, 60 and 100 and see the trend. Single answers are never stored.
+- **Slide 15:** shows approved key-role gaps and messages, by job and never by name.
+- **Acquired leadership:** once released, they see the messages you share with them.
+
 ## HR and key people, part 1 (30 Dec 2026)
 
 - **HR lead:** a new team role (demo user Nadia Clarke) with a People page that only the HR lead, Integration Manager and Portfolio Director can open.

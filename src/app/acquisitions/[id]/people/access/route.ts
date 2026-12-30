@@ -1,6 +1,5 @@
-import { AccessDeniedError } from "@/security/access";
+import { AccessDeniedError, PEOPLE_ROLES, requireAcquisitionAccess } from "@/security/access";
 import { getCurrentUserOrNull } from "@/security/session";
-import { requirePeopleAccess } from "@/modules/people/access";
 
 /** May the signed-in person open this deal's People page? The menu asks, so the link is hidden from everyone else. */
 export async function GET(_request: Request, { params }: RouteContext<"/acquisitions/[id]/people/access">) {
@@ -9,7 +8,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/acquisit
   let allowed = false;
   if (user) {
     try {
-      await requirePeopleAccess(user.id, id);
+      // Acquired leadership gets the link too, once released: they see only messages shared with them.
+      await requireAcquisitionAccess(user.id, id, [...PEOPLE_ROLES, "ACQUIRED_LEADERSHIP"]);
       allowed = true;
     } catch (e) {
       if (!(e instanceof AccessDeniedError)) throw e;

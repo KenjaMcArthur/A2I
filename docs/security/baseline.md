@@ -27,7 +27,7 @@ Scope: a local proof of concept holding synthetic data only. Status per rule as 
 | 20 | Backups are encrypted, never contain the key, and count only after a restore test; a damaged backup or wrong key is refused | Verified (tests) |
 | 21 | A deletion block, checked inside the deletion itself, stops a deal and its documents from being deleted | Verified (tests) |
 | 22 | The app listens on `localhost` only, so other devices on the network can't reach it | Implemented (checked by hand) |
-| 23 | People records (key roles, retention, employment checks) open only to the HR lead, Integration Manager and Portfolio Director; hidden from cards, counts, the decision register and Ask A2IK for everyone else; no individual pay is stored | Verified (tests) |
+| 23 | People records (key roles, retention, employment checks, messages, changes and staff check-in totals) open only to the HR lead, Integration Manager and Portfolio Director; hidden from cards, counts, the decision register, Ask A2IK and slide 15 for everyone else; acquired leadership reads only messages shared with them after release; no individual pay is stored | Verified (tests) |
 
 **Known gaps:** no password reset, no user management screen, no multi-factor sign-in; demo users share one
 local password from `.env`. ExcelJS dependency advisories are accepted for local use (see decisions).

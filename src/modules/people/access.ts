@@ -23,6 +23,8 @@ export async function requirePeopleAccess(userId: string, acquisitionId: string)
     ...membership,
     hasHrLead: hrLeads > 0,
     canEdit: membership.role === "HR_LEAD" || (membership.role === "INTEGRATION_MANAGER" && hrLeads === 0),
+    /** Drafts messages, describes changes and answers check-ins. */
+    canDescribeChange: membership.role === "INTEGRATION_MANAGER",
     canApproveRetention: membership.role === "PORTFOLIO_DIRECTOR",
   };
 }

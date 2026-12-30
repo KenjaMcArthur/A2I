@@ -16,6 +16,11 @@ export function roleGaps(r: RoleForGaps): string[] {
   return gaps;
 }
 
+/** The same gaps for slide 15, without saying that the holder may leave. */
+export function slideGaps(r: RoleForGaps): string[] {
+  return roleGaps(r).map((g) => (g.startsWith("The holder expects") ? "The handover needs more time than there is." : g));
+}
+
 /** The timing a person needs to know even when there is no gap yet. */
 export function handoverNote(r: RoleForGaps): string | null {
   if (r.leavesAfterMonths === null) return null;
