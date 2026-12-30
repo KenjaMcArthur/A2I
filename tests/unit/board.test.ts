@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { activityColumn, daysUntil, filterCards, isPast, questionsColumn, questionsSummary, readinessColumn, reviewColumn, sortCards, summariseCards, type BoardCard } from "@/modules/board/columns";
+import { activityColumn, daysUntil, filterCards, isPast, questionsColumn, questionsSummary, readinessColumn, reviewColumn, sortCards, summariseCards, type BoardCard, dealHeadline, groupOf } from "@/modules/board/columns";
 import { mayMove } from "@/modules/planning/owners";
 
 const card = (over: Partial<BoardCard>): BoardCard => ({
   key: "k", kind: "activity", title: "Card", detail: null, column: "TODO", workstream: null, owners: [], mine: false,
-  critical: false, blocked: false, overdue: false, due: null, href: "/", count: 1, move: null, assign: null, ...over,
+  critical: false, blocked: false, overdue: false, due: null, day: null, href: "/", count: 1, move: null, assign: null, ...over,
 });
 
 describe("which column a card belongs in", () => {
@@ -94,5 +94,29 @@ describe("filters, order and counts", () => {
       { workstream: "WS01", todo: 1, inProgress: 1, needsApproval: 0, done: 0, troubled: 1 },
       { workstream: "WS02", todo: 1, inProgress: 0, needsApproval: 0, done: 1, troubled: 1 },
     ]);
+  });
+});
+
+describe("the board's groups", () => {
+  it("puts work in the first group that fits", () => {
+    expect(groupOf(card({ day: -5 }))).toBe("UP_TO_DAY_1");
+    expect(groupOf(card({ day: 0 }))).toBe("UP_TO_DAY_1"); // the completion day is Day 1
+    expect(groupOf(card({ day: 1 }))).toBe("DAYS_1_TO_30");
+    expect(groupOf(card({ day: 30 }))).toBe("DAYS_1_TO_30");
+    expect(groupOf(card({ day: 31 }))).toBe("AFTER_DAY_30");
+    expect(groupOf(card({ kind: "review" }))).toBe("NO_DATE");
+    expect(groupOf(card({ kind: "dd" }))).toBe("UP_TO_DAY_1");
+    expect(groupOf(card({ day: -5, column: "DONE" }))).toBe("DONE");
+    expect(groupOf(card({ day: 50, column: "NEEDS_APPROVAL" }))).toBe("DECISIONS");
+  });
+
+  it("writes the summary's headline from the counts", () => {
+    const facts = { codeName: "Project Brij", paused: null, daysToCompletion: 42, troubled: 2, decisions: 1 };
+    expect(dealHeadline(facts)).toEqual({ headline: "Project Brij is 42 days from Day 1, with 2 pieces of work overdue or blocked", next: "One decision is waiting for you." });
+    expect(dealHeadline({ ...facts, daysToCompletion: 1, troubled: 0, decisions: 0 })).toEqual({ headline: "Project Brij is 1 day from Day 1, with nothing overdue or blocked", next: "No decision is waiting for you." });
+    expect(dealHeadline({ ...facts, daysToCompletion: 0 }).headline).toContain("is on Day 1 today");
+    expect(dealHeadline({ ...facts, daysToCompletion: -9 }).headline).toContain("is on Day 10");
+    expect(dealHeadline({ ...facts, daysToCompletion: null }).headline).toContain("has no completion date yet");
+    expect(dealHeadline({ ...facts, paused: "on hold" }).headline).toBe("Project Brij is on hold");
   });
 });

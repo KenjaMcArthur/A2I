@@ -31,7 +31,7 @@ import {
 const PD_ONLY: AcquisitionRole[] = ["PORTFOLIO_DIRECTOR"];
 const PD_LABEL = "Portfolio Director";
 const EDITORS_LABEL = "Integration Manager or Portfolio Director";
-const base = { detail: null, workstream: null, owners: [], mine: false, critical: false, blocked: false, overdue: false, due: null, count: 1, move: null, assign: null } satisfies Partial<BoardCard>;
+const base = { detail: null, workstream: null, owners: [], mine: false, critical: false, blocked: false, overdue: false, due: null, day: null, count: 1, move: null, assign: null } satisfies Partial<BoardCard>;
 
 /** The named person first, then the job role, without saying the same thing twice. */
 function ownerNames(r: { owner: { name: string } | null; ownerRole: string | null }): string[] {
@@ -46,6 +46,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
   // Nothing is late while a deal is paused or closed.
   const late = (due: Date | null) => !paused && isPast(due, today);
   const completion = acquisition.expectedCompletion;
+  const dayOf = (date: Date | null) => (date && completion ? daysUntil(date, completion) : null);
   const dateOf = (day: number) => (completion ? dayToDate(completion, day) : null);
 
   const [activities, readiness, questions, reviews, approvals, gates, people, peopleWork, caseWork] = await Promise.all([
@@ -62,7 +63,8 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
   const cards: BoardCard[] = [];
 
   for (const a of activities) {
-    const due = dateOf(endDay(a));
+    const day = endDay(a);
+    const due = dateOf(day);
     const column = activityColumn(a.progress);
     cards.push({
       ...base,
@@ -78,6 +80,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
       blocked: a.progress === "BLOCKED",
       overdue: column !== "DONE" && late(due),
       due,
+      day,
       href: recordHref(acquisitionId, "activity", a.id),
       move: canMove(a.ownerId) ? { type: "activity", id: a.id, current: a.progress } : null,
       assign: canAssign ? { type: "activity", id: a.id, ownerId: a.ownerId } : null,
@@ -100,6 +103,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
       blocked: r.status === "BLOCKED",
       overdue: column !== "DONE" && late(due),
       due,
+      day: r.dueDay,
       href: `/acquisitions/${acquisitionId}/integration?tab=day-1`,
       move: canMove(r.ownerId) ? { type: "readiness", id: r.id, current: r.status } : null,
       assign: canAssign ? { type: "readiness", id: r.id, ownerId: r.ownerId } : null,
@@ -125,6 +129,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
       critical: s.criticalOpen > 0,
       overdue: late(s.due),
       due: s.due,
+      day: dayOf(s.due),
       href: `/acquisitions/${acquisitionId}/analysis?tab=dd`,
       count: column === "NEEDS_APPROVAL" ? s.waiting : 1,
     });
@@ -146,6 +151,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
         mine: r.assigneeId === userId,
         overdue: column !== "DONE" && late(r.dueOn),
         due: r.dueOn,
+        day: dayOf(r.dueOn),
         href: recordHref(acquisitionId, record.type, r.entityId),
       };
     }),
@@ -167,10 +173,11 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
     if (messagesToApprove) cards.push({ ...people, key: "approve-messages", title: `${count(messagesToApprove, "message")} to approve`, column: "NEEDS_APPROVAL", owners: [messagesNeedDirector ? PD_LABEL : EDITORS_LABEL], mine: messagesForMe > 0, count: messagesToApprove, href: `${page}?tab=messages` });
     if (changesToRate) cards.push({ ...people, key: "rate-changes", title: `${count(changesToRate, "change")} for HR to rate`, column: "NEEDS_APPROVAL", owners: [hr], mine: peopleWork.canEdit, count: changesToRate, href: `${page}?tab=changes` });
     if (changesToApprove) cards.push({ ...people, key: "approve-changes", title: `${count(changesToApprove, "change")} to the mandate to approve`, column: "NEEDS_APPROVAL", owners: [PD_LABEL], mine: peopleWork.canApproveRetention, count: changesToApprove, href: `${page}?tab=changes` });
-    for (const c of checkIns) cards.push({ ...people, key: `check-in-${c.day}`, title: `Day ${c.day} staff check-in`, column: "TODO", owners: [hr], mine: peopleWork.canEdit, overdue: late(c.due), due: c.due, href: `${page}?tab=check-ins` });
+    for (const c of checkIns) cards.push({ ...people, key: `check-in-${c.day}`, title: `Day ${c.day} staff check-in`, column: "TODO", owners: [hr], mine: peopleWork.canEdit, overdue: late(c.due), due: c.due, day: c.day, href: `${page}?tab=check-ins` });
     if (checks.length) {
       const open = checks.filter((c) => !c.answer);
-      const due = open.length ? dateOf(Math.min(...open.map((c) => c.dueDay))) : null;
+      const day = open.length ? Math.min(...open.map((c) => c.dueDay)) : null;
+      const due = day === null ? null : dateOf(day);
       cards.push({
         ...people,
         key: "employment-checks",
@@ -182,6 +189,7 @@ export async function getBoard(userId: string, acquisitionId: string, today: Dat
         critical: open.length > 0,
         overdue: late(due),
         due,
+        day,
         href: `${page}?tab=checks`,
       });
     }

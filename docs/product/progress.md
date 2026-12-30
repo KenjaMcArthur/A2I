@@ -31,13 +31,28 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 
 **Database.** One migration adds `CaseDraft`, `CaseVersion`, `CaseItem`, `CaseCheck` and `DriftDecision`.
 
-**Tests performed** (30 Dec 2026, development container): 573 unit, integration and security tests, 22 end-to-end tests, lint and
-type check all pass, together with the new look. In an earlier full browser run the milestone 0 test failed, because it expects an
+**Tests performed** (30 Dec 2026, development container): 575 unit, integration and security tests, 22 end-to-end tests, lint and
+type check all pass, together with parts 1 and 2 of the new look. In an earlier full browser run the milestone 0 test failed, because it expects an
 empty portfolio and the new test ran before it. The new test was renamed so it runs later (no app code changed).
 
 **Known limitations.** A person types the numbers: A2IK doesn't read them out of the thesis. The mandate check finds only numbers in the
 same unit, about the same subject. Gate 8 passes with a note while some assumptions are unchecked. Answering "accept" for an objective
 with no activity doesn't satisfy gate 3, which still needs an activity. Reviews after Day 1 come in part 2.
+
+## New look, part 2: the main screens (30 Dec 2026)
+
+**Objective.** Make the deal board and summary read at a glance, like the approved mock-up (D-35).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Board rows grouped by due date, with solid status blocks, one status bar, and Move and Assign on each row | Verified | unit and e2e tests |
+| Summary headline written by code from the board's own counts | Verified | unit and e2e tests |
+| Long explanations behind "How this works"; safety rules stay visible | Implemented | checked by eye |
+
+**Tests performed** (30 Dec 2026, development container): 541 unit, integration and security tests, 21 end-to-end tests, lint and
+type check all pass. The board's end-to-end test needed one correction and was then run on its own.
+
+**Known limitations.** Rows can't be dragged; use Move. The PowerPoint deck keeps its old colours until part 3.
 
 ## New look, part 1: the shared foundation (30 Dec 2026)
 
@@ -51,6 +66,7 @@ with no activity doesn't satisfy gate 3, which still needs an activity. Reviews 
 
 **Tests performed** (30 Dec 2026, development container): 539 unit, integration and security tests, 21 end-to-end tests, lint and
 type check all pass, together with the HR and key people work.
+Also on Kenja's PC the same day: 539 and 21, all passed.
 
 **Known limitations.** The colours are a first version. The deal board as grouped rows and the other main screens come in part 2.
 The PowerPoint deck keeps its old colours until a later part. Built for computer screens; small phones aren't designed for.

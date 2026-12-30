@@ -174,7 +174,7 @@ function OpportunitiesTab({ g, id, canEdit, isPd }: { g: GrowthView; id: string;
         <Card>
           <SectionTitle
             title="Propose an opportunity"
-            description="Start from a type in the starter library. Every opportunity must link to an approved thesis item or finding. A quote from a document is optional, and checked against the stored text when given."
+            description="Start from a type in the starter library." help="Every opportunity must link to an approved thesis item or finding. A quote from a document is optional, and checked against the stored text when given."
           />
           {links.length === 0 ? (
             <p className="text-sm text-ink-muted">Approve at least one thesis item or finding on Business Analysis first.</p>
@@ -321,7 +321,7 @@ function PrioritisationTab({ g, id, canEdit }: { g: GrowthView; id: string; canE
         <Card className={g.overlaps.some((o) => !o.resolved) ? "border-warning/40" : undefined}>
           <SectionTitle
             title="Overlapping benefits"
-            description="These initiatives claim the same kind of benefit from the same group, so the same money could be counted twice. Decide for each: leave its benefit out of the totals, or record why the benefits are separate."
+            description="These initiatives claim the same kind of benefit from the same group, so the same money could be counted twice." help="Decide for each: leave its benefit out of the totals, or record why the benefits are separate."
           />
           <ul className="grid gap-4">
             {g.overlaps.map((grp, n) => (
@@ -347,7 +347,7 @@ function PrioritisationTab({ g, id, canEdit }: { g: GrowthView; id: string; canE
       )}
 
       <Card>
-        <SectionTitle title="Ranking" description={`Priority score = ${g.priorityFormula}. The weights are illustrative A2IK defaults. A person can pin an initiative to a rank, with a reason.`} />
+        <SectionTitle title="Ranking" description="Highest priority score first. A person can pin an initiative to a rank, with a reason." help={`Priority score = ${g.priorityFormula}. The weights are illustrative A2IK defaults.`} />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm" aria-label="Opportunity ranking">
             <thead className="text-xs uppercase tracking-wide text-ink-muted">
@@ -554,7 +554,7 @@ function EconomicsTab({ g, id, isPd }: { g: GrowthView; id: string; isPd: boolea
       <Card>
         <SectionTitle
           title="Investment envelope"
-          description="What the integration and the approved initiatives cost and return, in one place. It covers the 100-day plan's one-off costs and each approved opportunity's base case. The Portfolio Director approves it; any later change to what it covers needs approval again."
+          description="What the integration and the approved initiatives cost and return, in one place." help="It covers the 100-day plan's one-off costs and each approved opportunity's base case. The Portfolio Director approves it; any later change to what it covers needs approval again."
         />
         {t ? (
           <dl className="grid gap-x-8 gap-y-2 text-sm md:grid-cols-2" aria-label="Envelope totals">

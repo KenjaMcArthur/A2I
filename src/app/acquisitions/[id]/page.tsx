@@ -98,7 +98,7 @@ async function SummaryTab({ a, role, userId, board }: { a: Awaited<ReturnType<ty
   const [profile, history] = await Promise.all([getProfile(userId, a.id), getStageHistory(userId, a.id)]);
   return (
     <>
-      <DealSummary board={board} acquisitionId={a.id} />
+      <DealSummary board={board} acquisitionId={a.id} codeName={a.codeName} />
       <Card>
         <div className="flex items-start justify-between gap-4">
           <SectionTitle title="Executive summary" />

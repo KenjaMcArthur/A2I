@@ -22,7 +22,7 @@ test("deal board: move a card, filter, and a Portfolio Director opens on the sum
   await page.goto(base);
   await expect(page.getByText("Nothing on the board yet")).toBeVisible();
 
-  // 2. Add an activity; it lands in To do.
+  // 2. Add an activity; it appears as a row with the status To do.
   await page.goto(`${base}/integration`);
   const add = page.locator("section").filter({ has: page.getByRole("heading", { name: "Add your own activity" }) });
   await add.getByRole("button", { name: "Add an activity" }).click();
@@ -35,28 +35,31 @@ test("deal board: move a card, filter, and a Portfolio Director opens on the sum
   await add.getByRole("button", { name: "Add activity" }).click();
   await expect(page.getByTestId("activity-A-001")).toContainText("Agree payroll cover");
   await page.goto(base);
-  const column = (name: string) => page.getByRole("region", { name, exact: true });
-  await expect(column("To do")).toContainText("Agree payroll cover");
+  const row = page.getByRole("row").filter({ hasText: "Agree payroll cover" });
+  const status = (name: string) => row.getByRole("cell", { name, exact: true });
+  await expect(page.getByRole("region", { name: "Days 1 to 30", exact: true })).toContainText("Agree payroll cover");
+  await expect(status("To do")).toBeVisible();
 
-  // 3. Blocked needs a reason; with one, the card moves to In progress.
-  await column("To do").getByLabel("Move Agree payroll cover").click();
-  await column("To do").getByLabel("Move to").selectOption("BLOCKED");
-  await column("To do").getByRole("button", { name: "Save" }).click();
-  await expect(column("To do").getByRole("alert")).toHaveText("Say what is blocking this activity.");
-  await column("To do").getByLabel("Move to").selectOption("BLOCKED");
-  await column("To do").getByLabel(/Note/).fill("Waiting for the bank");
-  await column("To do").getByRole("button", { name: "Save" }).click();
-  await expect(column("In progress")).toContainText("Blocked: Waiting for the bank");
-  await expect(column("To do")).toContainText("Nothing here.");
+  // 3. Blocked needs a reason; with one, the row says Blocked.
+  await row.getByLabel("Move Agree payroll cover").click();
+  await row.getByLabel("Move to").selectOption("BLOCKED");
+  await row.getByRole("button", { name: "Save" }).click();
+  await expect(row.getByRole("alert")).toHaveText("Say what is blocking this activity.");
+  await row.getByLabel("Move to").selectOption("BLOCKED");
+  await row.getByLabel(/Note/).fill("Waiting for the bank");
+  await row.getByRole("button", { name: "Save" }).click();
+  await expect(row).toContainText("Blocked: Waiting for the bank");
+  await expect(status("Blocked")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Work by status" })).toHaveText("Blocked 1");
 
   // 4. Filters live in the page address.
   await page.getByLabel("Owner").selectOption("HR lead");
   await page.getByLabel("Type of work").selectOption({ label: "Due diligence" });
   await page.getByRole("button", { name: "Filter" }).click();
   await expect(page).toHaveURL(/owner=HR\+lead/);
-  await expect(column("In progress")).toContainText("Nothing here.");
+  await expect(page.getByText("Nothing matches these filters.")).toBeVisible();
   await page.getByRole("link", { name: "Clear" }).click();
-  await expect(column("In progress")).toContainText("Agree payroll cover");
+  await expect(status("Blocked")).toBeVisible();
 
   // 5. The Portfolio Director joins, and opens on the summary without clicking anything.
   await page.goto(`${base}/team`);
@@ -67,11 +70,12 @@ test("deal board: move a card, filter, and a Portfolio Director opens on the sum
   await signOut();
   await signIn(page, DIRECTOR);
   await page.goto(base);
+  await expect(page.getByRole("heading", { name: "Project Board has no completion date yet, with 1 piece of work overdue or blocked" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Needs your decision" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Headline figures" })).toContainText("0 of 1");
   await expect(page.getByRole("list", { name: "Needs attention" })).toContainText("Agree payroll cover");
   await page.getByRole("row", { name: /HR/ }).getByRole("link").click();
-  await expect(column("In progress")).toContainText("Agree payroll cover");
+  await expect(status("Blocked")).toBeVisible();
 
   // 6. The Integration Manager assigns the activity to Ben, who sees it in My actions and finishes it himself.
   await signOut();
@@ -82,18 +86,20 @@ test("deal board: move a card, filter, and a Portfolio Director opens on the sum
   await page.getByRole("button", { name: "Add to team" }).click();
   await expect(page.getByText("Added Ben Okafor as Functional lead.")).toBeVisible();
   await page.goto(base);
-  await column("In progress").getByLabel("Assign Agree payroll cover").click();
-  await column("In progress").getByLabel("Person responsible").selectOption({ label: "Ben Okafor" });
-  await column("In progress").getByRole("button", { name: "Save owner" }).click();
-  await expect(column("In progress")).toContainText("Ben Okafor, HR lead");
+  await row.getByLabel("Assign Agree payroll cover").click();
+  await row.getByLabel("Person responsible").selectOption({ label: "Ben Okafor" });
+  await row.getByRole("button", { name: "Save owner" }).click();
+  await expect(row).toContainText("Ben Okafor, HR lead");
 
   await signOut();
   await signIn(page, "functional.lead@northbridge.example");
   await page.getByRole("list", { name: "My actions" }).getByRole("link", { name: /Finish 1 piece of work assigned to you/ }).click();
   await expect(page.getByLabel("Only mine")).toBeChecked();
   await expect(page.getByLabel("Assign Agree payroll cover")).toHaveCount(0);
-  await column("In progress").getByLabel("Move Agree payroll cover").click();
-  await column("In progress").getByLabel("Move to").selectOption("DONE");
-  await column("In progress").getByRole("button", { name: "Save" }).click();
-  await expect(column("Done")).toContainText("Agree payroll cover");
+  await row.getByLabel("Move Agree payroll cover").click();
+  await row.getByLabel("Move to").selectOption("DONE");
+  await row.getByRole("button", { name: "Save" }).click();
+  await expect(row).toBeHidden(); // finished work is folded away
+  await page.getByText("Show finished work").click();
+  await expect(status("Done")).toBeVisible();
 });

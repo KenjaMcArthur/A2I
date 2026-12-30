@@ -18,7 +18,7 @@ export function AdjustmentsSection({ data, id, canEdit, periods }: { data: Adjus
   return (
     <>
       <Card>
-        <SectionTitle title="Adjustments and debt-like items" description="Read from the financial due diligence report, or added by hand. Each needs an exact quote that holds its amounts, checked by code. Code works out the totals from approved items only." />
+        <SectionTitle title="Adjustments and debt-like items" description="Read from the financial due diligence report, or added by hand." help="Each needs an exact quote that holds its amounts, checked by code. Code works out the totals from approved items only." />
         {canEdit && <AdjustmentSources acquisitionId={id} documents={data.documents} periods={periods} />}
         {data.items.length === 0 && !canEdit && <p className="text-[15px] text-ink-muted">No adjustments or debt-like items you can see.</p>}
       </Card>
