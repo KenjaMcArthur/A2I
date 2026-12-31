@@ -25,6 +25,9 @@ export const distance = (a: string, b: string) => Math.hypot(...parts(a).map((c,
 /** A blend of two colours: share 0 gives a, share 1 gives b. */
 export const mix = (a: string, b: string, share: number) => toHex(parts(a).map((c, i) => c + (parts(b)[i] - c) * share));
 
+/** The middle of several colours. */
+export const average = (list: string[]) => toHex([0, 1, 2].map((i) => list.reduce((sum, c) => sum + parts(c)[i], 0) / list.length));
+
 /** PowerPoint's own "tint" and "shade": a blend with white or black, worked out in light instead of in colour numbers. */
 export function blendLight(a: string, b: string, share: number): string {
   const light = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
@@ -33,9 +36,9 @@ export function blendLight(a: string, b: string, share: number): string {
 }
 
 /** The colour itself, or moved towards the ink just far enough for a chart bar to stand out from the page. */
-export function visible(colour: string, page: string, ink: string): string {
+export function visible(colour: string, page: string, ink: string, needed = 2.5): string {
   let c = colour;
-  for (let share = 0.1; contrast(c, page) < 2.5 && share <= 1; share += 0.1) c = mix(colour, ink, share);
+  for (let share = 0.1; contrast(c, page) < needed && share <= 1; share += 0.1) c = mix(colour, ink, share);
   return c;
 }
 

@@ -318,7 +318,7 @@ function gantt(slide: SlideContent, look: Look): Shape[] {
   const rowH = Math.min(0.32, (c.h - headH) / Math.max(1, g.rows.length));
   const span = g.toDay - g.fromDay + 1;
   const x = (day: number) => left + ((Math.min(g.toDay + 1, Math.max(g.fromDay, day)) - g.fromDay) / span) * width;
-  const bar: Record<string, string> = { CRITICAL: look.colours.critical, HIGH: look.colours.warningSolid };
+  const bar: Record<string, string> = { CRITICAL: look.colours.criticalBar, HIGH: look.colours.warningSolid };
   const bottom = rowH * g.rows.length;
   const shapes: Shape[] = [];
 

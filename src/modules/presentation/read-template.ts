@@ -1,6 +1,7 @@
-import { blendLight, contrast, distance, mix, readable, withLightness } from "./colour-maths";
+import { blendLight, contrast, average, distance, mix, readable, visible, withLightness } from "./colour-maths";
 import { lookColours, SLIDE_H, SLIDE_W, statusInk, type Art, type Box, type BoxStyle, type Frame, type LookColours, type ThemeColour } from "./look";
 import { attr, child, children, PptxPackage } from "./pptx-package";
+import { pngTone } from "./png-tones";
 import { StudioError } from "./studio-error";
 import { MEDIUM_STYLE_2 } from "./table-style";
 import { READING_VERSION, type TemplateLayout, type TemplateReading } from "./template-look";
@@ -46,6 +47,12 @@ export async function readTemplate(data: Uint8Array): Promise<TemplateReading> {
   else if (!presentation.namespaceURI?.startsWith("http://schemas.openxmlformats.org/")) whyNotFull = "it was saved in PowerPoint's 'Strict' format";
   else whyNotFull = await unsafeContents(pkg);
 
+  /** How see-through the design's pictures are. Each picture is looked at once. */
+  const faint = new Map<string, Tone | null>();
+  const lookAt = async (rels: Rels) => {
+    for (const r of rels) if (r.type === "image" && /\.png$/i.test(r.target) && !faint.has(r.target) && pkg.has(r.target)) faint.set(r.target, pngTone(await pkg.bytes(r.target)));
+  };
+
   // A file can hold several designs ("masters"), each with its own fonts, colours and layouts. All of them are read.
   let first: Theme | null = null;
   const layouts: TemplateLayout[] = [];
@@ -61,12 +68,14 @@ export async function readTemplate(data: Uint8Array): Promise<TemplateReading> {
     const masterMap = child(master, "clrMap");
     first ??= readTheme(themeXml, masterMap);
     if (whyNotFull) break; // the colours and fonts are all that is needed
+    await lookAt(masterRels);
     for (const rel of masterRels.filter((r) => r.type === "slideLayout" && pkg.has(r.target))) {
       const layout = (await pkg.xml(rel.target)).documentElement;
       // A layout may swap light and dark for itself.
       const theme = readTheme(themeXml, child(layout, "clrMapOvr", "overrideClrMapping") ?? masterMap);
-      const reader = { theme, scale, pictureNumber };
       const rels = await pkg.rels(rel.target);
+      await lookAt(rels);
+      const reader = { theme, scale, pictureNumber, faint };
       const behind = background(layout, rels, reader) ?? background(master, masterRels, reader) ?? { colours: [theme.colour("bg1")], picture: null, approximate: false };
       const base = pageColour(behind, theme);
       const own = drawnBehind(layout, rels, reader, base.page);
@@ -200,7 +209,7 @@ function boxOf(xfrm: Element | null, scale: number): Box | null {
   return [x, y, w, h].every(Number.isFinite) && (w > 0 || h > 0) ? { x, y, w, h } : null;
 }
 
-type Reader = { theme: Theme; scale: number; pictureNumber: (part: string) => number | null };
+type Reader = { theme: Theme; scale: number; pictureNumber: (part: string) => number | null; faint: Map<string, Tone | null> };
 type Rels = Awaited<ReturnType<PptxPackage["rels"]>>;
 const pictureOf = (fill: Element | null, rels: Rels, r: Reader) => {
   const id = attr(child(fill, "blip"), "r:embed");
@@ -225,7 +234,7 @@ function background(part: Element, rels: Rels, r: Reader): Background | null {
 
 /**
  * The colour the words are checked against. When a background shades from one colour to another and the template's
- * text can be read on all of it, that is its hardest part, and no plain block is needed. Otherwise the words are
+ * text can be read on all of it, that is its middle colour, and no plain block is needed. Otherwise the words are
  * `busy`, and the plain block takes the background's own easiest colour, so it blends in.
  */
 function pageColour({ colours, picture }: Background, theme: Theme): { page: string; busy: boolean } {
@@ -234,7 +243,7 @@ function pageColour({ colours, picture }: Background, theme: Theme): { page: str
   if (!colours) return { page: plain, busy: true };
   if (colours.length === 1) return { page: colours[0], busy: picture !== null };
   const [hardest, easiest] = [colours.reduce((x, y) => (contrast(y, ink) < contrast(x, ink) ? y : x)), colours.reduce((x, y) => (contrast(y, ink) > contrast(x, ink) ? y : x))];
-  if (contrast(hardest, ink) >= 4.5) return { page: hardest, busy: false };
+  if (contrast(hardest, ink) >= 4.5) return { page: average(colours), busy: false };
   return { page: contrast(easiest, ink) >= 4.5 ? easiest : plain, busy: true };
 }
 
@@ -257,6 +266,9 @@ function drawnBehind(part: Element, rels: Rels, r: Reader, page: string): { art:
     if (seen) boxes.push(seen);
     const turned = Boolean(num(child(shape, "xfrm"), "rot"));
     if (node.localName === "pic") {
+      const file = rels.find((x) => x.id === attr(child(node, "blipFill", "blip"), "r:embed"))?.target;
+      const tone = file ? r.faint.get(file) : null;
+      if (seen && tone) seen.tones = [tone];
       const picture = pictureOf(child(node, "blipFill"), rels, r);
       const cropped = children(child(node, "blipFill", "srcRect")).length > 0 || Boolean(child(node, "blipFill", "srcRect")?.attributes.length);
       if (box && picture !== null && !turned && !cropped) art.push({ kind: "picture", box, picture });
@@ -340,6 +352,7 @@ function behindWords(frame: Frame, drawn: Drawn[], base: { page: string; busy: b
   return { page, clutter, panel: { x: area.x - 0.12, y: area.y - 0.06, w: area.w + 0.24, h: area.h + 0.1 } };
 }
 
+const BAR = 1.5; // how far a chart colour must stand out; low, because the template's designer chose these colours
 const THEME_NAMES = ["tx1", "bg1", "accent1", "accent2", "tx2", "bg2"]; // the first wins when two are the same colour
 /** PowerPoint's own "lighter" and "darker" steps: multiply the lightness, then add to it. */
 const STEPS: [number, number][] = [[1, 0], [0.5, 0], [0.65, 0], [0.75, 0], [0.85, 0], [0.95, 0], [0.9, 0.1], [0.75, 0.25], [0.65, 0.35], [0.6, 0.4], [0.5, 0.5], [0.4, 0.6], [0.2, 0.8], [0.15, 0.85], [0.05, 0.95]];
@@ -351,11 +364,11 @@ const STEPS: [number, number][] = [[1, 0], [0.5, 0], [0.65, 0], [0.75, 0], [0.85
  */
 function linked(c: LookColours, theme: Theme): { colours: LookColours; links: Record<string, ThemeColour> } {
   const steps = THEME_NAMES.flatMap((name) => STEPS.map(([mod, off]) => ({ hex: withLightness(theme.colour(name), mod, off), link: off || mod !== 1 ? { name, mod, off } : { name } })));
-  const fixed = new Set([c.good, c.warning, c.critical, c.info, c.warningSolid, c.warningInk]);
+  const fixed = new Set([c.good, c.warning, c.critical, c.criticalBar, c.info, c.warningSolid, c.warningInk]);
   const links: Record<string, ThemeColour> = {};
-  /** The nearest step no further away than `reach`. Reach 0 means only the very same colour. */
-  const follow = (hex: string, reach = 0, fine: (step: string) => boolean = () => true): string => {
-    const near = steps.filter((s) => !fixed.has(s.hex) && distance(s.hex, hex) <= reach && fine(s.hex)).sort((a, b) => distance(a.hex, hex) - distance(b.hex, hex))[0];
+  /** The nearest step no further away than `reach`. Reach 0 means only the very same colour. `only` keeps to one theme colour. */
+  const follow = (hex: string, reach = 0, fine: (step: string) => boolean = () => true, only?: string): string => {
+    const near = steps.filter((s) => (!only || s.link.name === only) && !fixed.has(s.hex) && distance(s.hex, hex) <= reach && fine(s.hex)).sort((a, b) => distance(a.hex, hex) - distance(b.hex, hex))[0];
     if (!near) return hex;
     links[near.hex] ??= near.link;
     return near.hex;
@@ -364,14 +377,14 @@ function linked(c: LookColours, theme: Theme): { colours: LookColours; links: Re
   const ink = follow(c.ink);
   const accent = follow(c.accent);
   const accent2 = follow(c.accent2);
-  const seen = (s: string) => contrast(s, page) >= 2.5;
+  const seen = (s: string) => contrast(s, page) >= BAR;
   const surface = follow(c.surface, 40, (s) => contrast(ink, s) >= 7 || contrast(ink, s) >= contrast(ink, c.surface));
   return {
     links,
     colours: {
       ...c, page, ink, accent, accent2, surface,
       tint: follow(c.tint, 40, (s) => contrast(ink, s) >= 4.5),
-      bars: [follow(c.bars[0], 90, seen), follow(c.bars[1], 90, seen)],
+      bars: [follow(visible(c.accent, c.page, c.ink, BAR), 200, seen, "accent1"), follow(visible(c.accent2, c.page, c.ink, BAR), 200, seen, "accent2")],
       line: follow(c.line, 60, (s) => contrast(s, page) >= contrast(c.line, page) * 0.9),
       muted: follow(readable(surface, [c.muted, ink]), 60, (s) => contrast(s, surface) >= 4.5 && contrast(s, page) >= 4.5),
       accentInk: follow(c.accentInk, 90, (s) => contrast(s, accent) >= 4.5),

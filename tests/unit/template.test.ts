@@ -1,8 +1,10 @@
+import { crc32, deflateSync } from "node:zlib";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildPptx } from "@/modules/presentation/build-pptx";
 import { compareDecks } from "@/modules/presentation/compare-decks";
 import { blendLight, contrast } from "@/modules/presentation/colour-maths";
+import { pngTone } from "@/modules/presentation/png-tones";
 import { readPptx } from "@/modules/presentation/read-pptx";
 import { readTemplate } from "@/modules/presentation/read-template";
 import { matchLayouts, templateLook } from "@/modules/presentation/template-look";
@@ -89,6 +91,30 @@ describe("reading a template", () => {
     for (const [side, inches] of Object.entries({ x: 3, y: 3, w: 2, h: 2 })) expect(dot.box[side as "x"]).toBeCloseTo(inches, 2);
   });
 
+  it("tells a nearly see-through picture from a solid one", async () => {
+    const chunk = (name: string, data: Buffer) => Buffer.concat([u32(data.length), Buffer.from(name), data, u32(crc32(Buffer.concat([Buffer.from(name), data])))]);
+    const u32 = (n: number) => { const b = Buffer.alloc(4); b.writeUInt32BE(n >>> 0); return b; };
+    // Two by five pixels; each row is stored in another of the five ways the PNG standard allows, for the same colour.
+    const png = (alpha: number) => {
+      const p = [80, 186, 193, alpha];
+      const minus = (a: number[], b: number[]) => a.map((v, i) => (v - b[i] + 256) % 256);
+      const none = [0, 0, 0, 0];
+      const half = p.map((v) => v >> 1);
+      const rows = [[0, ...p, ...p], [1, ...p, ...none], [2, ...none, ...none], [3, ...minus(p, half), ...none], [4, ...none, ...none]];
+      return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", Buffer.concat([u32(2), u32(5), Buffer.from([8, 6, 0, 0, 0])])), chunk("IDAT", deflateSync(Buffer.from(rows.flat()))), chunk("IEND", Buffer.alloc(0))]);
+    };
+    expect(pngTone(png(26))).toEqual({ hex: "50BAC1", alpha: 26 / 255 });
+    expect(pngTone(png(26).subarray(0, 60))).toBeNull(); // damaged
+    const picture = `<p:pic><p:nvPicPr><p:cNvPr id="30" name="Glow"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId9"/></p:blipFill><p:spPr>${at(0, 3, 4.4, 4)}<a:prstGeom prst="rect"/></p:spPr></p:pic>`;
+    const panel = async (alpha: number) => {
+      const zip = await JSZip.loadAsync(await sampleTemplate({ complete: true, masterShapes: picture, masterRel: ["rId9", "image", "../media/image9.png"] }));
+      zip.file("ppt/media/image9.png", png(alpha));
+      return byName(await readTemplate(await zip.generateAsync({ type: "nodebuffer" })), "Title and Content").frame.panel;
+    };
+    expect(await panel(26)).toBeUndefined();
+    expect(await panel(255)).toBeDefined();
+  });
+
   it("stops the words above a strip across the bottom", async () => {
     const strip = `<p:sp><p:nvSpPr><p:cNvPr id="30" name="Strip"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${at(0, 6.4, 13.333, 0.8)}<a:prstGeom prst="rect"/><a:solidFill><a:schemeClr val="accent2"/></a:solidFill></p:spPr></p:sp>`;
     const { frame } = byName(await readTemplate(await sampleTemplate({ complete: true, masterShapes: strip })), "Title and Content");
@@ -103,9 +129,10 @@ describe("reading a template", () => {
     expect(byName(footer, "Title and Content").slots.footer).toBeUndefined();
   });
 
-  it("darkens a pale chart colour by one of the theme's own steps, so the chart still follows the theme", async () => {
-    const { colours, links } = byName(await changed("ppt/theme/theme1.xml", '<a:accent1><a:srgbClr val="0B5D4B"/>', '<a:accent1><a:srgbClr val="90C226"/>'), "Two Content");
-    expect(contrast(colours.bars[0], "FFFFFF")).toBeGreaterThanOrEqual(2.5);
+  it("keeps the template's own chart colours, and moves only one that would vanish to a step of the theme", async () => {
+    const { colours, links } = byName(await changed("ppt/theme/theme1.xml", '<a:accent1><a:srgbClr val="0B5D4B"/>', '<a:accent1><a:srgbClr val="F4F0C0"/>'), "Two Content");
+    expect(colours.bars[1]).toBe("E07A3F"); // paler than A2IK would choose, but the template's
+    expect(contrast(colours.bars[0], "FFFFFF")).toBeGreaterThanOrEqual(1.5);
     expect(links[colours.bars[0]]).toMatchObject({ name: "accent1" });
   });
 
@@ -192,7 +219,7 @@ describe("slides inside a template", () => {
     expect(await zip.file("ppt/tableStyles.xml")!.async("string")).toContain('styleName="Medium Style 2 - Accent 1"');
     const all = await Promise.all(Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")));
     const { layouts } = await readTemplate(await sampleTemplate({ complete: true }));
-    const meaning = new Set(layouts.flatMap(({ colours: c, table: { colours: t } }) => [c.good, c.warning, c.critical, c.info, c.warningSolid, c.warningInk, t.good, t.warning, t.critical]));
+    const meaning = new Set(layouts.flatMap(({ colours: c, table: { colours: t } }) => [c.good, c.warning, c.critical, c.criticalBar, c.info, c.warningSolid, c.warningInk, t.good, t.warning, t.critical]));
     for (const xml of [...all, table]) {
       for (const [, hex] of xml.matchAll(/srgbClr val="(\w{6})"/g)) expect(meaning, hex).toContain(hex);
       for (const [, font] of xml.matchAll(/typeface="([^"]*)"/g)) expect(font).toMatch(/^\+mn-/);

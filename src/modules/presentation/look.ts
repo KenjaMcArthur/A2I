@@ -81,6 +81,7 @@ export type LookColours = {
   warningInk: string;
   critical: string;
   info: string;
+  criticalBar: string; // the red of a roadmap bar, which must look red; words need the more readable "critical"
 };
 
 export type Look = {
@@ -108,23 +109,28 @@ export function statusColours(page: string) {
   return {
     ...statusInk(page),
     info: contrast(COLOURS.info, page) >= 3 ? COLOURS.info : "A79DFF",
+    criticalBar: readable(page, [COLOURS.critical, "FF5A6A", "FF8A9A"], 2),
     warningSolid: COLOURS["warning-solid"],
     warningInk: COLOURS["warning-ink"],
   };
 }
 
-/** Work out the quieter colours from the few a theme states, always readable on its page. */
+/**
+ * Work out the quieter colours from the few a theme states, always readable on its page. On a dark page the areas are
+ * a little lighter than the page itself, because a mix with the accent would turn grey, and thin lines need more light.
+ */
 export function lookColours(base: { page: string; ink: string; accent: string; accent2: string }): LookColours {
   const page = base.page;
   const ink = readable(page, [base.ink, "1A1A1A", "FFFFFF"]);
-  const surface = mix(page, base.accent, 0.05);
+  const dark = contrast(ink, "FFFFFF") < 2;
+  const surface = dark ? mix(page, ink, 0.07) : mix(page, base.accent, 0.05);
   return {
     page,
     ink,
     muted: readable(surface, [mix(ink, page, 0.32), ink]),
-    line: mix(page, ink, contrast(ink, "FFFFFF") < 2 ? 0.35 : 0.14), // thin lines need more light on a dark page
+    line: mix(page, ink, dark ? 0.35 : 0.14),
     surface,
-    tint: mix(page, base.accent, 0.1),
+    tint: dark ? mix(page, ink, 0.14) : mix(page, base.accent, 0.1),
     accent: base.accent,
     accentInk: readable(base.accent, ["FFFFFF", "1A1A1A"]),
     accent2: base.accent2,
