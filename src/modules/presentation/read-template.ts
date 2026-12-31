@@ -1,4 +1,4 @@
-import { blendLight, contrast, average, distance, mix, readable, visible, withLightness } from "./colour-maths";
+import { blendLight, contrast, average, colourfulness, distance, mix, readable, visible, withLightness } from "./colour-maths";
 import { lookColours, SLIDE_H, SLIDE_W, statusInk, type Art, type Box, type BoxStyle, type Frame, type LookColours, type ThemeColour } from "./look";
 import { attr, child, children, PptxPackage } from "./pptx-package";
 import { pngTone } from "./png-tones";
@@ -352,6 +352,8 @@ function behindWords(frame: Frame, drawn: Drawn[], base: { page: string; busy: b
   return { page, clutter, panel: { x: area.x - 0.12, y: area.y - 0.06, w: area.w + 0.24, h: area.h + 0.1 } };
 }
 
+/** Distance for choosing a theme step. A grey counts as further away from a colour, so a teal page keeps teal tiles. */
+const far = (step: string, hex: string) => distance(step, hex) + (colourfulness(hex) > 12 && colourfulness(step) < colourfulness(hex) / 2 ? 20 : 0);
 const BAR = 1.5; // how far a chart colour must stand out; low, because the template's designer chose these colours
 const THEME_NAMES = ["tx1", "bg1", "accent1", "accent2", "tx2", "bg2"]; // the first wins when two are the same colour
 /** PowerPoint's own "lighter" and "darker" steps: multiply the lightness, then add to it. */
@@ -368,7 +370,7 @@ function linked(c: LookColours, theme: Theme): { colours: LookColours; links: Re
   const links: Record<string, ThemeColour> = {};
   /** The nearest step no further away than `reach`. Reach 0 means only the very same colour. `only` keeps to one theme colour. */
   const follow = (hex: string, reach = 0, fine: (step: string) => boolean = () => true, only?: string): string => {
-    const near = steps.filter((s) => (!only || s.link.name === only) && !fixed.has(s.hex) && distance(s.hex, hex) <= reach && fine(s.hex)).sort((a, b) => distance(a.hex, hex) - distance(b.hex, hex))[0];
+    const near = steps.filter((s) => (!only || s.link.name === only) && !fixed.has(s.hex) && distance(s.hex, hex) <= reach && fine(s.hex)).sort((a, b) => far(a.hex, hex) - far(b.hex, hex))[0];
     if (!near) return hex;
     links[near.hex] ??= near.link;
     return near.hex;
@@ -378,7 +380,7 @@ function linked(c: LookColours, theme: Theme): { colours: LookColours; links: Re
   const accent = follow(c.accent);
   const accent2 = follow(c.accent2);
   const seen = (s: string) => contrast(s, page) >= BAR;
-  const surface = follow(c.surface, 40, (s) => contrast(ink, s) >= 7 || contrast(ink, s) >= contrast(ink, c.surface));
+  const surface = follow(c.surface, 40, (s) => contrast(ink, s) >= 4.5);
   return {
     links,
     colours: {

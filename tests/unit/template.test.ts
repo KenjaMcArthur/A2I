@@ -75,6 +75,22 @@ describe("reading a template", () => {
     expect(contrast(layout.colours.ink, layout.colours.page)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("keeps tiles and headings in the hue of a dark page instead of turning them grey", async () => {
+    const zip = await JSZip.loadAsync(await sampleTemplate({ complete: true, dark: true }));
+    const swap = async (part: string, from: string | RegExp, to: string) => zip.file(part, (await zip.file(part)!.async("string")).replace(from, () => to));
+    await swap("ppt/theme/theme1.xml", /<a:dk1>.*<\/a:dk1>/, '<a:dk1><a:srgbClr val="000000"/></a:dk1>');
+    await swap("ppt/theme/theme1.xml", /<a:dk2>.*<\/a:dk2>/, '<a:dk2><a:srgbClr val="1E5155"/></a:dk2>');
+    await swap("ppt/theme/theme1.xml", /<a:accent1>.*<\/a:accent1>/, '<a:accent1><a:srgbClr val="B01513"/></a:accent1>');
+    await swap(MASTER, /<p:bg>.*<\/p:bg>/, '<p:bg><p:bgPr><a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="113134"/></a:gs><a:gs pos="100000"><a:srgbClr val="45767A"/></a:gs></a:gsLst></a:gradFill></p:bgPr></p:bg>');
+    const { colours, links, frame } = byName(await readTemplate(await zip.generateAsync({ type: "nodebuffer" })), "Title Only");
+    expect(frame.panel).toBeUndefined();
+    for (const area of [colours.surface, colours.tint]) {
+      expect(links[area]).toMatchObject({ name: "bg2" });
+      expect(contrast(colours.ink, area)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(links[colours.bars[0]]).toMatchObject({ name: "accent1" });
+  });
+
   it("puts a plain block on a background that runs from light to dark, in the background's own colour", async () => {
     const shades = '<p:bg><p:bgPr><a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="F2E9DA"/></a:gs><a:gs pos="100000"><a:srgbClr val="203040"/></a:gs></a:gsLst></a:gradFill></p:bgPr></p:bg>';
     const layout = byName(await changed(MASTER, /<p:bg>.*<\/p:bg>/, shades), "Title and Content");
@@ -105,6 +121,10 @@ describe("reading a template", () => {
     };
     expect(pngTone(png(26))).toEqual({ hex: "50BAC1", alpha: 26 / 255 });
     expect(pngTone(png(26).subarray(0, 60))).toBeNull(); // damaged
+    // The kind with a list of colours, also when interlaced: PowerPoint's own designs use it.
+    const listed = (alphas: number[]) => Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", Buffer.concat([u32(2), u32(5), Buffer.from([8, 3, 0, 0, 1])])), chunk("PLTE", Buffer.from([0, 0, 0, 80, 186, 193, 80, 186, 193])), chunk("tRNS", Buffer.from(alphas))]);
+    expect(pngTone(listed([0, 12, 36]))).toEqual({ hex: "50BAC1", alpha: 36 / 255 });
+    expect(pngTone(listed([0, 12]))!.alpha).toBe(1); // no alpha given for the last colour, so it is solid
     const picture = `<p:pic><p:nvPicPr><p:cNvPr id="30" name="Glow"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId9"/></p:blipFill><p:spPr>${at(0, 3, 4.4, 4)}<a:prstGeom prst="rect"/></p:spPr></p:pic>`;
     const panel = async (alpha: number) => {
       const zip = await JSZip.loadAsync(await sampleTemplate({ complete: true, masterShapes: picture, masterRel: ["rId9", "image", "../media/image9.png"] }));

@@ -25,6 +25,9 @@ export const distance = (a: string, b: string) => Math.hypot(...parts(a).map((c,
 /** A blend of two colours: share 0 gives a, share 1 gives b. */
 export const mix = (a: string, b: string, share: number) => toHex(parts(a).map((c, i) => c + (parts(b)[i] - c) * share));
 
+/** From 0 (a grey) to 255 (a pure colour). */
+export const colourfulness = (hex: string) => Math.max(...parts(hex)) - Math.min(...parts(hex));
+
 /** The middle of several colours. */
 export const average = (list: string[]) => toHex([0, 1, 2].map((i) => list.reduce((sum, c) => sum + parts(c)[i], 0) / list.length));
 
