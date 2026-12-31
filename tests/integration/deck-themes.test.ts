@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import JSZip from "jszip";
 import { db } from "@/lib/db";
+import { READING_VERSION } from "@/modules/presentation/template-look";
 import { AccessDeniedError } from "@/security/access";
 import { createAcquisition, deleteAcquisition } from "@/modules/acquisitions/service";
 import { setDeletionLock } from "@/modules/acquisitions/retention";
@@ -64,7 +65,7 @@ describe("deck themes (decision D-37)", () => {
     await db.deckTemplate.update({ where: { id }, data: { reading: { version: 1, layouts: [] } } });
     const { look } = await getDeckLook(users.im.id, acquisitionId);
     expect(Object.keys(look.uses!).sort()).toEqual(["content", "cover", "plain", "two"]);
-    expect((await db.deckTemplate.findUniqueOrThrow({ where: { id } })).reading).toMatchObject({ version: 2 });
+    expect((await db.deckTemplate.findUniqueOrThrow({ where: { id } })).reading).toMatchObject({ version: READING_VERSION });
   });
 
   it("only editors choose, upload or delete; other deals' templates can't be used or seen", async () => {

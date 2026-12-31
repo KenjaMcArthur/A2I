@@ -18,7 +18,7 @@ export type TemplateLayout = {
   links: Record<string, ThemeColour>;
 };
 /** Goes up when A2IK reads more from a template, so that ones uploaded before are read again. */
-export const READING_VERSION = 2;
+export const READING_VERSION = 3;
 export type TemplateReading = {
   version: typeof READING_VERSION;
   fonts: { heading: string; body: string };

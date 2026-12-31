@@ -48,6 +48,67 @@ describe("reading a template", () => {
     expect(layout.frame.panel).toBeDefined();
   });
 
+  /** The complete template with some of its text exchanged. */
+  const changed = async (part: string, from: string | RegExp, to: string, options: Parameters<typeof sampleTemplate>[0] = {}) => {
+    const zip = await JSZip.loadAsync(await sampleTemplate({ complete: true, ...options }));
+    const before = await zip.file(part)!.async("string");
+    const after = before.replace(from, () => to);
+    expect(after).not.toBe(before);
+    zip.file(part, after);
+    return readTemplate(await zip.generateAsync({ type: "nodebuffer" }));
+  };
+  const byName = (r: Awaited<ReturnType<typeof readTemplate>>, name: string) => r.layouts.find((l) => l.name === name)!;
+  const MASTER = "ppt/slideMasters/slideMaster1.xml";
+  const at = (x: number, y: number, w: number, h: number, more = "") => `<a:xfrm><a:off x="${Math.round(x * 914400)}" y="${Math.round(y * 914400)}"/><a:ext cx="${Math.round(w * 914400)}" cy="${Math.round(h * 914400)}"/>${more}</a:xfrm>`;
+
+  it("needs no plain block on a shaded or two-tone background that the text can be read on", async () => {
+    const twoTone = '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:blipFill><a:blip><a:duotone><a:schemeClr val="phClr"><a:shade val="80000"/></a:schemeClr><a:schemeClr val="phClr"><a:lumMod val="120000"/></a:schemeClr></a:duotone></a:blip></a:blipFill></a:bgFillStyleLst>';
+    const zip = await JSZip.loadAsync(await sampleTemplate({ complete: true, dark: true }));
+    const swap = async (part: string, from: string | RegExp, to: string) => zip.file(part, (await zip.file(part)!.async("string")).replace(from, () => to));
+    await swap("ppt/theme/theme1.xml", /<a:bgFillStyleLst>.*<\/a:bgFillStyleLst>/, twoTone);
+    await swap(MASTER, 'idx="1001"', 'idx="1002"');
+    const layout = byName(await readTemplate(await zip.generateAsync({ type: "nodebuffer" })), "Title and Content");
+    expect(layout.frame.panel).toBeUndefined();
+    expect(layout.colours.page).not.toBe("1B2A26");
+    expect(contrast(layout.colours.ink, layout.colours.page)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("puts a plain block on a background that runs from light to dark, in the background's own colour", async () => {
+    const shades = '<p:bg><p:bgPr><a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="F2E9DA"/></a:gs><a:gs pos="100000"><a:srgbClr val="203040"/></a:gs></a:gsLst></a:gradFill></p:bgPr></p:bg>';
+    const layout = byName(await changed(MASTER, /<p:bg>.*<\/p:bg>/, shades), "Title and Content");
+    expect(layout.frame.panel).toBeDefined();
+    expect(layout.colours.page).toBe("F2E9DA");
+  });
+
+  it("ignores shapes that are nearly see-through, also inside a group, but not solid ones", async () => {
+    const group = (alpha: number) => `<p:grpSp><p:nvGrpSpPr/><p:grpSpPr>${at(1, 2, 8, 4, `<a:chOff x="0" y="0"/><a:chExt cx="${4 * 914400}" cy="${2 * 914400}"/>`)}</p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="30" name="Dot"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${at(1, 0.5, 1, 1)}<a:prstGeom prst="ellipse"/><a:solidFill><a:srgbClr val="0B5D4B"><a:alpha val="${alpha}"/></a:srgbClr></a:solidFill></p:spPr></p:sp></p:grpSp>`;
+    const [faint, solid] = await Promise.all([5000, 100000].map(async (alpha) => byName(await readTemplate(await sampleTemplate({ complete: true, masterShapes: group(alpha) })), "Title and Content")));
+    expect(faint.frame.panel).toBeUndefined();
+    expect(solid.frame.panel).toBeDefined();
+    const dot = solid.art.find((a) => a.kind === "ellipse")!;
+    for (const [side, inches] of Object.entries({ x: 3, y: 3, w: 2, h: 2 })) expect(dot.box[side as "x"]).toBeCloseTo(inches, 2);
+  });
+
+  it("stops the words above a strip across the bottom", async () => {
+    const strip = `<p:sp><p:nvSpPr><p:cNvPr id="30" name="Strip"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${at(0, 6.4, 13.333, 0.8)}<a:prstGeom prst="rect"/><a:solidFill><a:schemeClr val="accent2"/></a:solidFill></p:spPr></p:sp>`;
+    const { frame } = byName(await readTemplate(await sampleTemplate({ complete: true, masterShapes: strip })), "Title and Content");
+    expect(frame.panel).toBeUndefined();
+    expect(frame.footnote.y + frame.footnote.h).toBeLessThanOrEqual(6.4);
+  });
+
+  it("uses a slide number at the top, and leaves a sideways footer alone", async () => {
+    const number = await changed("ppt/slideLayouts/slideLayout3.xml", at(11.6, 6.7, 1, 0.4), at(12.2, 0.8, 1, 0.4));
+    expect(byName(number, "Title and Content").frame.ownNumber!.y).toBeCloseTo(0.85, 2);
+    const footer = await changed("ppt/slideLayouts/slideLayout3.xml", at(4, 6.7, 5, 0.4), at(4, 6.7, 5, 0.4).replace("<a:xfrm>", '<a:xfrm rot="5400000">'));
+    expect(byName(footer, "Title and Content").slots.footer).toBeUndefined();
+  });
+
+  it("darkens a pale chart colour by one of the theme's own steps, so the chart still follows the theme", async () => {
+    const { colours, links } = byName(await changed("ppt/theme/theme1.xml", '<a:accent1><a:srgbClr val="0B5D4B"/>', '<a:accent1><a:srgbClr val="90C226"/>'), "Two Content");
+    expect(contrast(colours.bars[0], "FFFFFF")).toBeGreaterThanOrEqual(2.5);
+    expect(links[colours.bars[0]]).toMatchObject({ name: "accent1" });
+  });
+
   it.each([
     ["4:3 slides", { size: [10, 7.5] as [number, number] }, "widescreen"],
     ["a picture loaded from the web", { masterRel: ["rId9", "image", "https://example.com/track.png", true] as [string, string, string, boolean] }, "loads files from elsewhere"],

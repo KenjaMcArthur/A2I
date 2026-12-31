@@ -32,6 +32,11 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 security tests and 23 of 24 browser tests pass. The 6 that fail are backup tests that need Docker, which the container doesn't have.
 Seven other designs (six ready-made ones and a simple company-style one) were exported and checked by eye in LibreOffice.
 
+**First run on Kenja's PC** (commit 6d61076, own temporary database): all 681 tests and 23 browser tests that were run pass; the 6 backup
+tests did not run. Decks in four PowerPoint designs opened without an error. It found three faults, now fixed here and to be checked
+again on the PC: a plain block hid the background of a dark design, another cut into a coloured strip at the foot, and a pale chart
+colour was fixed instead of following the theme.
+
 **Known limitations.** Tiles and roadmaps have no matching box in PowerPoint, so A2IK draws them in the template's colours. The matching
 can't be changed yet, and templates that aren't widescreen still give only colours and fonts (both in part 2). On a design with shapes
 behind the title, the title can be hard to read, because A2IK keeps the template's own title colour. The screen shows a template's

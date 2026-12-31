@@ -1,4 +1,4 @@
-import { blendLight, contrast, distance, readable, withLightness } from "./colour-maths";
+import { blendLight, contrast, distance, mix, readable, withLightness } from "./colour-maths";
 import { lookColours, SLIDE_H, SLIDE_W, statusInk, type Art, type Box, type BoxStyle, type Frame, type LookColours, type ThemeColour } from "./look";
 import { attr, child, children, PptxPackage } from "./pptx-package";
 import { StudioError } from "./studio-error";
@@ -66,15 +66,15 @@ export async function readTemplate(data: Uint8Array): Promise<TemplateReading> {
       // A layout may swap light and dark for itself.
       const theme = readTheme(themeXml, child(layout, "clrMapOvr", "overrideClrMapping") ?? masterMap);
       const reader = { theme, scale, pictureNumber };
-      const place = findPlaces(layout, master, theme, scale);
-      if (!place) continue;
       const rels = await pkg.rels(rel.target);
-      const own = drawnBehind(layout, rels, reader);
-      const behind = background(layout, rels, reader) ?? background(master, masterRels, reader);
-      const inherited = attr(layout, "showMasterSp") === "0" ? { art: [], notShown: 0, boxes: [] } : drawnBehind(master, masterRels, reader);
+      const behind = background(layout, rels, reader) ?? background(master, masterRels, reader) ?? { colours: [theme.colour("bg1")], picture: null, approximate: false };
+      const base = pageColour(behind, theme);
+      const own = drawnBehind(layout, rels, reader, base.page);
+      const inherited = attr(layout, "showMasterSp") === "0" ? { art: [], notShown: 0, boxes: [] } : drawnBehind(master, masterRels, reader, base.page);
       const drawn = [...inherited.boxes, ...own.boxes];
-      const base = behind?.colour ?? theme.colour("bg1");
-      const { page, panel, clutter } = place.fits.cover === undefined ? behindWords(place.frame, drawn, base, theme, behind?.picture != null || Boolean(behind?.approximate)) : { page: base, panel: undefined, clutter: 0 };
+      const place = findPlaces(layout, master, theme, scale, drawn);
+      if (!place) continue;
+      const { page, panel, clutter } = place.fits.cover === undefined ? behindWords(place.frame, drawn, base) : { page: base.page, panel: undefined, clutter: 0 };
       const { colours, links } = linked(lookColours({ page, ink: theme.colour("tx1"), accent: theme.colour("accent1"), accent2: theme.colour("accent2") }), theme);
       const table = tableLook(styles, theme, colours);
       place.frame.marker.colour = readable(page, [colours.accent, colours.ink]);
@@ -87,12 +87,12 @@ export async function readTemplate(data: Uint8Array): Promise<TemplateReading> {
         clutter,
         frame: { ...place.frame, ...(panel ? { panel } : {}) },
         art: [
-          { kind: "rect", box: { x: 0, y: 0, w: SLIDE_W, h: SLIDE_H }, fill: base, line: null },
-          ...(behind?.picture != null ? [{ kind: "picture" as const, box: { x: 0, y: 0, w: SLIDE_W, h: SLIDE_H }, picture: behind.picture }] : []),
+          { kind: "rect", box: { x: 0, y: 0, w: SLIDE_W, h: SLIDE_H }, fill: base.page, line: null },
+          ...(behind.picture !== null ? [{ kind: "picture" as const, box: { x: 0, y: 0, w: SLIDE_W, h: SLIDE_H }, picture: behind.picture }] : []),
           ...inherited.art,
           ...own.art,
         ],
-        notShown: inherited.notShown + own.notShown + (behind?.approximate ? 1 : 0),
+        notShown: inherited.notShown + own.notShown + (behind.approximate ? 1 : 0),
         fonts: theme.fonts,
         colours,
         table,
@@ -134,7 +134,16 @@ async function unsafeContents(pkg: PptxPackage): Promise<string | null> {
   return null;
 }
 
-type Theme = { colour: (name: string) => string; pick: (node: Element | null) => string | null; fonts: { heading: string; body: string }; font: (name: string | null) => string | null };
+type Tone = { hex: string; alpha: number }; // alpha: 1 is solid, 0 is invisible
+type Theme = {
+  colour: (name: string) => string;
+  pick: (node: Element | null) => string | null;
+  /** Every colour a fill uses, with how solid it is. Null when it can't be told, such as a photo. */
+  tones: (fill: Element | null, placeholder?: string) => Tone[] | null;
+  /** The ready-made backgrounds of the theme. A slide's background can name one by number. */
+  backdrops: Element[];
+  fonts: { heading: string; body: string }; font: (name: string | null) => string | null;
+};
 
 function readTheme(theme: Element, map: Element | null): Theme {
   const elements = child(theme, "themeElements");
@@ -152,12 +161,15 @@ function readTheme(theme: Element, map: Element | null): Theme {
     return stated.get(mapped) ?? defaults[mapped] ?? defaults.accent1;
   };
   /** The colour inside a fill, with its "lighter" and "darker" settings applied. */
-  const pick = (node: Element | null): string | null => {
-    const c = children(node).find((e) => ["srgbClr", "schemeClr", "sysClr", "prstClr"].includes(e.localName!));
+  const isColour = (e: Element) => ["srgbClr", "schemeClr", "sysClr", "prstClr"].includes(e.localName!);
+  const pick = (node: Element | null) => hexOf(children(node).find(isColour));
+  /** `placeholder` is the colour a ready-made fill is used with. */
+  const hexOf = (c: Element | undefined, placeholder?: string): string | null => {
     if (!c) return null;
     const val = attr(c, "val") ?? "";
-    if (c.localName === "schemeClr" && val === "phClr") return null;
-    let hex = c.localName === "schemeClr" ? colour(val) : c.localName === "sysClr" ? (attr(c, "lastClr") ?? "000000") : c.localName === "prstClr" ? ({ white: "FFFFFF", black: "000000" }[val] ?? "808080") : val;
+    const given = c.localName === "schemeClr" && val === "phClr";
+    if (given && !placeholder) return null;
+    let hex = given ? placeholder! : c.localName === "schemeClr" ? colour(val) : c.localName === "sysClr" ? (attr(c, "lastClr") ?? "000000") : c.localName === "prstClr" ? ({ white: "FFFFFF", black: "000000" }[val] ?? "808080") : val;
     if (!/^[0-9a-f]{6}$/i.test(hex)) return null;
     const share = (name: string) => (child(c, name) ? num(child(c, name), "val") / 100000 : null);
     const [mod, off, shade, tint] = ["lumMod", "lumOff", "shade", "tint"].map(share);
@@ -166,10 +178,16 @@ function readTheme(theme: Element, map: Element | null): Theme {
     if (tint !== null) hex = blendLight("FFFFFF", hex, tint);
     return hex.toUpperCase();
   };
+  const tones = (fill: Element | null, placeholder?: string): Tone[] | null => {
+    // A picture in two tones ("duotone") only holds colours between those two.
+    const found = fill?.localName === "solidFill" ? children(fill) : fill?.localName === "gradFill" ? children(child(fill, "gsLst"), "gs").flatMap((g) => children(g)) : fill?.localName === "blipFill" ? children(child(fill, "blip", "duotone")) : [];
+    const list = found.filter(isColour).map((c) => ({ hex: hexOf(c, placeholder), alpha: child(c, "alpha") ? num(child(c, "alpha"), "val") / 100000 : 1 }));
+    return list.length && list.every((t) => t.hex) ? (list as Tone[]) : null;
+  };
   const fontOf = (which: string) => cleanFont(attr(child(elements, "fontScheme", which, "latin"), "typeface")) ?? "Calibri";
   const fonts = { heading: fontOf("majorFont"), body: fontOf("minorFont") };
   const font = (name: string | null) => (name?.startsWith("+mj") ? fonts.heading : name?.startsWith("+mn") ? fonts.body : cleanFont(name));
-  return { colour, pick, fonts, font };
+  return { colour, pick, tones, backdrops: children(child(elements, "fmtScheme", "bgFillStyleLst")), fonts, font };
 }
 
 /** A font name goes into the page's styling, so only plain names are taken. */
@@ -190,32 +208,52 @@ const pictureOf = (fill: Element | null, rels: Rels, r: Reader) => {
   return rel ? r.pictureNumber(rel.target) : null;
 };
 
-function background(part: Element, rels: Rels, r: Reader): { colour: string | null; picture: number | null; approximate: boolean } | null {
+/** `colours` holds every colour of a background that changes across the page, or null when it can't be told. */
+type Background = { colours: string[] | null; picture: number | null; approximate: boolean };
+
+function background(part: Element, rels: Rels, r: Reader): Background | null {
   const bg = child(part, "cSld", "bg");
   if (!bg) return null;
   const ref = child(bg, "bgRef");
-  if (ref) return { colour: r.theme.pick(ref), picture: null, approximate: num(ref, "idx") !== 1001 };
-  const pr = child(bg, "bgPr");
-  const blip = child(pr, "blipFill");
-  if (blip) {
-    const picture = pictureOf(blip, rels, r);
-    return { colour: null, picture, approximate: picture === null };
-  }
-  const gradient = child(pr, "gradFill", "gsLst", "gs");
-  return { colour: r.theme.pick(gradient ?? child(pr, "solidFill")), picture: null, approximate: gradient !== null };
+  const fill = ref ? (r.theme.backdrops[num(ref, "idx") - 1001] ?? null) : (children(child(bg, "bgPr")).find((f) => ["solidFill", "gradFill", "blipFill"].includes(f.localName!)) ?? null);
+  const plain = r.theme.pick(ref);
+  const colours = r.theme.tones(fill, plain ?? undefined)?.map((t) => t.hex) ?? null;
+  const picture = !ref && fill?.localName === "blipFill" ? pictureOf(fill, rels, r) : null;
+  if (ref && !fill) return { colours: plain ? [plain] : null, picture: null, approximate: true };
+  return { colours, picture, approximate: fill?.localName !== "solidFill" && picture === null };
+}
+
+/**
+ * The colour the words are checked against. When a background shades from one colour to another and the template's
+ * text can be read on all of it, that is its hardest part, and no plain block is needed. Otherwise the words are
+ * `busy`, and the plain block takes the background's own easiest colour, so it blends in.
+ */
+function pageColour({ colours, picture }: Background, theme: Theme): { page: string; busy: boolean } {
+  const ink = theme.colour("tx1");
+  const plain = theme.colour("bg1");
+  if (!colours) return { page: plain, busy: true };
+  if (colours.length === 1) return { page: colours[0], busy: picture !== null };
+  const [hardest, easiest] = [colours.reduce((x, y) => (contrast(y, ink) < contrast(x, ink) ? y : x)), colours.reduce((x, y) => (contrast(y, ink) > contrast(x, ink) ? y : x))];
+  if (contrast(hardest, ink) >= 4.5) return { page: hardest, busy: false };
+  return { page: contrast(easiest, ink) >= 4.5 ? easiest : plain, busy: true };
 }
 
 /** The logo, lines and blocks of a design that the screen can draw. Anything else is counted, not guessed. */
-function drawnBehind(part: Element, rels: Rels, r: Reader): { art: Art[]; notShown: number; boxes: Drawn[] } {
+function drawnBehind(part: Element, rels: Rels, r: Reader, page: string): { art: Art[]; notShown: number; boxes: Drawn[] } {
   const art: Art[] = [];
   const boxes: Drawn[] = []; // where everything sits, drawn or not
   let notShown = 0;
-  for (const node of children(child(part, "cSld", "spTree"))) {
+  for (const { node, within } of ungrouped(child(part, "cSld", "spTree"), r.scale)) {
     if (["nvGrpSpPr", "grpSpPr", "extLst"].includes(node.localName!)) continue;
     if (child(node, "nvSpPr", "nvPr", "ph") || child(node, "nvPicPr", "nvPr", "ph")) continue; // a box for words, not decoration
     const shape = child(node, "spPr");
-    const box = boxOf(child(shape, "xfrm") ?? child(node, "grpSpPr", "xfrm"), r.scale);
-    const seen: Drawn | null = box && { box, fill: null };
+    const stated = boxOf(child(shape, "xfrm") ?? child(node, "grpSpPr", "xfrm"), r.scale);
+    const box = stated && within(stated);
+    const none = child(shape, "noFill") !== null || node.localName === "cxnSp" || attr(child(node, "nvSpPr", "cNvSpPr"), "txBox") === "1";
+    const filling = children(shape).find((f) => ["solidFill", "gradFill", "blipFill", "pattFill"].includes(f.localName!)) ?? null;
+    const styled = none ? null : r.theme.pick(child(node, "style", "fillRef"));
+    const tones = filling ? r.theme.tones(filling) : styled ? [{ hex: styled, alpha: 1 }] : null;
+    const seen: Drawn | null = box && { box, fill: null, tones };
     if (seen) boxes.push(seen);
     const turned = Boolean(num(child(shape, "xfrm"), "rot"));
     if (node.localName === "pic") {
@@ -231,13 +269,11 @@ function drawnBehind(part: Element, rels: Rels, r: Reader): { art: Art[]; notSho
       notShown++;
       continue;
     }
-    const none = child(shape, "noFill") !== null || node.localName === "cxnSp" || attr(child(node, "nvSpPr", "cNvSpPr"), "txBox") === "1";
-    const gradient = child(shape, "gradFill", "gsLst", "gs");
+    const gradient = filling?.localName === "gradFill";
     if (gradient) notShown++; // drawn in its first colour only
-    const stated = r.theme.pick(gradient ?? child(shape, "solidFill"));
-    const fill = stated ?? (none ? null : r.theme.pick(child(node, "style", "fillRef")));
+    const fill = tones ? mix(page, tones[0].hex, tones[0].alpha) : null;
     const line = child(shape, "ln", "noFill") ? null : (r.theme.pick(child(shape, "ln", "solidFill")) ?? (node.localName === "cxnSp" ? r.theme.pick(child(node, "style", "lnRef")) : null));
-    if (outline !== "ellipse" && !gradient) seen!.fill = fill;
+    if (outline !== "ellipse" && !gradient && tones?.[0].alpha === 1) seen!.fill = fill;
     if (fill || line) art.push({ kind: outline === "ellipse" ? "ellipse" : "rect", box, fill, line });
     const words = wordsIn(node);
     if (words) {
@@ -252,38 +288,56 @@ function drawnBehind(part: Element, rels: Rels, r: Reader): { art: Art[]; notSho
   return { art, notShown, boxes };
 }
 
-/** Something the design draws: its place, and its colour when that is one plain colour all over. */
-type Drawn = { box: Box; fill: string | null };
+/**
+ * Something the design draws. `fill` is its colour when that is one solid colour all over its place. `tones` are all
+ * the colours in it, or null when they can't be told.
+ */
+type Drawn = { box: Box; fill: string | null; tones: Tone[] | null };
+/** Whether it stands out from the page. Nearly the same colour, or nearly see-through, doesn't. */
+const standsOut = (d: Drawn, page: string) => !d.tones || d.tones.some((t) => contrast(mix(page, t.hex, t.alpha), page) > 1.25);
+
+/** Every shape, also those inside groups. `within` turns a place inside the group into a place on the slide. */
+function ungrouped(tree: Element | null, scale: number, within: (b: Box) => Box = (b) => b, depth = 0): { node: Element; within: (b: Box) => Box }[] {
+  return children(tree).flatMap((node) => {
+    const xfrm = node.localName === "grpSp" ? child(node, "grpSpPr", "xfrm") : null;
+    const outer = boxOf(xfrm, scale);
+    const [x, y, w, h] = [num(child(xfrm, "chOff"), "x"), num(child(xfrm, "chOff"), "y"), num(child(xfrm, "chExt"), "cx"), num(child(xfrm, "chExt"), "cy")].map((v) => v / EMU / scale);
+    const turned = Boolean(num(xfrm, "rot")) || attr(xfrm, "flipH") === "1" || attr(xfrm, "flipV") === "1";
+    if (!outer || turned || depth > 5 || !(w > 0) || !(h > 0)) return [{ node, within }]; // a turned group counts as one shape
+    const place = (b: Box) => within({ x: outer.x + ((b.x - x) * outer.w) / w, y: outer.y + ((b.y - y) * outer.h) / h, w: (b.w * outer.w) / w, h: (b.h * outer.h) / h });
+    return ungrouped(node, scale, place, depth + 1);
+  });
+}
 
 /** How much of an area something covers, from 0 to 1. */
 const share = (b: Box, area: Box) => (Math.max(0, Math.min(b.x + b.w, area.x + area.w) - Math.max(b.x, area.x)) * Math.max(0, Math.min(b.y + b.h, area.y + area.h) - Math.max(b.y, area.y))) / (area.w * area.h);
 
 /**
  * What the words will sit on. If a plain block of the design holds the whole area, that is the page. If something else
- * lies there, such as a picture, a plain block is needed in front of it to keep the words readable. Shapes nearly the
- * same colour as the page don't count.
+ * lies there, such as a picture, a plain block is needed in front of it to keep the words readable. Shapes that hardly
+ * stand out from the page don't count.
  */
-function behindWords(frame: Frame, drawn: Drawn[], base: string, theme: Theme, picture: boolean): { page: string; panel?: Box; clutter: number } {
+function behindWords(frame: Frame, drawn: Drawn[], base: { page: string; busy: boolean }): { page: string; panel?: Box; clutter: number } {
   const c = frame.content;
-  const area = { x: c.x, y: c.y, w: c.w, h: frame.footnote.y + frame.footnote.h - c.y };
+  const last = frame.ownFooter ? frame.footnote : frame.footer; // A2IK's own small print needs the plain block too
+  const area = { x: c.x, y: c.y, w: c.w, h: last.y + last.h - c.y };
   const holds = (b: Box) => b.x <= area.x + 0.05 && b.y <= area.y + 0.05 && b.x + b.w >= area.x + area.w - 0.05 && b.y + b.h >= area.y + area.h - 0.05;
   const overlaps = (b: Box) => b.w > 0 && b.h > 0 && b.x < area.x + area.w && b.x + b.w > area.x && b.y < area.y + area.h && b.y + b.h > area.y;
-  let page = base;
-  let busy = picture;
-  let clutter = picture ? 1 : 0;
+  let { page, busy } = base;
+  let clutter = busy ? 1 : 0;
   for (const d of drawn) {
     if (!overlaps(d.box)) continue;
     if (d.fill && holds(d.box)) [page, busy, clutter] = [d.fill, false, 0];
-    else if (!d.fill || contrast(d.fill, page) > 1.25) {
+    else if (standsOut(d, page)) {
       busy = true;
       clutter += share(d.box, area);
     }
   }
   // The title has no plain block behind it, so anything drawn there counts too.
-  for (const d of drawn) if (!d.fill || (contrast(d.fill, page) > 1.25 && !holds(d.box))) clutter += share(d.box, frame.title);
+  for (const d of drawn) if (standsOut(d, page) && !(d.fill && holds(d.box))) clutter += share(d.box, frame.title);
   clutter = Math.round(clutter * 100) / 100;
   if (!busy) return { page, clutter };
-  return { page: page === base && picture ? theme.colour("bg1") : page, clutter, panel: { x: area.x - 0.12, y: area.y - 0.06, w: area.w + 0.24, h: area.h + 0.1 } };
+  return { page, clutter, panel: { x: area.x - 0.12, y: area.y - 0.06, w: area.w + 0.24, h: area.h + 0.1 } };
 }
 
 const THEME_NAMES = ["tx1", "bg1", "accent1", "accent2", "tx2", "bg2"]; // the first wins when two are the same colour
@@ -310,13 +364,15 @@ function linked(c: LookColours, theme: Theme): { colours: LookColours; links: Re
   const ink = follow(c.ink);
   const accent = follow(c.accent);
   const accent2 = follow(c.accent2);
+  const seen = (s: string) => contrast(s, page) >= 2.5;
   const surface = follow(c.surface, 40, (s) => contrast(ink, s) >= 7 || contrast(ink, s) >= contrast(ink, c.surface));
   return {
     links,
     colours: {
       ...c, page, ink, accent, accent2, surface,
       tint: follow(c.tint, 40, (s) => contrast(ink, s) >= 4.5),
-      line: follow(c.line, 60),
+      bars: [follow(c.bars[0], 90, seen), follow(c.bars[1], 90, seen)],
+      line: follow(c.line, 60, (s) => contrast(s, page) >= contrast(c.line, page) * 0.9),
       muted: follow(readable(surface, [c.muted, ink]), 60, (s) => contrast(s, surface) >= 4.5 && contrast(s, page) >= 4.5),
       accentInk: follow(c.accentInk, 90, (s) => contrast(s, accent) >= 4.5),
       figure: follow(readable(surface, [c.figure, ink])),
@@ -373,7 +429,7 @@ type Places = Pick<TemplateLayout, "slots" | "fits"> & { frame: Frame };
  * Where the title, the content and the small print go on a layout, and what the layout is made for. A box a layout
  * doesn't state is the master's. Null when the layout can't hold an A2IK slide.
  */
-function findPlaces(layout: Element, master: Element, theme: Theme, scale: number): Places | null {
+function findPlaces(layout: Element, master: Element, theme: Theme, scale: number, drawn: Drawn[]): Places | null {
   const own = placeholders(layout);
   if (own.some((p) => p.sideways)) return null; // made for text written from top to bottom
   const parent = placeholders(master);
@@ -417,15 +473,17 @@ function findPlaces(layout: Element, master: Element, theme: Theme, scale: numbe
   if (title.w < SLIDE_W * 0.4 || title.y + title.h > SLIDE_H * 0.4) return null;
 
   // The small print: in the template's own footer when it is large enough to read, otherwise in a line above it.
-  const small = (type: string, w: number) => {
+  const upright = (p: Placeholder) => !num(child(p.node, "spPr", "xfrm"), "rot") && !num(child(above(p), "spPr", "xfrm"), "rot");
+  const small = (type: string, w: number, where: (b: Box) => boolean) => {
     const p = own.find((x) => x.type === type);
     const s = styled(p, 1200);
-    return p && s && s.w >= w && s.h >= 0.15 && s.y > SLIDE_H * 0.8 ? { ref: ref(p), style: s } : null;
+    return p && s && s.w >= w && s.h >= 0.15 && upright(p) && where(s) ? { ref: ref(p), style: s } : null;
   };
-  const footer = small("ftr", 2.5);
-  const number = small("sldNum", 0.2);
+  const footer = small("ftr", 2.5, (b) => b.y > SLIDE_H * 0.8);
   const lowest = [...own, ...parent].filter((p) => ["dt", "ftr", "sldNum"].includes(p.type)).map((p) => place(p.node)?.y).filter((y): y is number => y !== undefined && y > SLIDE_H * 0.8);
-  const foot = Math.min(SLIDE_H - 0.35, ...lowest);
+  // A strip across the bottom belongs to the design, so the words stop above it.
+  const strips = drawn.filter((d) => d.fill && d.box.h > 0 && d.box.w >= SLIDE_W * 0.5 && d.box.y > SLIDE_H * 0.8).map((d) => d.box.y);
+  const foot = Math.min(SLIDE_H - 0.35, ...lowest, ...strips);
   const footerY = foot - 0.3;
   const footnoteY = (footer ? foot : footerY) - 0.32;
 
@@ -440,7 +498,7 @@ function findPlaces(layout: Element, master: Element, theme: Theme, scale: numbe
   const [left, right] = boxes;
   const pair = !wide && boxes.length === 2 && Math.abs(left.box.y - right.box.y) < 0.3 && right.box.x >= left.box.x + left.box.w - 0.05;
 
-  const slots: Places["slots"] = { title: ref(titleBox), ...(footer ? { footer: footer.ref } : {}), ...(number ? { number: number.ref } : {}) };
+  const slots: Places["slots"] = { title: ref(titleBox), ...(footer ? { footer: footer.ref } : {}) };
   const fits: Places["fits"] = {};
   let content: Box;
   let columns: [Box, Box] | undefined;
@@ -464,6 +522,10 @@ function findPlaces(layout: Element, master: Element, theme: Theme, scale: numbe
     fits.plain = inner.length;
   }
   if (content.w < SLIDE_W * 0.6) return null;
+  // The number may be anywhere the design wants it, such as a tag at the top, but not over the title or the content.
+  const apart = (a: Box, b: Box) => a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h;
+  const number = small("sldNum", 0.2, (b) => apart(b, title) && apart(b, content));
+  if (number) slots.number = number.ref;
   const { x, w } = content;
   const edge = x + w;
   return {
@@ -472,9 +534,9 @@ function findPlaces(layout: Element, master: Element, theme: Theme, scale: numbe
     frame: {
       title,
       marker: { x, y: footerY, w: 2.9, h: 0.25, colour: title.colour },
-      footer: { x: x + 3, y: footerY, w: w - 3 - 2.1, h: 0.25 },
-      badge: { x: edge - 2, y: footer ? footnoteY + 0.015 : footerY, w: 2, h: 0.25 },
-      footnote: { x, y: footnoteY, w: footer ? w - 2.1 : w, h: 0.28 },
+      footer: { x: x + 3, y: footerY, w: w - 3, h: 0.25 },
+      badge: { x: edge - 2, y: footnoteY + 0.015, w: 2, h: 0.25 },
+      footnote: { x, y: footnoteY, w: w - 2.1, h: 0.28 },
       content,
       ...(columns ? { columns } : {}),
       ...(footer ? { ownFooter: footer.style } : {}),

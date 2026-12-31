@@ -1,4 +1,4 @@
-import { contrast, mix, readable } from "./colour-maths";
+import { contrast, mix, readable, visible } from "./colour-maths";
 import { COLOURS } from "./colours";
 
 /**
@@ -73,6 +73,7 @@ export type LookColours = {
   accent: string; // table headings, first chart series
   accentInk: string; // text on the accent
   accent2: string; // second chart series
+  bars: [string, string]; // the chart: the two accents, darker or lighter where they would be faint on the page
   figure: string; // headline figures
   good: string;
   warning: string;
@@ -121,12 +122,13 @@ export function lookColours(base: { page: string; ink: string; accent: string; a
     page,
     ink,
     muted: readable(surface, [mix(ink, page, 0.32), ink]),
-    line: mix(page, ink, 0.14),
+    line: mix(page, ink, contrast(ink, "FFFFFF") < 2 ? 0.35 : 0.14), // thin lines need more light on a dark page
     surface,
     tint: mix(page, base.accent, 0.1),
     accent: base.accent,
     accentInk: readable(base.accent, ["FFFFFF", "1A1A1A"]),
     accent2: base.accent2,
+    bars: [visible(base.accent, page, ink), visible(base.accent2, page, ink)],
     figure: readable(surface, [base.accent, ink]),
     ...statusColours(page),
   };

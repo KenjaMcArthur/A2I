@@ -1,6 +1,5 @@
 import type { Arrangement, SlideComment, SlideContent, SlideValue } from "./deck-data";
 import { DRAFT } from "./draft";
-import { visible } from "./colour-maths";
 import { lookForUse, type Box, type LayoutUse, type Look, type Slot } from "./look";
 
 /**
@@ -88,7 +87,7 @@ function comment(c: SlideComment, area: Box, look: Look): Shape[] {
   const box = commentBox(area, c);
   const inside = { x: box.x + 0.17, y: box.y, w: Math.max(0.3, box.w - 0.2), h: box.h };
   return [
-    { kind: "rect", box: { ...box, w: 0.05 }, fill: visible(look.colours.accent2, look.colours.page, look.colours.ink) },
+    { kind: "rect", box: { ...box, w: 0.05 }, fill: look.colours.bars[1] },
     { kind: "text", box: inside, text: c.text, size: fitTitle(c.text, inside, 13, 8), colour: look.colours.ink, valign: "top", words: c.id },
   ];
 }
@@ -111,6 +110,8 @@ export function drawSlide(slide: SlideContent, deckLook: Look, labels: DeckLabel
   const t = frame.title;
   const marker = `${labels.codeName.toUpperCase()} · SLIDE ${slide.number}`;
   const { ownFooter, ownNumber } = frame;
+  // A line too long for the template gets the shorter words, not tiny ones.
+  const line = look.layout && labels.short && fitLine(labels.footer, frame.footer.w, 8) < 8 ? labels.short : labels.footer;
   const small = `${labels.short ?? labels.footer}\n${marker}`;
   return [
     ...(frame.panel ? [{ kind: "rect" as const, box: frame.panel, fill: colours.page }] : []),
@@ -128,7 +129,7 @@ export function drawSlide(slide: SlideContent, deckLook: Look, labels: DeckLabel
       : []),
     ...body(slide, arranged(slide, look)),
     ...(slide.comments ?? []).flatMap((c) => comment(c, wordsArea(slide, look), look)),
-    ...(ownFooter ? [] : [{ kind: "text" as const, box: frame.footer, text: labels.footer, size: fitLine(labels.footer, frame.footer.w, 8), colour: colours.muted, valign: "middle" as const, oneLine: true as const }]),
+    ...(ownFooter ? [] : [{ kind: "text" as const, box: frame.footer, text: line, size: fitLine(line, frame.footer.w, 8), colour: colours.muted, valign: "middle" as const, oneLine: true as const }]),
   ];
 }
 
@@ -241,7 +242,6 @@ function periods(slide: SlideContent, look: Look): Shape[] {
   const shapes: Shape[] = [fitTable({ kind: "table", box: tableBox, widths: [label, ...names.map(() => label)], rowHeight: 0.45 * k, size: 12 * k, padding: PADDING, line: look.table.line, rows, heading: true, slot: tableSlot })];
 
   // The chart is drawn only from approved numbers.
-  const chartColours = [look.colours.accent, look.colours.accent2].map((c) => visible(c, look.colours.page, look.colours.ink));
   const series = (slide.chart?.fields ?? []).flatMap((key) => {
     const cells = slide.values.filter((v) => v.fieldKey === key);
     if (cells.length === 0 || cells.some((v) => !v.approved || v.number === null)) return [];
@@ -249,7 +249,7 @@ function periods(slide: SlideContent, look: Look): Shape[] {
   });
   const box = { ...chartBox, h: Math.min(4.8, chartBox.h) };
   if (series.length && slide.periods.length) {
-    shapes.push({ kind: "chart", box, periods: slide.periods, series: series.map((s, i) => ({ ...s, colour: chartColours[i % 2] })), colours: { ink: look.colours.ink, muted: look.colours.muted }, slot: chartSlot });
+    shapes.push({ kind: "chart", box, periods: slide.periods, series: series.map((s, i) => ({ ...s, colour: look.colours.bars[i % 2] })), colours: { ink: look.colours.ink, muted: look.colours.muted }, slot: chartSlot });
   } else shapes.push(missing(`Chart: ${DRAFT}`, { ...box, y: c.y + c.h * 0.4, h: 0.5 }, look));
   return shapes;
 }
