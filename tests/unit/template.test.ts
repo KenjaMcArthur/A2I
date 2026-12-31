@@ -1,29 +1,31 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildPptx } from "@/modules/presentation/build-pptx";
-import { contrast } from "@/modules/presentation/colour-maths";
+import { compareDecks } from "@/modules/presentation/compare-decks";
+import { blendLight, contrast } from "@/modules/presentation/colour-maths";
 import { readPptx } from "@/modules/presentation/read-pptx";
 import { readTemplate } from "@/modules/presentation/read-template";
-import { templateLook } from "@/modules/presentation/template-look";
+import { matchLayouts, templateLook } from "@/modules/presentation/template-look";
 import { SAMPLE_INFO, SAMPLE_SLIDES } from "../support/sample-slides";
 import { sampleTemplate, SECRET } from "../support/sample-template";
 
 /** Reading an uploaded PowerPoint template, and putting A2IK's slides inside it (decision D-37). */
 async function exportInto(file: Buffer) {
   const reading = await readTemplate(file);
-  const look = templateLook("Northbridge", reading, null);
+  const look = templateLook("Northbridge", reading);
   const deck = await buildPptx(SAMPLE_SLIDES, SAMPLE_INFO, { style: { look, template: { file, scale: reading.scale } } });
   return { deck, zip: await JSZip.loadAsync(deck) };
 }
 
 describe("reading a template", () => {
-  it("takes the colours, fonts, layouts, logo and band, and skips the title page", async () => {
+  it("takes the colours, fonts, layouts, logo and band", async () => {
     const r = await readTemplate(await sampleTemplate());
     expect(r.whyNotFull).toBeNull();
     expect(r.fonts).toEqual({ heading: "Georgia", body: "Verdana" });
     expect(r.colours).toMatchObject({ page: "FFFFFF", ink: "1B2A26", accent: "0B5D4B", accent2: "E07A3F" });
-    expect(r.layouts.map((l) => l.name)).toEqual(["Title Only"]);
-    const [layout] = r.layouts;
+    expect(r.layouts.map((l) => l.name)).toEqual(["Title Slide", "Title Only"]);
+    const layout = r.layouts[1];
+    expect(layout.colours).toMatchObject({ page: "FFFFFF", ink: "1B2A26", accent: "0B5D4B", accent2: "E07A3F" });
     expect(layout.frame.title).toMatchObject({ size: 32, colour: "0B5D4B", align: "left", valign: "middle" });
     expect(layout.art.map((a) => a.kind)).toEqual(["rect", "picture", "rect"]); // background, logo, band
     expect(r.pictures).toEqual([{ part: "ppt/media/image1.png", type: "image/png" }]);
@@ -33,14 +35,15 @@ describe("reading a template", () => {
   });
 
   it("follows a dark template's colour map and keeps every word readable", async () => {
-    const { colours } = await readTemplate(await sampleTemplate({ dark: true }));
+    const { colours, table } = (await readTemplate(await sampleTemplate({ dark: true, complete: true }))).layouts.find((l) => l.name === "Title and Content")!;
     expect(colours.page).toBe("1B2A26");
     for (const text of [colours.ink, colours.muted, colours.warning, colours.critical, colours.good]) expect(contrast(text, colours.page)).toBeGreaterThanOrEqual(4.5);
+    for (const text of Object.values(table.colours)) for (const row of [table.fill!, table.band!]) expect(contrast(text, row)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("puts a plain block behind the words when the design has a shape there", async () => {
     const shape = '<p:sp><p:nvSpPr><p:cNvPr id="30" name="Swoosh"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="914400" y="2743200"/><a:ext cx="5486400" cy="1828800"/></a:xfrm><a:custGeom/></p:spPr></p:sp>';
-    const [layout] = (await readTemplate(await sampleTemplate({ masterShapes: shape }))).layouts;
+    const layout = (await readTemplate(await sampleTemplate({ masterShapes: shape }))).layouts[1];
     expect(layout.notShown).toBe(1);
     expect(layout.frame.panel).toBeDefined();
   });
@@ -55,7 +58,7 @@ describe("reading a template", () => {
     const r = await readTemplate(await sampleTemplate(options));
     expect(r.whyNotFull).toContain(why);
     expect(r.layouts).toEqual([]);
-    expect(templateLook("x", r, null).layoutPart).toBeUndefined();
+    expect(templateLook("x", r).layout).toBeUndefined();
     expect(r.colours.accent).toBe("0B5D4B");
   });
 
@@ -75,19 +78,98 @@ describe("reading a template", () => {
   });
 });
 
+it("lightens colours as PowerPoint does", () => {
+  // The rows of PowerPoint's usual table in the standard Office blue.
+  expect([0.4, 0.2].map((share) => blendLight("FFFFFF", "4472C4", share))).toEqual(["CFD5EA", "E9EBF5"]);
+});
+
+describe("matching slides to layouts", () => {
+  const matched = async (options: Parameters<typeof sampleTemplate>[0]) => Object.fromEntries(Object.entries(matchLayouts((await readTemplate(await sampleTemplate(options))).layouts)).map(([use, l]) => [use, l.name]));
+
+  it("gives each kind of slide the layout made for it", async () => {
+    expect(await matched({ complete: true })).toEqual({ cover: "Title Slide", content: "Title and Content", two: "Two Content", plain: "Title Only" });
+  });
+
+  it("uses the next best layout when one is missing, and leaves out the cover when there is no title page", async () => {
+    expect(await matched({})).toEqual({ cover: "Title Slide", content: "Title Only", two: "Title Only", plain: "Title Only" });
+    const { layouts } = await readTemplate(await sampleTemplate());
+    expect(matchLayouts(layouts.filter((l) => l.fits.cover === undefined)).cover).toBeUndefined();
+  });
+
+  it("reads every design in the file and prefers one with clear space, not simply the first", async () => {
+    const r = await readTemplate(await sampleTemplate({ complete: true, busyFirst: true }));
+    expect(r.layouts[0]).toMatchObject({ name: "Busy", master: 0, fonts: { heading: "Impact" } });
+    expect(matchLayouts(r.layouts).content).toMatchObject({ name: "Title and Content", master: 1, fonts: { heading: "Georgia" } });
+  });
+});
+
 describe("slides inside a template", () => {
-  it("keeps every word and figure, the chart and the notes, on the template's own layout", async () => {
-    const { deck, zip } = await exportInto(await sampleTemplate());
+  it("fills the template's own boxes: title, table, chart, footer and slide number", async () => {
+    const { zip } = await exportInto(await sampleTemplate({ complete: true }));
+    const slide = (n: number) => zip.file(`ppt/slides/slide${n}.xml`)!.async("string");
+    const layoutOf = async (n: number) => (await zip.file(`ppt/slides/_rels/slide${n}.xml.rels`)!.async("string")).match(/slideLayout(\d+)\.xml/)![1];
+    expect(await Promise.all([1, 2, 3, 4, 5, 6].map(layoutOf))).toEqual(["1", "3", "4", "2", "3", "2"]); // cover, facts, figures, tiles, table, roadmap
+    const cover = await slide(1);
+    expect(cover).toContain('type="ctrTitle"');
+    expect(cover).toContain("Project Atlas");
+    const figures = await slide(3);
+    const boxes = [...figures.matchAll(/<p:graphicFrame>[\s\S]*?<p:ph idx="(\d)"\/>[\s\S]*?<\/p:graphicFrame>/g)].map((m) => [m[1], m[0].includes("<a:tbl>") ? "table" : "chart"]);
+    expect(boxes).toEqual([["1", "table"], ["2", "chart"]]);
+    expect(figures).toMatch(/<p:ph type="ftr" idx="11"\/>/);
+    expect(figures).toMatch(/<p:ph type="sldNum" idx="12"\/>[\s\S]*?<a:t>5<\/a:t>/); // A2IK's own number, although it is the third page
+    expect(figures).not.toContain("a2ik-shape");
+    const ids = [...figures.matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("follows the template's colours, font and table style, and fixes only the colours that carry meaning", async () => {
+    const { zip } = await exportInto(await sampleTemplate({ complete: true }));
+    const chart = await zip.file(/ppt\/charts\/chart\d+\.xml$/)[0].async("string");
+    expect(chart).toContain('<a:schemeClr val="accent1"/>');
+    const table = await zip.file("ppt/slides/slide5.xml")!.async("string");
+    expect(table).toContain('<a:tblPr firstRow="1" bandRow="1"><a:tableStyleId>{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}</a:tableStyleId>');
+    expect(await zip.file("ppt/tableStyles.xml")!.async("string")).toContain('styleName="Medium Style 2 - Accent 1"');
+    const all = await Promise.all(Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")));
+    const { layouts } = await readTemplate(await sampleTemplate({ complete: true }));
+    const meaning = new Set(layouts.flatMap(({ colours: c, table: { colours: t } }) => [c.good, c.warning, c.critical, c.info, c.warningSolid, c.warningInk, t.good, t.warning, t.critical]));
+    for (const xml of [...all, table]) {
+      for (const [, hex] of xml.matchAll(/srgbClr val="(\w{6})"/g)) expect(meaning, hex).toContain(hex);
+      for (const [, font] of xml.matchAll(/typeface="([^"]*)"/g)) expect(font).toMatch(/^\+mn-/);
+    }
+  });
+
+  it("uses the template's own table style when it describes one", async () => {
+    const id = "{11111111-2222-3333-4444-555555555555}";
+    const zip = await JSZip.loadAsync(await sampleTemplate({ complete: true }));
+    zip.file("ppt/tableStyles.xml", `<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="${id}"><a:tblStyle styleId="${id}" styleName="Own"><a:firstRow><a:tcTxStyle><a:schemeClr val="lt1"/></a:tcTxStyle><a:tcStyle><a:fill><a:solidFill><a:schemeClr val="dk2"/></a:solidFill></a:fill></a:tcStyle></a:firstRow></a:tblStyle></a:tblStyleLst>`);
+    const rels = "ppt/_rels/presentation.xml.rels";
+    zip.file(rels, (await zip.file(rels)!.async("string")).replace("</Relationships>", '<Relationship Id="rId20" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/tableStyles" Target="tableStyles.xml"/></Relationships>'));
+    const file = await zip.generateAsync({ type: "nodebuffer" });
+    expect(matchLayouts((await readTemplate(file)).layouts).content!.table).toMatchObject({ id, heading: { fill: "0B5D4B", ink: "FFFFFF" }, fill: null, band: null });
+    const out = (await exportInto(file)).zip;
+    expect(await out.file("ppt/slides/slide5.xml")!.async("string")).toContain(`<a:tableStyleId>${id}<`);
+    expect(await out.file("ppt/tableStyles.xml")!.async("string")).toContain(id);
+  });
+
+  it("can be checked when it comes back: the cover isn't an added slide, and an edited cover is listed", async () => {
+    const sent = (await readPptx((await exportInto(await sampleTemplate({ complete: true }))).deck)).slides;
+    expect(sent.map((s) => s.number)).toEqual([null, 2, 5, 6, 9, 16]);
+    expect(compareDecks(sent, sent)).toEqual({ changes: [], missingSlides: [], addedSlides: 0 });
+    const edited = sent.map((s, i) => (i === 0 ? { ...s, texts: s.texts.map((t) => (t.text === "Project Atlas" ? { ...t, text: "Project Zeus" } : t)) } : s));
+    expect(compareDecks(sent, edited).changes).toMatchObject([{ slide: 0, sent: "Project Atlas", now: "Project Zeus" }]);
+    expect(compareDecks(sent, sent.slice(1)).missingSlides).toEqual([0]);
+  });
+
+  it.each([[false], [true]])("keeps every word and figure, the chart and the notes (complete template: %s)", async (complete) => {
+    const { deck, zip } = await exportInto(await sampleTemplate({ complete }));
     const plain = await readPptx(await buildPptx(SAMPLE_SLIDES, SAMPLE_INFO));
     const placed = await readPptx(deck);
-    const words = (d: typeof plain) => d.slides.map((s) => ({ number: s.number, texts: s.texts.map((t) => t.text).sort() }));
-    expect(words(placed)).toEqual(words(plain));
+    const words = (d: typeof plain) => d.slides.map((s) => ({ number: s.number, texts: s.texts.map((t) => t.text).filter((t) => !t.startsWith("Synthetic data") && t !== String(s.number)).sort() }));
+    expect(words(placed).slice(1)).toEqual(words(plain)); // the first is the cover
     expect(placed.ref).toBe(SAMPLE_INFO.ref);
-    expect(placed.slides[1].texts.find((t) => t.where === "Title")!.text).toBe(SAMPLE_SLIDES[1].title);
+    expect(placed.slides[2].texts.find((t) => t.where === "Title")!.text).toBe(SAMPLE_SLIDES[1].title);
     expect(Object.keys(zip.files).filter((n) => /charts\/chart\d+\.xml$/.test(n))).toHaveLength(1);
-    expect(Object.keys(zip.files).filter((n) => /notesSlides\/notesSlide\d+\.xml$/.test(n))).toHaveLength(SAMPLE_SLIDES.length);
-    expect(await zip.file("ppt/slides/_rels/slide1.xml.rels")!.async("string")).toContain("../slideLayouts/slideLayout2.xml");
-    expect(await zip.file("ppt/slides/slide1.xml")!.async("string")).toContain('type="title"');
+    expect(Object.keys(zip.files).filter((n) => /notesSlides\/notesSlide\d+\.xml$/.test(n))).toHaveLength(SAMPLE_SLIDES.length + 1);
   });
 
   it("leaves the template's own slides behind", async () => {
@@ -96,7 +178,7 @@ describe("slides inside a template", () => {
   });
 
   it("is a sound file: every link leads somewhere, every part is listed, nothing refers to what was left out", async () => {
-    const { zip } = await exportInto(await sampleTemplate({ size: [10, 5.625] }));
+    const { zip } = await exportInto(await sampleTemplate({ size: [10, 5.625], complete: true, busyFirst: true }));
     const names = new Set(Object.keys(zip.files).filter((n) => !zip.files[n].dir));
     const index = await zip.file("[Content_Types].xml")!.async("string");
     for (const name of names) {
@@ -116,7 +198,7 @@ describe("slides inside a template", () => {
     }
     const presentation = await zip.file("ppt/presentation.xml")!.async("string");
     expect(presentation).not.toContain("extLst");
-    expect(presentation.match(/<p:sldId /g)).toHaveLength(SAMPLE_SLIDES.length);
+    expect(presentation.match(/<p:sldId /g)).toHaveLength(SAMPLE_SLIDES.length + 1);
     expect(presentation.indexOf("sldMasterIdLst")).toBeLessThan(presentation.indexOf("notesMasterIdLst"));
     expect(presentation.indexOf("notesMasterIdLst")).toBeLessThan(presentation.indexOf("sldIdLst"));
     expect(index).toContain("presentationml.presentation.main+xml"); // a .potx becomes an ordinary presentation

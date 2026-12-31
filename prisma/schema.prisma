@@ -1150,7 +1150,7 @@ model DeckTheme {
   themeKey      String
   templateId    String?
   template      DeckTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
-  layoutPart    String?
+  layoutPart    String? // not used since D-38: layouts are matched to slides by template-look.ts
   updatedById   String
   updatedAt     DateTime      @updatedAt
 }

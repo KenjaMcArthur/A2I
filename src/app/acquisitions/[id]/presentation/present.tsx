@@ -3,14 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import type { Look } from "@/modules/presentation/look";
+import type { Cover } from "@/modules/presentation/draw-slide";
 import type { StudioSlide } from "@/modules/presentation/studio";
 import { SlideCanvas } from "./slide-canvas";
 
-/** Shows the slides full screen, in deck order and without the ones left out. */
-export function Present({ slides, current, look, codeName, pictures }: { slides: StudioSlide[]; current: number; look: Look; codeName: string; pictures?: string }) {
+/** Shows the slides full screen, in deck order and without the ones left out, after the cover if the theme has one. */
+export function Present({ slides, cover, current, look, codeName, pictures }: { slides: StudioSlide[]; cover: Cover | null; current: number; look: Look; codeName: string; pictures?: string }) {
   const [at, setAt] = useState<number | null>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const shown = slides.filter((s) => s.included);
+  const included = slides.filter((s) => s.included);
+  const shown: (StudioSlide | Cover)[] = cover && included.length ? [cover, ...included] : included;
+  const isAt = (s: StudioSlide | Cover) => "number" in s && s.number === current;
   const open = at !== null;
   const last = shown.length - 1;
   const step = useCallback((by: number) => setAt((n) => (n === null ? n : Math.min(last, Math.max(0, n + by)))), [last]);
@@ -35,7 +38,7 @@ export function Present({ slides, current, look, codeName, pictures }: { slides:
       <button
         type="button"
         disabled={shown.length === 0}
-        onClick={() => setAt(Math.max(0, shown.findIndex((s) => s.number === current)))}
+        onClick={() => setAt(Math.max(0, shown.findIndex(isAt)))}
         className="inline-flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-surface disabled:opacity-50"
       >
         <Play className="size-4" aria-hidden />
@@ -46,7 +49,7 @@ export function Present({ slides, current, look, codeName, pictures }: { slides:
           ref={stage}
           role="dialog"
           aria-modal="true"
-          aria-label={`Presenting slide ${shown[at].number}, ${at + 1} of ${shown.length}`}
+          aria-label={`Presenting ${"number" in shown[at] ? `slide ${shown[at].number}` : "the cover"}, ${at + 1} of ${shown.length}`}
           tabIndex={-1}
           onClick={() => step(1)}
           onKeyDown={(e) => {

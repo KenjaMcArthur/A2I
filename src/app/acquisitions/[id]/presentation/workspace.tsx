@@ -8,7 +8,7 @@ import type { ActionState } from "@/modules/assessment/actions";
 import { editSlideAction, type SlideEdit } from "@/modules/presentation/actions";
 import type { SlideComment } from "@/modules/presentation/deck-data";
 import { DRAFT } from "@/modules/presentation/draft";
-import { ARRANGEMENTS, wordsArea, type TextShape } from "@/modules/presentation/draw-slide";
+import { ARRANGEMENTS, wordsArea, type Cover, type TextShape } from "@/modules/presentation/draw-slide";
 import type { Look } from "@/modules/presentation/look";
 import type { StudioSlide, Warning } from "@/modules/presentation/studio";
 import { slideFigures } from "@/modules/presentation/typed-figures";
@@ -25,6 +25,7 @@ type Props = {
   sources: Record<number, string>;
   sections: readonly Section[];
   look: Look;
+  cover: Cover | null; // null when the theme has no title page
   pictures?: string;
   warnings: Warning[];
   canEdit: boolean;
@@ -36,7 +37,7 @@ const tool = "inline-flex items-center gap-1.5 rounded-lg border border-line bg-
 const small = "rounded border border-line bg-card p-1 text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-link disabled:opacity-40";
 
 /** The slides themselves: a strip of small slides, the chosen one large to work on, and what a reviewer should know. */
-export function Workspace({ acquisitionId, codeName, slides, sources, sections, look, pictures, warnings, canEdit, reordered, first }: Props) {
+export function Workspace({ acquisitionId, codeName, slides, sources, sections, look, cover, pictures, warnings, canEdit, reordered, first }: Props) {
   const [number, setNumber] = useState(first);
   const [state, setState] = useState<ActionState & { slide?: number }>({});
   const [pending, start] = useTransition();
@@ -50,7 +51,7 @@ export function Workspace({ acquisitionId, codeName, slides, sources, sections, 
 
   return (
     <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
-      <Strip {...{ acquisitionId, codeName, slides, sections, look, pictures, canEdit, reordered, pending }} current={slide.number} show={show} send={send} />
+      <Strip {...{ acquisitionId, codeName, slides, sections, look, cover, pictures, canEdit, reordered, pending }} current={slide.number} show={show} send={send} />
       <section aria-label={`Slide ${slide.number}`} data-testid={`slide-${slide.number}`} className="flex w-full flex-col gap-3 self-start" style={{ maxWidth: "max(480px, calc((100vh - 24rem) * 16 / 9))" }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-sm text-ink">
@@ -59,7 +60,7 @@ export function Workspace({ acquisitionId, codeName, slides, sources, sections, 
             {!slide.included && <Badge>Left out of exports</Badge>}
           </div>
           <div className="flex gap-2">
-            <Present slides={slides} current={slide.number} look={look} codeName={codeName} pictures={pictures} />
+            <Present slides={slides} cover={cover} current={slide.number} look={look} codeName={codeName} pictures={pictures} />
             <Step label="Previous slide" to={slides[at - 1]?.number} show={show}><ChevronLeft className="size-5" aria-hidden /></Step>
             <Step label="Next slide" to={slides[at + 1]?.number} show={show}><ChevronRight className="size-5" aria-hidden /></Step>
           </div>
@@ -77,10 +78,10 @@ export function Workspace({ acquisitionId, codeName, slides, sources, sections, 
   );
 }
 
-type StripProps = Pick<Props, "acquisitionId" | "codeName" | "slides" | "sections" | "look" | "pictures" | "canEdit" | "reordered"> & { pending: boolean; current: number; show: (n: number) => void; send: (n: number, edit: SlideEdit) => void };
+type StripProps = Pick<Props, "acquisitionId" | "codeName" | "slides" | "sections" | "look" | "cover" | "pictures" | "canEdit" | "reordered"> & { pending: boolean; current: number; show: (n: number) => void; send: (n: number, edit: SlideEdit) => void };
 
 /** The strip on the left. Slides can be dragged, or moved with the arrow buttons. */
-function Strip({ acquisitionId, codeName, slides, sections, look, pictures, canEdit, reordered, pending, current, show, send }: StripProps) {
+function Strip({ acquisitionId, codeName, slides, sections, look, cover, pictures, canEdit, reordered, pending, current, show, send }: StripProps) {
   const list = useRef<HTMLOListElement>(null);
   const dragged = useRef<number | null>(null);
   // Keep the small copy of the open slide in sight, without moving the page itself.
@@ -102,6 +103,12 @@ function Strip({ acquisitionId, codeName, slides, sections, look, pictures, canE
 
   return (
     <ol ref={list} aria-label="Outline" className="flex max-h-[70vh] flex-col gap-6 overflow-y-auto pr-2 lg:max-h-[calc(100vh-9rem)]">
+      {cover && (
+        <li aria-label="Cover">
+          <div aria-hidden className="pointer-events-none rounded border-2 border-line"><SlideCanvas slide={cover} look={look} codeName={codeName} pictures={pictures} /></div>
+          <p className="px-2 py-1.5 text-[13px] leading-snug text-ink-muted">Cover, from your template. A2IK adds the version and date when you export.</p>
+        </li>
+      )}
       {runs.map((run, r) => {
         const all = slides.filter((s) => s.number >= run.section.from && s.number <= run.section.to);
         const firstRun = runs.findIndex((x) => x.section === run.section) === r;

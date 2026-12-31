@@ -1,5 +1,5 @@
 import { COLOURS } from "./colours";
-import { BAND, lookColours, standardFrame, type Look } from "./look";
+import { BAND, lookColours, plainTable, standardFrame, type Look } from "./look";
 
 /**
  * The standard themes (decision D-37). To change one, edit its line below. Every font comes with Windows or Office.
@@ -17,13 +17,15 @@ const THEMES: Theme[] = [
 export const DEFAULT_THEME = "a2ik";
 
 function toLook(t: Theme): Look {
-  const colours = lookColours({ page: "FFFFFF", ink: t.ink, accent: t.accent, accent2: t.accent2 });
+  const worked = lookColours({ page: "FFFFFF", ink: t.ink, accent: t.accent, accent2: t.accent2 });
+  // A2IK's own theme keeps the app's exact colours instead of worked-out ones.
+  const colours = t.key === DEFAULT_THEME ? { ...worked, muted: COLOURS["ink-muted"], line: COLOURS.line, surface: COLOURS.surface, tint: COLOURS.tint, figure: COLOURS.link } : worked;
   return {
     key: t.key,
     name: t.name,
     fonts: { heading: t.font, body: t.font },
-    // A2IK's own theme keeps the app's exact colours instead of worked-out ones.
-    colours: t.key === DEFAULT_THEME ? { ...colours, muted: COLOURS["ink-muted"], line: COLOURS.line, surface: COLOURS.surface, tint: COLOURS.tint, figure: COLOURS.link } : colours,
+    colours,
+    table: plainTable(colours),
     frame: standardFrame(t.bandInk, t.marker),
     art: [
       { kind: "rect", box: BAND, fill: t.band, line: null },

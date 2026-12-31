@@ -1,7 +1,7 @@
 import type { Arrangement, SlideComment, SlideContent, SlideValue } from "./deck-data";
 import { DRAFT } from "./draft";
 import { visible } from "./colour-maths";
-import type { Box, Look } from "./look";
+import { lookForUse, type Box, type LayoutUse, type Look, type Slot } from "./look";
 
 /**
  * Works out where everything goes on a slide, once (decision D-37). The result is a plain list of shapes in inches.
@@ -22,13 +22,14 @@ export type TextShape = {
   fill?: string;
   spacing?: number; // points between letters
   oneLine?: boolean; // shortened to fit rather than wrapped
+  slot?: Slot; // the template's own box for these words
   title?: true; // the slide's title, which a person can edit
   words?: string; // "takeaway", or the id of a commentary box: other words a person can edit
 };
 export type Cell = { text: string; colour: string; bold?: boolean; italic?: boolean; fill?: string; align?: Align; size?: number };
-export type TableShape = { kind: "table"; box: Box; widths: number[]; rowHeight: number; size: number; padding: { x: number; y: number }; line: string; rows: Cell[][] };
+export type TableShape = { kind: "table"; box: Box; widths: number[]; rowHeight: number; size: number; padding: { x: number; y: number }; line: string; rows: Cell[][]; heading: boolean; slot?: Slot };
 export type ChartSeries = { name: string; colour: string; bars: { value: number; display: string }[] };
-export type ChartShape = { kind: "chart"; box: Box; periods: string[]; series: ChartSeries[]; colours: { ink: string; muted: string } };
+export type ChartShape = { kind: "chart"; box: Box; periods: string[]; series: ChartSeries[]; colours: { ink: string; muted: string }; slot?: Slot };
 export type Shape =
   | TextShape
   | TableShape
@@ -37,7 +38,7 @@ export type Shape =
   | { kind: "line"; box: Box; colour: string; width: number; dashed?: boolean };
 
 /** What the footer says. Left out on screen, where there is no file yet. */
-export type DeckLabels = { codeName: string; footer: string };
+export type DeckLabels = { codeName: string; footer: string; short?: string }; // short: for a template's own footer, which is often narrow
 
 /** The size for words in a box: smaller when they wouldn't fit. Letters are about half as wide as they are tall. */
 export function fitTitle(text: string, box: Box, size: number, smallest = 12): number {
@@ -60,10 +61,14 @@ export const ARRANGEMENTS: { key: Arrangement | "standard"; label: string; chart
   { key: "chart-left", label: "Chart first, then the table", chartOnly: true },
 ];
 
+/** Which kind of layout a slide needs, by fixed rules: a table fills one box, a table with a chart fills two. */
+const USES: Record<SlideContent["layout"], LayoutUse> = { facts: "content", table: "content", periods: "two", tiles: "plain", gantt: "plain" };
+export const lookFor = (look: Look, slide: SlideContent): Look => lookForUse(look, USES[slide.layout]);
+
 const TAKEAWAY_H = 0.45;
 /** The slide's content area below the takeaway line. Commentary boxes are placed as a share of it. */
 export function wordsArea(slide: SlideContent, look: Look): Box {
-  const c = look.frame.content;
+  const c = lookFor(look, slide).frame.content;
   return slide.takeaway === undefined ? c : { ...c, y: c.y + TAKEAWAY_H, h: c.h - TAKEAWAY_H };
 }
 export const commentBox = (area: Box, c: Omit<SlideComment, "id" | "text">): Box => ({ x: area.x + c.x * area.w, y: area.y + c.y * area.h, w: c.w * area.w, h: c.h * area.h });
@@ -72,7 +77,11 @@ export const commentBox = (area: Box, c: Omit<SlideComment, "id" | "text">): Box
 function arranged(slide: SlideContent, look: Look): Look {
   const area = wordsArea(slide, look);
   const content = slide.arrangement === "side" ? { ...area, w: area.w * 0.68 } : slide.arrangement === "below" ? { ...area, h: area.h * 0.73 } : area;
-  return { ...look, frame: { ...look.frame, content } };
+  // Two columns shrink and move together with the area they fill.
+  const from = look.frame.content;
+  const within = (b: Box): Box => ({ x: content.x + ((b.x - from.x) * content.w) / from.w, y: content.y + ((b.y - from.y) * content.h) / from.h, w: (b.w * content.w) / from.w, h: (b.h * content.h) / from.h });
+  const columns = look.frame.columns?.map(within) as [Box, Box] | undefined;
+  return { ...look, frame: { ...look.frame, content, columns } };
 }
 
 function comment(c: SlideComment, area: Box, look: Look): Shape[] {
@@ -85,7 +94,8 @@ function comment(c: SlideComment, area: Box, look: Look): Shape[] {
 }
 
 /** Pure: the commentary boxes that lie over the slide's figures, so the Studio can say so. */
-export function commentsOverFigures(slide: SlideContent, look: Look): string[] {
+export function commentsOverFigures(slide: SlideContent, deckLook: Look): string[] {
+  const look = lookFor(deckLook, slide);
   const figures = body(slide, arranged(slide, look)).filter((s) => s.kind !== "line").map((s) => (s.kind === "table" ? { ...s.box, h: tableHeight(s) } : s.box));
   const area = wordsArea(slide, look);
   const slack = 0.03;
@@ -95,15 +105,21 @@ export function commentsOverFigures(slide: SlideContent, look: Look): string[] {
   }).map((c) => c.id);
 }
 
-export function drawSlide(slide: SlideContent, look: Look, labels: DeckLabels): Shape[] {
+export function drawSlide(slide: SlideContent, deckLook: Look, labels: DeckLabels): Shape[] {
+  const look = lookFor(deckLook, slide);
   const { frame, colours } = look;
   const t = frame.title;
   const marker = `${labels.codeName.toUpperCase()} · SLIDE ${slide.number}`;
+  const { ownFooter, ownNumber } = frame;
+  const small = `${labels.short ?? labels.footer}\n${marker}`;
   return [
     ...(frame.panel ? [{ kind: "rect" as const, box: frame.panel, fill: colours.page }] : []),
     // The marker comes first and the title second: "Check a returned deck" finds the title that way.
-    { kind: "text", box: frame.marker, text: marker, size: fitLine(marker, frame.marker.w, 10, 3), colour: frame.marker.colour, bold: true, spacing: 2, valign: "middle", oneLine: true },
-    { kind: "text", box: t, text: slide.title, size: fitTitle(slide.title, t, t.size), colour: t.colour, bold: t.bold, align: t.align, valign: t.valign, title: true },
+    ...(ownNumber ? [{ kind: "text" as const, box: ownNumber, text: String(slide.number), size: ownNumber.size, colour: ownNumber.colour, bold: ownNumber.bold, align: ownNumber.align, valign: ownNumber.valign, slot: "number" as const }] : []),
+    ownFooter
+      ? { kind: "text", box: ownFooter, text: small, size: fitTitle(small, ownFooter, Math.min(8, ownFooter.size), 6), colour: ownFooter.colour, bold: ownFooter.bold, align: ownFooter.align, valign: ownFooter.valign, slot: "footer" }
+      : { kind: "text", box: frame.marker, text: marker, size: fitLine(marker, frame.marker.w, 10, 3), colour: frame.marker.colour, bold: true, spacing: 2, valign: "middle", oneLine: true },
+    { kind: "text", box: t, text: slide.title, size: fitTitle(slide.title, t, t.size), colour: t.colour, bold: t.bold, align: t.align, valign: t.valign, title: true, slot: "title" },
     ...(slide.takeaway !== undefined
       ? [{ kind: "text" as const, box: { x: frame.content.x, y: frame.content.y - 0.05, w: frame.content.w, h: 0.4 }, text: slide.takeaway, size: fitTitle(slide.takeaway, { ...frame.content, h: 0.4 }, 14, 9), colour: colours.ink, valign: "middle" as const, words: "takeaway" }]
       : []),
@@ -112,7 +128,21 @@ export function drawSlide(slide: SlideContent, look: Look, labels: DeckLabels): 
       : []),
     ...body(slide, arranged(slide, look)),
     ...(slide.comments ?? []).flatMap((c) => comment(c, wordsArea(slide, look), look)),
-    { kind: "text", box: frame.footer, text: labels.footer, size: fitLine(labels.footer, frame.footer.w, 8), colour: colours.muted, valign: "middle", oneLine: true },
+    ...(ownFooter ? [] : [{ kind: "text" as const, box: frame.footer, text: labels.footer, size: fitLine(labels.footer, frame.footer.w, 8), colour: colours.muted, valign: "middle" as const, oneLine: true as const }]),
+  ];
+}
+
+/** What the cover page says. It holds no deal facts, so it isn't part of what the Portfolio Director approves. */
+export type Cover = { title: string; subtitle: string };
+
+/** The cover, on the template's own title page. Empty when the design has no title page; the deck then has no cover. */
+export function drawCover(cover: Cover, deckLook: Look): Shape[] {
+  const look = deckLook.uses?.cover;
+  if (!look) return [];
+  const { title: t, subtitle: s } = look.frame;
+  return [
+    { kind: "text", box: t, text: cover.title, size: fitTitle(cover.title, t, t.size), colour: t.colour, bold: t.bold, align: t.align, valign: t.valign, slot: "title", title: true },
+    ...(s ? [{ kind: "text" as const, box: s, text: cover.subtitle, size: fitTitle(cover.subtitle, s, s.size, 9), colour: s.colour, bold: s.bold, align: s.align, valign: s.valign, slot: "subtitle" as const }] : []),
   ];
 }
 
@@ -162,10 +192,15 @@ function fitTable(t: TableShape): TableShape {
 }
 
 /** Pure: whether the slide's table is still too tall for its space, so the Studio can say so. */
-export const tableTooLong = (slide: SlideContent, look: Look) => body(slide, arranged(slide, look)).some((s) => s.kind === "table" && tooTall(s));
+export const tableTooLong = (slide: SlideContent, look: Look) => body(slide, arranged(slide, lookFor(look, slide))).some((s) => s.kind === "table" && tooTall(s));
 
-const valueColour = (v: SlideValue, look: Look) => (v.approved ? look.colours.ink : look.colours.warning);
-const heading = (text: string, look: Look, align?: Align): Cell => ({ text, bold: true, colour: look.colours.accentInk, fill: look.colours.accent, align });
+const valueColour = (v: SlideValue, look: Look) => (v.approved ? look.table.colours.ink : look.table.colours.warning);
+const heading = (text: string, look: Look, align?: Align): Cell => ({ text, bold: true, colour: look.table.heading.ink, fill: look.table.heading.fill ?? undefined, align });
+/** Colours the rows below the heading as the table style does: every other row, starting with the first. */
+const banded = (rows: Cell[][], look: Look) => rows.map((row, i) => {
+  const fill = (i % 2 === 0 ? look.table.band : null) ?? look.table.fill;
+  return fill ? row.map((c) => ({ ...c, fill })) : row;
+});
 const footnote = (text: string, look: Look): Shape => ({ kind: "text", box: look.frame.footnote, text, size: 9, italic: true, colour: look.colours.muted, valign: "middle" });
 const missing = (text: string, box: Box, look: Look): Shape => ({ kind: "text", box, text, size: 14, italic: true, colour: look.colours.warning, align: "center", valign: "middle" });
 
@@ -173,10 +208,10 @@ function facts(slide: SlideContent, look: Look): Shape[] {
   const c = look.frame.content;
   const k = shrink(look);
   const rows = slide.values.map((v): Cell[] => [
-    { text: v.label, colour: look.colours.muted, size: 12 * k },
+    { text: v.label, colour: look.table.colours.muted, size: 12 * k },
     { text: v.display, colour: valueColour(v, look), bold: v.approved, italic: !v.approved, size: 13 * k },
   ]);
-  return [fitTable({ kind: "table", box: c, widths: [c.w * 0.29, c.w * 0.71], rowHeight: 0.48 * k, size: 12 * k, padding: PADDING, line: look.colours.line, rows })];
+  return [fitTable({ kind: "table", box: c, widths: [c.w * 0.29, c.w * 0.71], rowHeight: 0.48 * k, size: 12 * k, padding: PADDING, line: look.table.line, rows: banded(rows, look), heading: false, slot: "content" })];
 }
 
 function periods(slide: SlideContent, look: Look): Shape[] {
@@ -184,23 +219,26 @@ function periods(slide: SlideContent, look: Look): Shape[] {
   const k = shrink(look);
   const names = slide.periods.length ? slide.periods : ["Period"];
   const fields = [...new Set(slide.values.map((v) => v.fieldKey))];
-  const width = c.w * 0.52;
+  const chartFirst = slide.arrangement === "chart-left" && Boolean(slide.chart);
+  // The template's own two columns, or A2IK's: a little over half for the table, the rest for the chart.
+  const columns = look.frame.columns ?? (chartFirst ? [{ ...c, w: c.w * 0.455 }, { ...c, x: c.x + c.w * 0.48, w: c.w * 0.52 }] : [{ ...c, w: c.w * 0.52 }, { ...c, x: c.x + c.w * 0.545, w: c.w * 0.455 }]);
+  const [tableBox, chartBox] = chartFirst ? [columns[1], columns[0]] : columns;
+  const [tableSlot, chartSlot]: Slot[] = chartFirst ? ["right", "left"] : ["left", "right"];
   const rows: Cell[][] = [
-    [{ text: "", colour: look.colours.ink }, ...names.map((p) => heading(p, look, "right"))],
-    ...fields.map((key): Cell[] => {
+    [look.table.id ? heading("", look) : { text: "", colour: look.colours.ink }, ...names.map((p) => heading(p, look, "right"))],
+    ...banded(fields.map((key): Cell[] => {
       const cells = slide.values.filter((v) => v.fieldKey === key);
       return [
-        { text: cells[0].label, colour: look.colours.muted },
+        { text: cells[0].label, colour: look.table.colours.muted },
         ...names.map((_, i): Cell => {
           const v = cells[i] ?? cells[0];
           return { text: v.display, colour: valueColour(v, look), italic: !v.approved, align: "right" };
         }),
       ];
-    }),
+    }), look),
   ];
-  const label = width / (names.length + 1);
-  const chartFirst = slide.arrangement === "chart-left" && Boolean(slide.chart);
-  const shapes: Shape[] = [fitTable({ kind: "table", box: { ...c, x: chartFirst ? c.x + c.w * 0.48 : c.x, w: width }, widths: [label, ...names.map(() => label)], rowHeight: 0.45 * k, size: 12 * k, padding: PADDING, line: look.colours.line, rows })];
+  const label = tableBox.w / (names.length + 1);
+  const shapes: Shape[] = [fitTable({ kind: "table", box: tableBox, widths: [label, ...names.map(() => label)], rowHeight: 0.45 * k, size: 12 * k, padding: PADDING, line: look.table.line, rows, heading: true, slot: tableSlot })];
 
   // The chart is drawn only from approved numbers.
   const chartColours = [look.colours.accent, look.colours.accent2].map((c) => visible(c, look.colours.page, look.colours.ink));
@@ -209,9 +247,9 @@ function periods(slide: SlideContent, look: Look): Shape[] {
     if (cells.length === 0 || cells.some((v) => !v.approved || v.number === null)) return [];
     return [{ name: cells[0].label, bars: cells.map((v) => ({ value: v.number as number, display: v.display })) }];
   });
-  const box = { x: chartFirst ? c.x : c.x + c.w * 0.545, y: c.y, w: c.w * 0.455, h: Math.min(4.8, c.h) };
+  const box = { ...chartBox, h: Math.min(4.8, chartBox.h) };
   if (series.length && slide.periods.length) {
-    shapes.push({ kind: "chart", box, periods: slide.periods, series: series.map((s, i) => ({ ...s, colour: chartColours[i % 2] })), colours: { ink: look.colours.ink, muted: look.colours.muted } });
+    shapes.push({ kind: "chart", box, periods: slide.periods, series: series.map((s, i) => ({ ...s, colour: chartColours[i % 2] })), colours: { ink: look.colours.ink, muted: look.colours.muted }, slot: chartSlot });
   } else shapes.push(missing(`Chart: ${DRAFT}`, { ...box, y: c.y + c.h * 0.4, h: 0.5 }, look));
   return shapes;
 }
@@ -238,18 +276,18 @@ function table(slide: SlideContent, look: Look): Shape[] {
   const c = look.frame.content;
   const k = shrink(look);
   const data = slide.table!;
-  const tone = { critical: look.colours.critical, warning: look.colours.warning, good: look.colours.good } as const;
+  const tone = look.table.colours;
   const total = data.widths.reduce((a, b) => a + b, 0);
   const rows: Cell[][] = [
     data.columns.map((text) => heading(text, look)),
-    ...data.rows.map((r) =>
+    ...banded(data.rows.map((r) =>
       r.cells.map((text, i): Cell => ({
         text,
-        colour: !r.approved ? look.colours.warning : i === 0 && r.tone ? tone[r.tone] : look.colours.ink,
+        colour: !r.approved ? tone.warning : i === 0 && r.tone ? tone[r.tone] : tone.ink,
         bold: i === 0 && r.approved,
         italic: !r.approved,
       })),
-    ),
+    ), look),
   ];
   const shapes: Shape[] = [
     fitTable({
@@ -259,8 +297,10 @@ function table(slide: SlideContent, look: Look): Shape[] {
       rowHeight: data.compact ? 0.29 * k : 0, // compact: a heading and 16 rows fill the content area exactly
       size: (data.compact ? 10 : 11) * k,
       padding: data.compact ? { x: 0.1, y: 0.02 } : PADDING,
-      line: look.colours.line,
+      line: look.table.line,
       rows,
+      heading: true,
+      slot: "content",
     }),
   ];
   if (data.footnote) shapes.push(footnote(data.footnote, look));

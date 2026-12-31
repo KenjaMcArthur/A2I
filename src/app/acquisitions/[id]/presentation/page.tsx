@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentUser } from "@/security/session";
-import { slideSources } from "@/modules/presentation/build-pptx";
+import { coverWords, slideSources } from "@/modules/presentation/build-pptx";
 import { getStudio } from "@/modules/presentation/service";
 import { canOpenHere } from "@/modules/presentation/open-deck";
 import { commentsOverFigures, tableTooLong } from "@/modules/presentation/draw-slide";
@@ -48,7 +48,8 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
           <ThemeChooser
             acquisitionId={id}
             codeName={acquisition.codeName}
-            sample={slides.find((s) => s.number === 5) ?? slides[0]}
+            samples={[5, 9, 6].map((n) => slides.find((s) => s.number === n)!)}
+            cover={coverWords({ codeName: acquisition.codeName })}
             looks={STANDARD_LOOKS}
             templates={await listTemplates(user.id, id)}
             current={theme.chosen ? { themeKey: theme.look.key, templateId: theme.templateId } : null}
@@ -119,6 +120,7 @@ async function Presentation({ params, searchParams }: Pick<PageProps<"/acquisiti
           sources={Object.fromEntries(slides.map((s) => [s.number, slideSources(s)]))}
           sections={SECTIONS}
           look={theme.look}
+          cover={theme.look.uses?.cover ? coverWords({ codeName: acquisition.codeName }) : null}
           pictures={theme.templateId ? `/acquisitions/${id}/presentation/theme-picture?template=${theme.templateId}` : undefined}
           warnings={warnings}
           canEdit={canEdit}
