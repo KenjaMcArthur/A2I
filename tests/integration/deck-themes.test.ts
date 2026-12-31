@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import JSZip from "jszip";
 import { db } from "@/lib/db";
+import { READING_VERSION } from "@/modules/presentation/template-look";
 import { AccessDeniedError } from "@/security/access";
 import { createAcquisition, deleteAcquisition } from "@/modules/acquisitions/service";
 import { setDeletionLock } from "@/modules/acquisitions/retention";
@@ -45,17 +46,26 @@ describe("deck themes (decision D-37)", () => {
     const row = await db.deckTemplate.findUniqueOrThrow({ where: { id } });
     expect((await readStoredFile(row.storagePath)).equals(file)).toBe(true);
 
-    await chooseTheme(users.im.id, acquisitionId, { templateId: id, layoutPart: "ppt/slideLayouts/slideLayout2.xml" });
-    expect(await getDeckLook(users.im.id, acquisitionId)).toMatchObject({ chosen: true, templateId: id, look: { name: "Northbridge", layoutPart: "ppt/slideLayouts/slideLayout2.xml" } });
+    await chooseTheme(users.im.id, acquisitionId, { templateId: id });
+    expect(await getDeckLook(users.im.id, acquisitionId)).toMatchObject({ chosen: true, templateId: id, look: { name: "Northbridge", layout: { part: "ppt/slideLayouts/slideLayout2.xml" } } });
     const zip = await JSZip.loadAsync((await exportDeck(users.im.id, acquisitionId)).file);
     expect(zip.file("ppt/media/image1.png")).not.toBeNull();
-    expect(Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(27);
+    expect(Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(28); // 27 and the cover
     expect(await db.deckCopy.count({ where: { acquisitionId } })).toBe(1);
 
     expect(await templatePicture(users.im.id, acquisitionId, id, 0)).toMatchObject({ type: "image/png" });
     for (const n of [1, -1, NaN]) expect(await templatePicture(users.im.id, acquisitionId, id, n)).toBeNull();
     expect(await db.document.count({ where: { acquisitionId } })).toBe(0); // never a deal document
     expect(JSON.stringify(row.reading)).not.toContain(SECRET);
+  });
+
+  it("reads a template again when an earlier version of A2IK read it", async () => {
+    const { id } = await uploadTemplate(users.im.id, acquisitionId, "Northbridge.potx", await sampleTemplate({ complete: true }), true);
+    await chooseTheme(users.im.id, acquisitionId, { templateId: id });
+    await db.deckTemplate.update({ where: { id }, data: { reading: { version: 1, layouts: [] } } });
+    const { look } = await getDeckLook(users.im.id, acquisitionId);
+    expect(Object.keys(look.uses!).sort()).toEqual(["content", "cover", "plain", "two"]);
+    expect((await db.deckTemplate.findUniqueOrThrow({ where: { id } })).reading).toMatchObject({ version: READING_VERSION });
   });
 
   it("only editors choose, upload or delete; other deals' templates can't be used or seen", async () => {
@@ -70,7 +80,7 @@ describe("deck themes (decision D-37)", () => {
     await expect(templatePicture(users.outsider.id, acquisitionId, id, 0)).rejects.toThrow(AccessDeniedError);
 
     const other = await newDeal("Project Brij");
-    await expect(chooseTheme(users.im.id, other, { templateId: id, layoutPart: null })).rejects.toThrow("no longer exists");
+    await expect(chooseTheme(users.im.id, other, { templateId: id })).rejects.toThrow("no longer exists");
     await expect(deleteTemplate(users.im.id, other, id)).rejects.toThrow("no longer exists");
     expect(await templatePicture(users.im.id, other, id, 0)).toBeNull();
   });
@@ -89,7 +99,7 @@ describe("deck themes (decision D-37)", () => {
     const mine = await uploadTemplate(users.im.id, acquisitionId, "Northbridge.potx", file, true);
     await uploadTemplate(users.im.id, other, "Same file.potx", file, true);
     const { storagePath } = await db.deckTemplate.findUniqueOrThrow({ where: { id: mine.id } });
-    await chooseTheme(users.im.id, acquisitionId, { templateId: mine.id, layoutPart: null });
+    await chooseTheme(users.im.id, acquisitionId, { templateId: mine.id });
 
     await setDeletionLock(users.im.id, acquisitionId, true, "Legal hold");
     await expect(deleteTemplate(users.im.id, acquisitionId, mine.id)).rejects.toThrow("Legal hold");

@@ -1,23 +1,23 @@
 "use client";
 
-import { useActionState, useState, useSyncExternalStore } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, SectionTitle } from "@/components/ui/card";
 import type { ActionState } from "@/modules/assessment/actions";
 import { chooseThemeAction, deleteTemplateAction, uploadTemplateAction } from "@/modules/presentation/actions";
-import type { Look } from "@/modules/presentation/look";
+import type { Cover } from "@/modules/presentation/draw-slide";
+import type { LayoutUse, Look } from "@/modules/presentation/look";
 import type { StudioSlide } from "@/modules/presentation/studio";
-import { templateLook, type TemplateReading } from "@/modules/presentation/template-look";
+import type { TemplateChoice as Template } from "@/modules/presentation/theme-service";
 import { SlideCanvas } from "./slide-canvas";
 import { Feedback } from "./studio-controls";
 
-type Template = { id: string; name: string; reading: TemplateReading };
-type Props = { acquisitionId: string; codeName: string; sample: StudioSlide; looks: Look[]; templates: Template[]; current: { themeKey: string; templateId: string | null } | null };
+type Props = { acquisitionId: string; codeName: string; samples: StudioSlide[]; cover: Cover; looks: Look[]; templates: Template[]; current: { themeKey: string; templateId: string | null } | null };
 
 /** The first thing the Studio shows: use your own PowerPoint template, or pick a standard theme (decision D-37). */
-export function ThemeChooser({ acquisitionId, codeName, sample, looks, templates, current }: Props) {
+export function ThemeChooser({ acquisitionId, codeName, samples, cover, looks, templates, current }: Props) {
   const [state, choose, pending] = useActionState<ActionState, FormData>(chooseThemeAction.bind(null, acquisitionId), {});
   return (
     <>
@@ -28,7 +28,7 @@ export function ThemeChooser({ acquisitionId, codeName, sample, looks, templates
         {templates.length > 0 && (
           <ul aria-label="Your templates" className="mt-6 flex flex-col gap-8">
             {templates.map((t) => (
-              <TemplateChoice key={t.id} acquisitionId={acquisitionId} codeName={codeName} sample={sample} template={t} inUse={current?.templateId === t.id} choose={choose} pending={pending} />
+              <TemplateChoice key={t.id} acquisitionId={acquisitionId} codeName={codeName} samples={samples} cover={cover} template={t} inUse={current?.templateId === t.id} choose={choose} pending={pending} />
             ))}
           </ul>
         )}
@@ -41,7 +41,7 @@ export function ThemeChooser({ acquisitionId, codeName, sample, looks, templates
             const inUse = current !== null && !current.templateId && current.themeKey === look.key;
             return (
               <button key={look.key} name="theme" value={look.key} disabled={pending} aria-label={`Use ${look.name}`} className={`rounded-card border-2 bg-card p-2 text-left hover:border-link focus-visible:outline-2 focus-visible:outline-link disabled:opacity-60 ${inUse ? "border-link" : "border-line"}`}>
-                <div aria-hidden className="pointer-events-none"><SlideCanvas slide={sample} look={look} codeName={codeName} /></div>
+                <div aria-hidden className="pointer-events-none"><SlideCanvas slide={samples[0]} look={look} codeName={codeName} /></div>
                 <span className="flex items-center justify-between gap-2 px-1 pt-3 pb-1">
                   <span>
                     <span className="block font-semibold text-ink">{look.name}</span>
@@ -79,34 +79,39 @@ function UploadTemplate({ acquisitionId }: { acquisitionId: string }) {
   );
 }
 
-function TemplateChoice({ acquisitionId, codeName, sample, template, inUse, choose, pending }: { acquisitionId: string; codeName: string; sample: StudioSlide; template: Template; inUse: boolean; choose: (form: FormData) => void; pending: boolean }) {
-  const { reading, name } = template;
-  const [layout, setLayout] = useState(reading.layouts[0]?.part ?? "");
+const USES: Record<LayoutUse, string> = { cover: "Cover", content: "Tables", two: "Figures with a chart", plain: "Tiles and roadmaps" };
+
+function TemplateChoice({ acquisitionId, codeName, samples, cover, template, inUse, choose, pending }: { acquisitionId: string; codeName: string; samples: StudioSlide[]; cover: Cover; template: Template; inUse: boolean; choose: (form: FormData) => void; pending: boolean }) {
+  const { name, look, matches, whyNotFull } = template;
   const [removal, remove, removing] = useActionState<ActionState>(deleteTemplateAction.bind(null, acquisitionId, template.id), {});
-  const look = templateLook(name, reading, layout || null);
-  const chosen = reading.layouts.find((l) => l.part === layout);
-  const fonts = [...new Set([reading.fonts.heading, reading.fonts.body])];
+  const fonts = [...new Set([look.fonts.heading, look.fonts.body])];
+  const notShown = matches.some((m) => m.notShown > 0);
   return (
     <li className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" aria-label={name}>
-      <div aria-hidden className="self-start border border-line">
-        <SlideCanvas slide={sample} look={look} codeName={codeName} pictures={`/acquisitions/${acquisitionId}/presentation/theme-picture?template=${template.id}`} />
+      <div aria-hidden className="grid grid-cols-2 gap-3 self-start">
+        {[...(look.uses?.cover ? [cover] : []), ...samples].map((s, i) => (
+          <div key={i} className="border border-line"><SlideCanvas slide={s} look={look} codeName={codeName} pictures={`/acquisitions/${acquisitionId}/presentation/theme-picture?template=${template.id}`} /></div>
+        ))}
       </div>
       <div className="flex flex-col items-start gap-3 text-sm text-ink">
         <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold break-words">{name} {inUse && <Badge tone="accent">In use</Badge>}</h3>
         <p className="text-ink-muted">{fonts.length === 1 ? `Font: ${fonts[0]}` : `Fonts: ${fonts[0]} for titles, ${fonts[1]} for text`}</p>
         {fonts.map((f) => <MissingFont key={f} font={f} />)}
-        {reading.whyNotFull && <p>A2IK can use this template&apos;s colours and fonts, but not its layouts, because {reading.whyNotFull}.</p>}
-        {chosen && chosen.notShown > 0 && <p className="text-ink-muted">{chosen.notShown === 1 ? "One part" : `${chosen.notShown} parts`} of the design can&apos;t be shown exactly on screen. They are kept in the PowerPoint file.</p>}
-        <form action={choose} className="flex flex-col items-start gap-3">
+        {whyNotFull && <p>A2IK can use this template&apos;s colours and fonts, but not its layouts, because {whyNotFull}.</p>}
+        {matches.length > 0 && (
+          <div>
+            <p className="font-medium">Layouts A2IK will use</p>
+            <dl aria-label="Layouts A2IK will use" className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              {matches.map((m) => (
+                <div key={m.use} className="contents"><dt className="text-ink-muted">{USES[m.use]}</dt><dd>{m.layout}</dd></div>
+              ))}
+            </dl>
+            {!look.uses?.cover && <p className="mt-2 text-ink-muted">This template has no title page, so the deck has no cover.</p>}
+          </div>
+        )}
+        {notShown && <p className="text-ink-muted">Some parts of the design can&apos;t be shown exactly on screen. They are kept in the PowerPoint file.</p>}
+        <form action={choose}>
           <input type="hidden" name="templateId" value={template.id} />
-          {reading.layouts.length > 0 && (
-            <label className="font-medium">
-              Layout for the slides
-              <select name="layout" value={layout} onChange={(e) => setLayout(e.target.value)} className="mt-1 block max-w-full rounded-lg border border-line bg-card px-3 py-2">
-                {reading.layouts.map((l) => <option key={l.part} value={l.part}>{l.name}</option>)}
-              </select>
-            </label>
-          )}
           <Button type="submit" disabled={pending}>Use this template</Button>
         </form>
         <form action={remove}>

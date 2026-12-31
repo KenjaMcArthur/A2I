@@ -5,7 +5,7 @@ import type { DeckSlide, DeckText } from "./read-pptx";
  * It accepts nothing and changes no record; a person decides what to do about each one.
  */
 export type DeckChange = {
-  slide: number;
+  slide: number; // 0 is the cover, which has no number
   kind: "changed" | "removed" | "added";
   where: string | null;
   sent: string | null;
@@ -16,9 +16,14 @@ export type DeckComparison = { changes: DeckChange[]; missingSlides: number[]; a
 
 export function compareDecks(sent: DeckSlide[], returned: DeckSlide[]): DeckComparison {
   const byNumber = new Map<number, DeckSlide>();
+  // The cover is the one slide sent without a number. In the returned deck it is the unnumbered slide most like it, or else an unnumbered first slide.
+  const cover = sent.find((s) => s.number === null);
+  const alike = (s: DeckSlide) => s.texts.filter((t) => cover!.texts.some((c) => c.text === t.text)).length;
+  const returnedCover = cover && (returned.filter((s) => s.number === null && alike(s) > 0).sort((a, b) => alike(b) - alike(a))[0] ?? returned.slice(0, 1).find((s) => s.number === null));
   let addedSlides = 0;
   const known = new Set(sent.map((s) => s.number));
   for (const s of returned) {
+    if (s === returnedCover) continue;
     // A slide with no A2IK number, an unknown number, or a second copy of a number was added by someone.
     if (s.number === null || !known.has(s.number) || byNumber.has(s.number)) addedSlides++;
     else byNumber.set(s.number, s);
@@ -26,9 +31,10 @@ export function compareDecks(sent: DeckSlide[], returned: DeckSlide[]): DeckComp
   const changes: DeckChange[] = [];
   const missingSlides: number[] = [];
   for (const s of sent) {
-    const now = byNumber.get(s.number!);
-    if (now) changes.push(...compareTexts(s.number!, s.texts, now.texts));
-    else missingSlides.push(s.number!);
+    const now = s === cover ? returnedCover : byNumber.get(s.number!);
+    const number = s.number ?? 0;
+    if (now) changes.push(...compareTexts(number, s.texts, now.texts));
+    else missingSlides.push(number);
   }
   return { changes, missingSlides, addedSlides };
 }

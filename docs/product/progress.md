@@ -14,6 +14,34 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | M7 Presentation Studio | Full executive deck and exports | Part 1 (the remaining slides 1, 7, 13, 15, 18, 25, 26 and 27: the full 27-slide deck) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Studio controls, deck approval and Excel export) verified in the development container and on Kenja's PC (23 Dec 2026), merged |
 | M8 Hardening | Measured results against PRD targets | Part 1 (results scorecard, security pack, permission fix, reconciliation and on-hold/abandoned tests) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Part 2 (Project Cedar case, PDF export, Gantt sheets in Excel, acceptance script) verified in the development container and on Kenja's PC (23 Dec 2026), merged. Acceptance by a person and the planning time target: Not measured |
 
+## Uploaded templates used properly, part 1 (31 Dec 2026)
+
+**Objective.** An uploaded PowerPoint template shapes the whole deck, instead of sitting behind it as a backdrop (D-38).
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Every design ("master") and layout in the file is read, not only the first | Verified | unit tests |
+| Each slide goes on a layout made for it: cover, table, two columns, title only | Verified | unit and e2e tests |
+| Titles, tables, the chart, footer and slide number sit in the template's own boxes | Verified | unit tests |
+| Colours, font and table style follow the template; red, amber, green and Gantt colours stay fixed | Verified | unit tests |
+| A cover on the template's title page; "Check a returned deck" recognises it | Verified | unit and integration tests |
+| Templates uploaded earlier are read again without a new upload | Verified | integration test |
+| The Studio, its small slides and Present show the same layouts and cover | Implemented | e2e test covers the slides and the cover in the strip, not the cover in Present |
+
+**Tests performed** (31 Dec 2026). **On Kenja's Windows PC** (commit 4683137): 694 of 694 unit, integration and security tests and
+24 of 24 browser tests pass, including the backup tests; lint and type check pass. The suite ran in two parts. In the development
+container 689 of 694 pass; the other 5 are backup tests that need Docker, which it doesn't have.
+
+**PowerPoint check.** Decks in four of PowerPoint's own designs (Office Theme, Ion, Retrospect, Facet) and one standard theme open without
+an error, with no overlapping, cut-off or unreadable text. Earlier rounds found faults that are now fixed: a plain block hid the
+background of a dark design, another cut into a coloured strip at the foot, a pale chart colour didn't follow the theme, and red
+roadmap bars looked pink. Seven more designs were checked by eye in LibreOffice. Not tested yet with a template of Kenja's own.
+
+**Known limitations.** Tiles and roadmaps have no matching box in PowerPoint, so A2IK draws them in the template's colours. The matching
+can't be changed yet, and templates that aren't widescreen still give only colours and fonts (both in part 2). On a design with shapes
+behind the title, the title can be hard to read, because A2IK keeps the template's own title colour. The screen shows a template's
+artwork approximately. A template's own footer can be as small as 7 points, and a short table leaves empty space below it.
+
 ## Presentation Studio, part 2: write and arrange slides in the app (30 Dec 2026)
 
 **Objective.** Write on the slides, arrange them and present them without leaving A2IK, while approved figures stay locked (D-37).

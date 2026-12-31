@@ -134,7 +134,7 @@ export async function uploadTemplateAction(acquisitionId: string, _prev: ActionS
 export async function chooseThemeAction(acquisitionId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
   const templateId = String(form.get("templateId") ?? "");
   const result = await run(EDITORS_ONLY, (userId) =>
-    chooseTheme(userId, acquisitionId, templateId ? { templateId, layoutPart: String(form.get("layout") ?? "") || null } : { themeKey: String(form.get("theme") ?? "") }),
+    chooseTheme(userId, acquisitionId, templateId ? { templateId } : { themeKey: String(form.get("theme") ?? "") }),
   );
   if (result.error) return result;
   redirect(`/acquisitions/${acquisitionId}/presentation`);

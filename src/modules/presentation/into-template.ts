@@ -1,5 +1,9 @@
 import path from "node:path";
 import JSZip from "jszip";
+import type { Shape } from "./draw-slide";
+import type { Look } from "./look";
+import { escapeXml, filledXml, followTheme, isFilled } from "./slot-xml";
+import { MEDIUM_STYLE_2, withMediumStyle2 } from "./table-style";
 import { child, children, parseXml, PptxPackage, relsName, writeXml, type Rel } from "./pptx-package";
 
 /**
@@ -22,10 +26,9 @@ const relsXml = (rels: Rel[], from: string) =>
     .map((r) => {
       const target = r.external ? r.target : from ? path.posix.relative(path.posix.dirname(from), r.target) : r.target;
       const type = r.type === "core-properties" ? "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" : `${REL}/${r.type}`;
-      return `<Relationship Id="${escape(r.id)}" Type="${type}" Target="${escape(target)}"${r.external ? ' TargetMode="External"' : ""}/>`;
+      return `<Relationship Id="${escapeXml(r.id)}" Type="${type}" Target="${escapeXml(target)}"${r.external ? ' TargetMode="External"' : ""}/>`;
     })
     .join("")}</Relationships>`;
-const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** What kind of file each part is, as listed in a PowerPoint file's own index. */
 async function contentTypes(pkg: PptxPackage) {
@@ -35,7 +38,30 @@ async function contentTypes(pkg: PptxPackage) {
   return (part: string) => overrides.get(part) ?? defaults.get(part.split(".").at(-1)!.toLowerCase()) ?? "application/xml";
 }
 
-export async function putIntoTemplate(deck: Uint8Array, template: Uint8Array, layoutPart: string): Promise<Buffer> {
+/** One finished slide: its look (which names the layout) and the shapes on it, in the order they were painted. */
+export type PlacedSlide = { look: Look; shapes: Shape[] };
+/** The name a shape carries until its final version is written. */
+export const shapeMark = (i: number) => `a2ik-shape-${i}`;
+
+/**
+ * Fills the template's own boxes on one slide, and makes everything else follow its colours and font. `swap` is the
+ * layout's own exchange of light and dark, which PowerPoint expects on its slides too.
+ */
+function finishSlide(xml: string, { look, shapes }: PlacedSlide, scale: number, swap: string | undefined): string {
+  const done = xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g, (whole) => {
+    const id = Number(whole.match(/<p:cNvPr id="(\d+)"/)?.[1]);
+    const shape = shapes[Number(whole.match(/ name="a2ik-shape-(\d+)"/)?.[1])];
+    if (!shape || !isFilled(shape, look)) return whole;
+    return filledXml(shape, id, look, scale, whole.match(/<a:graphic[ >][\s\S]*<\/a:graphic>/)?.[0] ?? null);
+  });
+  let id = 0;
+  return followTheme(done, look)
+    .replace(/<p:cNvPr id="\d+"/g, () => `<p:cNvPr id="${++id}"`) // every number on a slide is used once
+    .replace(/ name="a2ik-shape-(\d+)"/g, (_, n: string) => ` name="A2IK ${Number(n) + 1}"`)
+    .replace(/<p:clrMapOvr>[\s\S]*?<\/p:clrMapOvr>/, () => swap ?? "<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>");
+}
+
+export async function putIntoTemplate(deck: Uint8Array, template: Uint8Array, placed: PlacedSlide[], scale: number): Promise<Buffer> {
   const [from, into] = await Promise.all([PptxPackage.open(deck), PptxPackage.open(template)]);
   const [deckType, templateType] = await Promise.all([contentTypes(from), contentTypes(into)]);
   const out = new JSZip();
@@ -46,12 +72,13 @@ export async function putIntoTemplate(deck: Uint8Array, template: Uint8Array, la
   };
 
   /** Copy a part and everything it points at. `rename` gives a part its new name; `redirect` can replace a link. */
-  async function copy(pkg: PptxPackage, start: string, typeOf: (part: string) => string, rename: (part: string) => string, redirect: (r: Rel) => Rel | null = (r) => r) {
+  async function copy(pkg: PptxPackage, start: string, typeOf: (part: string) => string, rename: (part: string) => string, redirect: (r: Rel) => Rel | null = (r) => r, rewrite?: (part: string, xml: string) => string) {
     const queue = [start];
     while (queue.length) {
       const part = queue.pop()!;
       if (types.has(rename(part))) continue;
-      put(rename(part), await pkg.bytes(part), typeOf(part));
+      const data = await pkg.bytes(part);
+      put(rename(part), rewrite && part.endsWith(".xml") ? rewrite(part, data.toString("utf8")) : data, typeOf(part));
       const rels: Rel[] = [];
       for (const r of await pkg.rels(part)) {
         const kept = redirect(r);
@@ -71,15 +98,28 @@ export async function putIntoTemplate(deck: Uint8Array, template: Uint8Array, la
   const design = (await into.rels(PRESENTATION)).filter((r) => KEEP.has(r.type) && !r.external && into.has(r.target));
   for (const r of design) await copy(into, r.target, templateType, same);
 
+  // Tables use the template's own table style, or PowerPoint's usual one, which is then described in the file.
+  if (placed.some((p) => p.look.table.id === MEDIUM_STYLE_2)) {
+    const styles = design.find((r) => r.type === "tableStyles") ?? { id: "a2ikTableStyles", type: "tableStyles", target: "ppt/tableStyles.xml", external: false };
+    const list = types.has(styles.target) ? (await into.bytes(styles.target)).toString("utf8") : null;
+    if (!list) design.push(styles);
+    put(styles.target, withMediumStyle2(list), "application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml");
+  }
+
   // 2. The slides with their charts and notes, from A2IK's deck. A name the design already uses gets "a2ik-" in front.
   const taken = new Set(types.keys());
   const renamed = (part: string) => (taken.has(part) ? path.posix.join(path.posix.dirname(part), `a2ik-${path.posix.basename(part)}`) : part);
-  const layout = (r: Rel): Rel => (r.type === "slideLayout" ? { ...r, target: layoutPart } : r);
   const deckRels = await from.rels(PRESENTATION);
   const byId = new Map(deckRels.map((r) => [r.id, r]));
   const ids = children(child((await from.xml(PRESENTATION)).documentElement, "sldIdLst"), "sldId").map((s) => s.getAttribute("r:id")!);
   const slides = ids.map((id) => byId.get(id)!.target);
-  for (const slide of slides) await copy(from, slide, deckType, renamed, layout);
+  for (const [i, slide] of slides.entries()) {
+    const { look } = placed[i];
+    const swap = (await into.bytes(look.layout!.part)).toString("utf8").match(/<p:clrMapOvr>\s*<a:overrideClrMapping[^>]*\/>\s*<\/p:clrMapOvr>/)?.[0];
+    const toLayout = (r: Rel): Rel => (r.type === "slideLayout" ? { ...r, target: look.layout!.part } : r);
+    const rewrite = (part: string, xml: string) => (part === slide ? finishSlide(xml, placed[i], scale, swap) : part.startsWith("ppt/charts/chart") ? followTheme(xml, look) : xml);
+    await copy(from, slide, deckType, renamed, toLayout, rewrite);
+  }
   const notesMaster = deckRels.find((r) => r.type === "notesMaster")!.target;
   await copy(from, notesMaster, deckType, renamed);
 
@@ -115,7 +155,7 @@ export async function putIntoTemplate(deck: Uint8Array, template: Uint8Array, la
   out.file(
     "[Content_Types].xml",
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${[...types]
-      .map(([part, type]) => `<Override PartName="/${escape(part)}" ContentType="${escape(type)}"/>`)
+      .map(([part, type]) => `<Override PartName="/${escapeXml(part)}" ContentType="${escapeXml(type)}"/>`)
       .join("")}</Types>`,
   );
   return out.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });

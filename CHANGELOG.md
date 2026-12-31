@@ -1,5 +1,13 @@
 # Changelog
 
+## Your own PowerPoint template, used properly (31 Dec 2026)
+
+- **The right layout for each slide:** A2IK reads every design in your file and puts tables, figures with a chart, tiles and roadmaps on the layouts made for them. The theme page shows which layout each kind of slide gets.
+- **Your template's own boxes:** titles, tables, the chart, footer and slide number sit in the template's boxes, so they behave like slides made by hand in PowerPoint.
+- **Your colours, font and table style:** change the theme in PowerPoint and the slides follow. Red, amber and green keep their meaning.
+- **A cover:** decks in your own template start with its title page.
+- **Templates you already uploaded** work without uploading them again.
+
 ## Investment case, part 2 (30 Dec 2026)
 
 - **Reviews after Day 1:** at Day 30, 60 and 100 and at six months, enter the latest figure for each target and say where it comes from. A2IK works out the gap. Six months is the last review.

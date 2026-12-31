@@ -66,7 +66,7 @@ function Result({ result }: { result: NonNullable<CheckState["result"]> }) {
                 {figures > 0 && <span className="text-critical">, {figures} with a figure</span>}
               </li>
             )}
-            {missingSlides.length > 0 && <li className="text-critical">{missingSlides.length === 1 ? "Slide" : "Slides"} {missingSlides.join(", ")} missing</li>}
+            {missingSlides.length > 0 && <li className="text-critical">Missing: {missingSlides.map((n) => (n === 0 ? "the cover" : `slide ${n}`)).join(", ")}</li>}
             {addedSlides > 0 && <li>{plural(addedSlides, "slide was", "slides were")} added</li>}
           </ul>
           <p className="mt-1 text-ink-muted">A2IK has not taken in any of this. To keep a change, make it in the records or in the slide title here.</p>
@@ -85,7 +85,7 @@ function Result({ result }: { result: NonNullable<CheckState["result"]> }) {
             <tbody>
               {changes.slice(0, SHOWN).map((c, i) => (
                 <tr key={i} className="border-t border-line align-top">
-                  <td className="px-3 py-2">{c.slide}</td>
+                  <td className="px-3 py-2">{c.slide || "Cover"}</td>
                   <td className="px-3 py-2 text-ink-muted">{c.where ?? "Text"}</td>
                   <td className="px-3 py-2 text-ink-muted">{c.sent ?? "Not there"}</td>
                   <td className={`px-3 py-2 ${c.figure ? "font-semibold text-critical" : "text-ink"}`}>{c.now ?? "Removed"}</td>

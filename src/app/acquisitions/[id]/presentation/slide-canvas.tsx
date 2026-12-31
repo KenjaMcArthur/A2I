@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { chartShapes, drawSlide, type Shape, type TableShape, type TextShape } from "@/modules/presentation/draw-slide";
+import { chartShapes, drawCover, drawSlide, lookFor, type Cover, type Shape, type TableShape, type TextShape } from "@/modules/presentation/draw-slide";
 import { SLIDE_H, SLIDE_W, type Art, type Box, type Look } from "@/modules/presentation/look";
 import type { SlideContent } from "@/modules/presentation/deck-data";
 
@@ -8,7 +8,8 @@ import type { SlideContent } from "@/modules/presentation/deck-data";
  * Every size is a share of the slide's own width ("cqw"), so a small slide is the large one, shrunk.
  */
 type Props = {
-  slide: SlideContent;
+  /** A slide, or the words on the cover. */
+  slide: SlideContent | Cover;
   look: Look;
   codeName: string;
   /** Where the uploaded template's pictures come from; not needed for a standard theme. */
@@ -30,8 +31,11 @@ export const place = (b: Box): CSSProperties => ({ position: "absolute", left: i
 export const fontStack = (font: string) => `"${font}", ${/georgia|times|garamond|cambria|serif|palatino|book/i.test(font) ? "Georgia, serif" : "Carlito, Arial, sans-serif"}`;
 const VALIGN = { top: "flex-start", middle: "center", bottom: "flex-end" } as const;
 
-export function SlideCanvas({ slide, look, codeName, pictures, edit, onCell, children }: Props) {
-  const shapes = drawSlide(slide, look, { codeName, footer: "Synthetic data · Approved records only · The date, version and reference are added when you export" }).flatMap((s) => (s.kind === "chart" ? chartShapes(s) : [s]));
+export function SlideCanvas({ slide, look: deckLook, codeName, pictures, edit, onCell, children }: Props) {
+  const cover = "subtitle" in slide;
+  const look = cover ? (deckLook.uses?.cover ?? deckLook) : lookFor(deckLook, slide);
+  const drawn = cover ? drawCover(slide, deckLook) : drawSlide(slide, deckLook, { codeName, footer: "Synthetic data · Approved records only · The date, version and reference are added when you export", short: "Synthetic data · Approved records only" });
+  const shapes = drawn.flatMap((s) => (s.kind === "chart" ? chartShapes(s) : [s]));
   return (
     <div style={{ containerType: "inline-size", position: "relative", overflow: "hidden", aspectRatio: `${SLIDE_W} / ${SLIDE_H}`, width: "100%", background: colour(look.colours.page), fontFamily: fontStack(look.fonts.body), lineHeight: 1.2 }}>
       {look.art.map((a, i) => <Behind key={`art-${i}`} art={a} pictures={pictures} />)}
