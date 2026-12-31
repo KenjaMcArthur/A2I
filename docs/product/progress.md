@@ -28,19 +28,19 @@ Labels: **Proposed** (planned, not built) · **Implemented** (code exists) · **
 | Templates uploaded earlier are read again without a new upload | Verified | integration test |
 | The Studio, its small slides and Present show the same layouts and cover | Implemented | e2e test covers the slides and the cover in the strip, not the cover in Present |
 
-**Tests performed** (31 Dec 2026, development container, PostgreSQL 16): lint and type check pass. 681 of 686 unit, integration and
-security tests and 23 of 24 browser tests pass. The 6 that fail are backup tests that need Docker, which the container doesn't have.
-Seven other designs (six ready-made ones and a simple company-style one) were exported and checked by eye in LibreOffice.
+**Tests performed** (31 Dec 2026). **On Kenja's Windows PC** (commit 4683137): 694 of 694 unit, integration and security tests and
+24 of 24 browser tests pass, including the backup tests; lint and type check pass. The suite ran in two parts. In the development
+container 689 of 694 pass; the other 5 are backup tests that need Docker, which it doesn't have.
 
-**First run on Kenja's PC** (commit 6d61076, own temporary database): all 681 tests and 23 browser tests that were run pass; the 6 backup
-tests did not run. Decks in four PowerPoint designs opened without an error. It found three faults, now fixed here and to be checked
-again on the PC: a plain block hid the background of a dark design, another cut into a coloured strip at the foot, and a pale chart
-colour was fixed instead of following the theme.
+**PowerPoint check.** Decks in four of PowerPoint's own designs (Office Theme, Ion, Retrospect, Facet) and one standard theme open without
+an error, with no overlapping, cut-off or unreadable text. Earlier rounds found faults that are now fixed: a plain block hid the
+background of a dark design, another cut into a coloured strip at the foot, a pale chart colour didn't follow the theme, and red
+roadmap bars looked pink. Seven more designs were checked by eye in LibreOffice. Not tested yet with a template of Kenja's own.
 
 **Known limitations.** Tiles and roadmaps have no matching box in PowerPoint, so A2IK draws them in the template's colours. The matching
 can't be changed yet, and templates that aren't widescreen still give only colours and fonts (both in part 2). On a design with shapes
 behind the title, the title can be hard to read, because A2IK keeps the template's own title colour. The screen shows a template's
-artwork approximately.
+artwork approximately. A template's own footer can be as small as 7 points, and a short table leaves empty space below it.
 
 ## Presentation Studio, part 2: write and arrange slides in the app (30 Dec 2026)
 
